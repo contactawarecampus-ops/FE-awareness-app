@@ -1,0 +1,91 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  FileText,
+  Lock,
+  Mail,
+  Users,
+  LayoutDashboard,
+} from "lucide-react";
+import { BrandLockup } from "@/components/brand/logo";
+import { cn } from "@/lib/utils";
+
+const links = [
+  { href: "/college", label: "Overview", icon: LayoutDashboard },
+  { href: "/college/students", label: "Students", icon: Users },
+  { href: "/college/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/college/reports", label: "Reports", icon: FileText },
+  { href: "/college/invitations", label: "Invitations", icon: Mail },
+];
+
+export function CollegeShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex min-h-dvh bg-canvas">
+      <aside className="sticky top-0 hidden h-dvh w-[220px] shrink-0 flex-col gap-5 bg-ink p-4 text-white md:flex">
+        <div>
+          <BrandLockup light markVariant="verdant" />
+          <p className="mt-1 pl-[38px] text-[9px] font-medium uppercase tracking-[0.13em] text-[#8FCDB8]">
+            College
+          </p>
+        </div>
+        <nav className="flex flex-col gap-0.5">
+          {links.map((item) => {
+            const Icon = item.icon;
+            const active =
+              item.href === "/college"
+                ? pathname === "/college"
+                : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13px]",
+                  active
+                    ? "bg-white/10 font-semibold text-white"
+                    : "font-medium text-white/65 hover:bg-white/5",
+                )}
+              >
+                <Icon className="size-4" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-auto rounded-[13px] border border-[#A79EE8]/22 bg-[#A79EE8]/14 p-3.5">
+          <div className="mb-2 flex items-center gap-2 text-[11.5px] font-semibold text-[#C4BDF2]">
+            <Lock className="size-3.5" />
+            Aggregate-only console
+          </div>
+          <p className="text-[11px] leading-relaxed text-[#C4BDF2]/75">
+            You can see who completed. You cannot see answers, scores per
+            question, or any student&apos;s questions.
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5 px-1">
+          <div className="grid size-7 place-items-center rounded-full bg-[#2A3340] text-[11px] font-semibold">
+            PS
+          </div>
+          <div>
+            <p className="text-xs font-medium">Dr Priya Sharma</p>
+            <p className="text-[10.5px] text-white/40">College admin</p>
+          </div>
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
+          <BrandLockup />
+          <span className="text-[10px] font-medium uppercase tracking-wider text-subtle">
+            College
+          </span>
+        </div>
+        <main className="px-4 py-5 sm:px-6 lg:px-8">{children}</main>
+      </div>
+    </div>
+  );
+}

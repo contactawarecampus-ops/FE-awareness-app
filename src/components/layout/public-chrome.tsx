@@ -1,0 +1,165 @@
+"use client";
+
+import Link from "next/link";
+import { Menu, Globe } from "lucide-react";
+import { BrandLockup } from "@/components/brand/logo";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+
+const nav = [
+  { href: "/#students", label: "For students" },
+  { href: "/#colleges", label: "For colleges" },
+  { href: "/about", label: "Our content" },
+  { href: "/privacy", label: "Privacy" },
+];
+
+export function PublicHeader() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="shrink-0">
+          <BrandLockup />
+        </Link>
+
+        <nav className="hidden items-center gap-7 md:flex">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="text-[13.5px] font-medium text-body transition-colors hover:text-ink"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            className="hidden items-center gap-1.5 rounded-lg border border-border px-2.5 py-2 text-[12.5px] font-medium text-body sm:inline-flex"
+            aria-label="Language"
+          >
+            <Globe className="size-3.5" />
+            EN · ಕ
+          </button>
+          <Button variant="ghost" className="hidden sm:inline-flex" render={<Link href="/login" />} nativeButton={false}>Log in</Button>
+          <Button className="hidden sm:inline-flex" render={<Link href="/register" />} nativeButton={false}>Start learning</Button>
+
+          <Sheet>
+            <SheetTrigger className="inline-flex size-11 items-center justify-center rounded-xl border border-border md:hidden">
+              <Menu className="size-5" />
+              <span className="sr-only">Open menu</span>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px]">
+              <SheetHeader>
+                <SheetTitle>
+                  <BrandLockup />
+                </SheetTitle>
+              </SheetHeader>
+              <div className="mt-6 flex flex-col gap-1 px-2">
+                {nav.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="rounded-xl px-3 py-3 text-[15px] font-medium text-ink hover:bg-mint"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <Link
+                  href="/login"
+                  className="rounded-xl px-3 py-3 text-[15px] font-medium text-ink hover:bg-mint"
+                >
+                  Log in
+                </Link>
+                <Button className="mt-3" render={<Link href="/register" />} nativeButton={false}>Start learning</Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function PublicFooter() {
+  return (
+    <footer className="border-t border-border bg-card">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-10 md:flex-row">
+          <div className="max-w-xs">
+            <BrandLockup />
+            <p className="mt-3 text-[12.5px] leading-relaxed text-subtle">
+              Learn. Understand. Choose wisely. Made for Indian campuses, starting
+              in Karnataka.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-14">
+            <FooterCol
+              title="Product"
+              links={[
+                ["For students", "/#students"],
+                ["For colleges", "/#colleges"],
+                ["Verify a certificate", "/verify/KW-2026-000001"],
+              ]}
+            />
+            <FooterCol
+              title="Trust"
+              links={[
+                ["Privacy", "/privacy"],
+                ["Terms", "/privacy"],
+                ["Medical disclaimer", "/about"],
+              ]}
+            />
+            <FooterCol
+              title="Company"
+              links={[
+                ["About", "/about"],
+                ["Contact", "/contact"],
+                ["Content review board", "/about"],
+              ]}
+            />
+          </div>
+        </div>
+        <div className="flex gap-3 rounded-[11px] bg-apricot-soft p-4">
+          <span className="mt-0.5 text-apricot-fg">ⓘ</span>
+          <p className="text-[11.5px] leading-relaxed text-apricot-fg">
+            KnowWise is educational. It does not diagnose conditions, provide
+            treatment, or replace a qualified clinician. HIV-related statistics
+            and all educational content are pending review by qualified
+            public-health professionals before public launch.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function FooterCol({
+  title,
+  links,
+}: {
+  title: string;
+  links: [string, string][];
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-[11.5px] font-semibold text-ink">{title}</span>
+      {links.map(([label, href]) => (
+        <Link
+          key={href + label}
+          href={href}
+          className="text-[12.5px] text-subtle hover:text-verdant"
+        >
+          {label}
+        </Link>
+      ))}
+    </div>
+  );
+}
