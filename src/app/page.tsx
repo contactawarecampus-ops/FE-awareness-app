@@ -146,7 +146,7 @@ function ModulesSection() {
     <section id="students" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <h2 className="max-w-md font-display text-[32px] leading-tight text-ink sm:text-[40px]">
-          Four modules. One certificate. Nothing on your record.
+          The lessons most students never receive.
         </h2>
         <p className="max-w-xs text-[15px] leading-relaxed text-subtle">
           Each lesson is a few minutes of plain language plus one thing to do —

@@ -96,8 +96,7 @@ export function PublicFooter() {
           <div className="max-w-xs">
             <BrandLockup size="sm" />
             <p className="mt-3 text-[12.5px] leading-relaxed text-subtle">
-              Learn. Understand. Choose wisely. Made for Indian campuses, starting
-              in Karnataka.
+              Learn. Understand. Choose wisely.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-14">
