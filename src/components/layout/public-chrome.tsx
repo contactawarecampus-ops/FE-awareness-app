@@ -22,9 +22,9 @@ const nav = [
 export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="shrink-0">
-          <BrandLockup />
+          <BrandLockup size="md" />
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex">
@@ -59,7 +59,7 @@ export function PublicHeader() {
             <SheetContent side="right" className="w-[300px]">
               <SheetHeader>
                 <SheetTitle>
-                  <BrandLockup />
+                  <BrandLockup size="sm" />
                 </SheetTitle>
               </SheetHeader>
               <div className="mt-6 flex flex-col gap-1 px-2">
@@ -94,10 +94,9 @@ export function PublicFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div className="max-w-xs">
-            <BrandLockup />
+            <BrandLockup size="sm" />
             <p className="mt-3 text-[12.5px] leading-relaxed text-subtle">
-              Learn. Understand. Choose wisely. Made for Indian campuses, starting
-              in Karnataka.
+              Learn. Understand. Choose wisely.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-14">
@@ -130,7 +129,7 @@ export function PublicFooter() {
         <div className="flex gap-3 rounded-[11px] bg-apricot-soft p-4">
           <span className="mt-0.5 text-apricot-fg">ⓘ</span>
           <p className="text-[11.5px] leading-relaxed text-apricot-fg">
-            KnowWise is educational. It does not diagnose conditions, provide
+            AwareCampus is educational. It does not diagnose conditions, provide
             treatment, or replace a qualified clinician. HIV-related statistics
             and all educational content are pending review by qualified
             public-health professionals before public launch.

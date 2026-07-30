@@ -147,7 +147,7 @@ export default function CollegeDashboardPage() {
           Not available to you
         </div>
         <p className="mb-4 max-w-2xl text-[13.5px] leading-relaxed text-body">
-          KnowWise is built so your college can measure outcomes without
+          AwareCampus is built so your college can measure outcomes without
           surveillance. The following are never shown in this console:
         </p>
         <div className="grid gap-2 sm:grid-cols-2">

@@ -28,8 +28,10 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh bg-canvas">
       <aside className="sticky top-0 hidden h-dvh w-[220px] shrink-0 flex-col gap-5 bg-ink p-4 text-white md:flex">
         <div>
-          <BrandLockup light markVariant="verdant" />
-          <p className="mt-1 pl-[38px] text-[9px] font-medium uppercase tracking-[0.13em] text-[#8FCDB8]">
+          <div className="rounded-xl bg-white px-2.5 py-2">
+            <BrandLockup size="sm" />
+          </div>
+          <p className="mt-2 text-[9px] font-medium uppercase tracking-[0.13em] text-[#8FCDB8]">
             College
           </p>
         </div>
@@ -79,7 +81,7 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
-          <BrandLockup />
+          <BrandLockup size="sm" />
           <span className="text-[10px] font-medium uppercase tracking-wider text-subtle">
             College
           </span>

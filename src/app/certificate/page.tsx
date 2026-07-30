@@ -26,7 +26,7 @@ export default function CertificatePage() {
   function handleShare() {
     if (navigator.share) {
       void navigator.share({
-        title: "KnowWise Certificate",
+        title: "AwareCampus Certificate",
         text: `${fullName} completed ${COURSE_TITLE}`,
         url: `${window.location.origin}/verify/${CERT_ID}`,
       });
@@ -38,7 +38,7 @@ export default function CertificatePage() {
   return (
     <div className="min-h-dvh bg-canvas">
       <header className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <BrandLockup />
+        <BrandLockup size="md" />
         <Button variant="outline" className="h-11 rounded-xl" render={<Link href="/learn" />} nativeButton={false}>Back to course</Button>
       </header>
 
@@ -83,7 +83,7 @@ export default function CertificatePage() {
               <span className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-verdant">
                 Certificate of completion
               </span>
-              <span className="text-[13px] text-subtle">KnowWise · {COLLEGE_NAME}</span>
+              <span className="text-[13px] text-subtle">AwareCampus · {COLLEGE_NAME}</span>
             </div>
 
             <div className="my-2 size-20 rounded-full border-2 border-verdant/30 bg-mint" />
@@ -118,7 +118,7 @@ export default function CertificatePage() {
               href={`/verify/${CERT_ID}`}
               className="mt-2 text-[13px] font-medium text-verdant hover:underline"
             >
-              Verify at knowwise.in/verify/{CERT_ID}
+              Verify at awarecampus.in/verify/{CERT_ID}
             </Link>
           </div>
         </section>

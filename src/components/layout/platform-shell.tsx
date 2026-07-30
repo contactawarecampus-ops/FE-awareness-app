@@ -25,8 +25,8 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh bg-canvas">
       <aside className="sticky top-0 hidden h-dvh w-[212px] shrink-0 flex-col gap-5 border-r border-border bg-card p-4 lg:flex">
         <div>
-          <BrandLockup markVariant="ink" />
-          <p className="mt-1 pl-[38px] text-[9px] font-medium uppercase tracking-[0.13em] text-subtle">
+          <BrandLockup size="sm" />
+          <p className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.13em] text-subtle">
             Platform
           </p>
         </div>
@@ -44,7 +44,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-3 lg:hidden">
-          <BrandLockup markVariant="ink" />
+          <BrandLockup size="sm" />
           <span className="text-[10px] font-medium uppercase tracking-wider text-subtle">
             Platform
           </span>

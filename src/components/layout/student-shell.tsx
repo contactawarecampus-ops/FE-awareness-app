@@ -36,7 +36,7 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh bg-canvas">
       <div className="mx-auto flex min-h-dvh max-w-6xl">
         <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-6 border-r border-border bg-card p-4 lg:flex">
-          <BrandLockup />
+          <BrandLockup size="md" />
           <nav className="flex flex-col gap-1">
             {desktopNav.map((item) => {
               const active = pathname.startsWith(item.href);

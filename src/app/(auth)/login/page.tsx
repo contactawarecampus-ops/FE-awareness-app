@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 
 export const metadata: Metadata = {
   title: "Log in",
-  description: "Sign in to continue your KnowWise course privately.",
+  description: "Sign in to continue your AwareCampus course privately.",
 };
 
 const fieldClass =
