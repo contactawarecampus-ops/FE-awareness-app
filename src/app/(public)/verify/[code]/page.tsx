@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: valid ? "Certificate verified" : "Certificate not found",
     description: valid
-      ? `Verified KnowWise certificate for ${VALID_CERT.name}.`
+      ? `Verified AwareCampus certificate for ${VALID_CERT.name}.`
       : "This certificate code could not be verified.",
   };
 }
@@ -83,7 +83,7 @@ export default async function VerifyPage({ params }: PageProps) {
       </div>
 
       <p className="mt-6 text-center text-[13px] leading-relaxed text-subtle">
-        KnowWise certificates are issued only upon full course completion.
+        AwareCampus certificates are issued only upon full course completion.
         They do not indicate HIV status, test results, or any health
         information.
       </p>

@@ -1,44 +1,38 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
+
+const LOGO_SRC = "/awarecampus-logo.png";
+/** Intrinsic pixels after transparent crop */
+const LOGO_W = 1267;
+const LOGO_H = 301;
+
+const sizes = {
+  sm: "h-9 sm:h-10", // ~36–40px — compact / footer
+  md: "h-11 sm:h-12", // ~44–48px — default nav
+  lg: "h-14 sm:h-16", // ~56–64px — auth / hero emphasis
+  xl: "h-16 sm:h-20", // ~64–80px — large brand moments
+} as const;
+
+export type LogoSize = keyof typeof sizes;
 
 export function LogoMark({
   className,
-  variant = "verdant",
+  size = "md",
 }: {
   className?: string;
+  size?: LogoSize;
+  /** Kept for call-site compatibility */
   variant?: "verdant" | "ink" | "white";
 }) {
-  const bg =
-    variant === "verdant"
-      ? "bg-verdant"
-      : variant === "ink"
-        ? "bg-ink"
-        : "bg-white/15";
-  const stroke = variant === "white" ? "#fff" : "#EAF3EF";
-
   return (
-    <div
-      className={cn(
-        "grid size-8 place-items-center rounded-[9px] shadow-[0_4px_14px_rgba(27,107,87,0.28)]",
-        bg,
-        className,
-      )}
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-        <path
-          d="M12 3.2 19.4 6v6.1c0 4.4-3.1 7.6-7.4 8.7-4.3-1.1-7.4-4.3-7.4-8.7V6L12 3.2Z"
-          stroke={stroke}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M8.9 12.2l2.2 2.2 4-4.6"
-          stroke={stroke}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </div>
+    <Image
+      src={LOGO_SRC}
+      alt="AwareCampus"
+      width={LOGO_W}
+      height={LOGO_H}
+      className={cn("w-auto object-contain object-left", sizes[size], className)}
+      priority
+    />
   );
 }
 
@@ -50,31 +44,34 @@ export function BrandWordmark({
   light?: boolean;
 }) {
   return (
-    <span
-      className={cn(
-        "font-display text-[21px] leading-none tracking-[-0.01em]",
-        light ? "text-white" : "text-ink",
-        className,
-      )}
-    >
-      KnowWise
+    <span className={cn("sr-only", light ? "text-white" : "text-ink", className)}>
+      AwareCampus
     </span>
   );
 }
 
 export function BrandLockup({
-  light = false,
-  markVariant,
   className,
+  size = "md",
+  markVariant: _markVariant,
+  light: _light = false,
 }: {
   light?: boolean;
   markVariant?: "verdant" | "ink" | "white";
   className?: string;
+  size?: LogoSize;
 }) {
   return (
-    <div className={cn("flex items-center gap-2.5", className)}>
-      <LogoMark variant={markVariant ?? (light ? "white" : "verdant")} />
-      <BrandWordmark light={light} />
+    <div className={cn("flex items-center", className)}>
+      <Image
+        src={LOGO_SRC}
+        alt="AwareCampus — Aware today, safer tomorrow"
+        width={LOGO_W}
+        height={LOGO_H}
+        className={cn("w-auto max-w-[min(100%,340px)] object-contain object-left sm:max-w-[380px]", sizes[size])}
+        priority
+      />
+      <span className="sr-only">AwareCampus</span>
     </div>
   );
 }

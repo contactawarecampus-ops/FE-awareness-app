@@ -10,7 +10,7 @@ export default function AuthLayout({
     <div className="flex min-h-dvh flex-col bg-canvas">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 py-10 sm:px-6">
         <Link href="/" className="mb-10 inline-flex w-fit">
-          <BrandLockup />
+          <BrandLockup size="lg" />
         </Link>
         <div className="flex flex-1 flex-col">{children}</div>
       </div>

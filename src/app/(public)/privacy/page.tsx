@@ -8,7 +8,7 @@ import { PRIVACY_COLLECT, PRIVACY_NEVER } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "What KnowWise collects, what it never asks for, and how anonymous questions stay separate from your learning identity.",
+    "What AwareCampus collects, what it never asks for, and how anonymous questions stay separate from your learning identity.",
 };
 
 export default function PrivacyPage() {
@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           What we collect, in one page.
         </h1>
         <p className="max-w-2xl text-[16px] leading-relaxed text-body">
-          KnowWise is built for campuses where trust matters. This is the full
+          AwareCampus is built for campuses where trust matters. This is the full
           picture — no legal fog, no buried footnotes.
         </p>
       </div>

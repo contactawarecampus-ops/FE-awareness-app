@@ -1,6 +1,6 @@
-# KnowWise — Frontend
+# AwareCampus — Frontend
 
-Privacy-first student health education for Indian campuses. Built from the KnowWise product design as a responsive Next.js web app (mobile-first for students, desktop for college/platform admins).
+Privacy-first student health education for Indian campuses. Built from the AwareCampus product design as a responsive Next.js web app (mobile-first for students, desktop for college/platform admins).
 
 ## Stack
 

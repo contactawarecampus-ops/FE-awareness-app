@@ -31,10 +31,10 @@ export default function ContactPage() {
           We&apos;ll reply within two working days. For urgent pilot questions,
           email{" "}
           <a
-            href="mailto:campus@knowwise.in"
+            href="mailto:campus@awarecampus.in"
             className="font-medium text-verdant hover:underline"
           >
-            campus@knowwise.in
+            campus@awarecampus.in
           </a>
           .
         </p>
@@ -108,7 +108,7 @@ export default function ContactPage() {
             name="message"
             required
             rows={4}
-            placeholder="We'd like to pilot KnowWise with our nursing cohort this semester…"
+            placeholder="We'd like to pilot AwareCampus with our nursing cohort this semester…"
             className={cn(fieldClass, "min-h-[120px] py-3")}
           />
         </div>
@@ -125,10 +125,10 @@ export default function ContactPage() {
       <p className="mt-6 text-center text-[13px] text-subtle">
         Prefer email?{" "}
         <a
-          href="mailto:campus@knowwise.in"
+          href="mailto:campus@awarecampus.in"
           className="font-medium text-verdant hover:underline"
         >
-          campus@knowwise.in
+          campus@awarecampus.in
         </a>
       </p>
     </div>

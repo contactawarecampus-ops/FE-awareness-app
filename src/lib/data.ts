@@ -280,7 +280,7 @@ export const RESOURCES = [
   },
   {
     title: "Medical disclaimer",
-    detail: "KnowWise educates; it does not diagnose or treat",
+    detail: "AwareCampus educates; it does not diagnose or treat",
   },
 ];
 

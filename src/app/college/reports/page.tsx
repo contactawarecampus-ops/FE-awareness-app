@@ -94,7 +94,7 @@ export default function CollegeReportsPage() {
             This report contains aggregate completion and knowledge-gain metrics
             only. It does not include individual quiz answers, per-question
             scores, anonymous student questions, or any health-related personal
-            data. KnowWise never collects HIV status, test results, sexual
+            data. AwareCampus never collects HIV status, test results, sexual
             history, or medical records.
           </p>
         </div>

@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Noto_Sans_Kannada } from "next/font/google";
+import { Inter, Montserrat, Geist_Mono, Noto_Sans_Kannada } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
 });
 
 const notoKannada = Noto_Sans_Kannada({
@@ -28,8 +28,8 @@ const notoKannada = Noto_Sans_Kannada({
 
 export const metadata: Metadata = {
   title: {
-    default: "KnowWise — Learn. Understand. Choose wisely.",
-    template: "%s · KnowWise",
+    default: "AwareCampus — Learn. Understand. Choose wisely.",
+    template: "%s · AwareCampus",
   },
   description:
     "Privacy-first student health education for Indian campuses. A 50-minute course on HIV, sexual health, consent and stigma.",
@@ -43,9 +43,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrument.variable} ${notoKannada.variable} h-full antialiased`}
+      className={`${inter.variable} ${montserrat.variable} ${geistMono.variable} ${notoKannada.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-canvas text-ink">
+      <body className="flex min-h-full flex-col bg-canvas text-ink">
         {children}
         <Toaster />
       </body>

@@ -7,7 +7,7 @@ import { COLLEGE_NAME, COURSE_TITLE } from "@/lib/data";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "How KnowWise content is written, reviewed, and kept medically accurate for Indian campuses.",
+    "How AwareCampus content is written, reviewed, and kept medically accurate for Indian campuses.",
 };
 
 const governance = [
@@ -24,7 +24,7 @@ const governance = [
   {
     title: "Never diagnoses or treats",
     detail:
-      "KnowWise educates. It does not replace a doctor, counsellor, or testing centre.",
+      "AwareCampus educates. It does not replace a doctor, counsellor, or testing centre.",
   },
   {
     title: "Updated when guidance changes",
@@ -38,13 +38,13 @@ export default function AboutPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <div className="flex flex-col gap-5">
         <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-subtle">
-          About KnowWise
+          About AwareCampus
         </span>
         <h1 className="font-display text-[36px] leading-tight text-ink sm:text-[44px]">
           Health education that earns trust on campus.
         </h1>
         <p className="max-w-2xl text-[16px] leading-relaxed text-body">
-          KnowWise is a privacy-first course on HIV, sexual health, consent and
+          AwareCampus is a privacy-first course on HIV, sexual health, consent and
           stigma — built for Indian colleges starting in Karnataka. Students
           learn privately; colleges see aggregate outcomes, not personal
           details.
@@ -91,16 +91,16 @@ export default function AboutPage() {
       <section className="mt-10 flex flex-col gap-5 rounded-[20px] bg-mint p-6 sm:p-8">
         <h2 className="text-lg font-semibold text-ink">Get in touch</h2>
         <p className="text-[15px] leading-relaxed text-body">
-          Questions about bringing KnowWise to your campus, or about the content
+          Questions about bringing AwareCampus to your campus, or about the content
           itself? Write to us directly.
         </p>
         <div className="flex flex-col gap-3">
           <ContactRow
-            email="campus@knowwise.in"
+            email="campus@awarecampus.in"
             label="Campus partnerships & pilots"
           />
           <ContactRow
-            email="review@knowwise.in"
+            email="review@awarecampus.in"
             label="Content review board & medical accuracy"
           />
         </div>
