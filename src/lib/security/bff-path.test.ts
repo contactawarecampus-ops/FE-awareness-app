@@ -11,6 +11,7 @@ describe("slug and cert patterns", () => {
 
   it("accepts AwareCampus certificate codes only", () => {
     expect(CERT_CODE_PATTERN.test("AC-2026-000001")).toBe(true);
+    expect(CERT_CODE_PATTERN.test("AC-2026-00000001")).toBe(true);
     expect(CERT_CODE_PATTERN.test("AC-26-1")).toBe(false);
     expect(CERT_CODE_PATTERN.test("ac-2026-000001")).toBe(true);
   });
