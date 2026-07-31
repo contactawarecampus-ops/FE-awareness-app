@@ -38,7 +38,13 @@ test.describe("staff route deny-by-default", () => {
 
   test("unauthenticated user cannot open /college", async ({ page }) => {
     await page.goto("/college");
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/college\/login/);
+  });
+
+  test("college login page is reachable without session", async ({ page }) => {
+    await page.goto("/college/login");
+    await expect(page).toHaveURL(/\/college\/login/);
+    await expect(page.getByRole("heading", { name: /college staff login/i })).toBeVisible();
   });
 
   test("garbage cookie is cleared and cannot open /admin", async ({

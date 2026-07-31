@@ -3,21 +3,61 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { api, ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
+import {
+  firstZodError,
+  registerCollegeSchema,
+} from "@/lib/security/validation";
 
 const fieldClass =
   "h-12 min-h-12 rounded-xl border-border bg-card px-4 text-[15px]";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+
+    const form = new FormData(e.currentTarget);
+    const parsed = registerCollegeSchema.safeParse({
+      contactName: form.get("name"),
+      collegeName: form.get("college"),
+      workEmail: form.get("email"),
+      emailDomain: form.get("emailDomain"),
+      message: form.get("message"),
+    });
+
+    if (!parsed.success) {
+      setError(firstZodError(parsed.error));
+      return;
+    }
+
+    setPending(true);
+    try {
+      await api.post<{ message: string; registered: boolean }>(
+        "/api/college/register",
+        parsed.data,
+      );
+      setSubmitted(true);
+    } catch (err) {
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : "Unable to register. Please try again.";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setPending(false);
+    }
   }
 
   if (submitted) {
@@ -26,10 +66,11 @@ export default function ContactPage() {
         <div className="grid size-14 place-items-center rounded-full bg-mint text-verdant">
           <Check className="size-7" />
         </div>
-        <h1 className="font-display text-[32px] text-ink">Message sent.</h1>
+        <h1 className="font-display text-[32px] text-ink">College registered.</h1>
         <p className="text-[15px] leading-relaxed text-body">
-          We&apos;ll reply within two working days. For urgent pilot questions,
-          email{" "}
+          We&apos;ll review your request and get in touch within two working
+          days to activate your pilot. Once activated, you&apos;ll receive an
+          email to set your password. For urgent questions, email{" "}
           <a
             href="mailto:campus@awarecampus.in"
             className="font-medium text-verdant hover:underline"
@@ -38,7 +79,23 @@ export default function ContactPage() {
           </a>
           .
         </p>
-        <Button variant="outline" className="h-12 min-h-12 rounded-xl" render={<Link href="/" />} nativeButton={false}>Back to home</Button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button
+            variant="outline"
+            className="h-12 min-h-12 rounded-xl"
+            render={<Link href="/" />}
+            nativeButton={false}
+          >
+            Back to home
+          </Button>
+          <Button
+            className="h-12 min-h-12 rounded-xl"
+            render={<Link href="/college/login" />}
+            nativeButton={false}
+          >
+            Staff login
+          </Button>
+        </div>
       </div>
     );
   }
@@ -53,8 +110,9 @@ export default function ContactPage() {
           Run the pilot this term.
         </h1>
         <p className="text-[15px] leading-relaxed text-body">
-          Tell us about your institution and we&apos;ll set up a 20-minute
-          walkthrough — no procurement maze required.
+          Register your institution for a free AwareCampus pilot. We&apos;ll
+          review and activate your college admin access — no procurement maze
+          required.
         </p>
       </div>
 
@@ -69,6 +127,7 @@ export default function ContactPage() {
             required
             placeholder="Dr. Priya Sharma"
             className={fieldClass}
+            disabled={pending}
           />
         </div>
 
@@ -82,6 +141,7 @@ export default function ContactPage() {
             required
             placeholder="Demo College of Karnataka"
             className={fieldClass}
+            disabled={pending}
           />
         </div>
 
@@ -96,7 +156,25 @@ export default function ContactPage() {
             required
             placeholder="dean@college.edu"
             className={fieldClass}
+            disabled={pending}
           />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="emailDomain" className="text-[14px] text-ink">
+            Student email domain
+          </Label>
+          <Input
+            id="emailDomain"
+            name="emailDomain"
+            required
+            placeholder="democollege.edu"
+            className={fieldClass}
+            disabled={pending}
+          />
+          <p className="text-[12.5px] text-subtle">
+            Students will sign up with this email ending (no @ symbol).
+          </p>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -110,19 +188,38 @@ export default function ContactPage() {
             rows={4}
             placeholder="We'd like to pilot AwareCampus with our nursing cohort this semester…"
             className={cn(fieldClass, "min-h-[120px] py-3")}
+            disabled={pending}
           />
         </div>
 
+        {error ? (
+          <p
+            className="rounded-xl border border-apricot/40 bg-apricot-soft px-4 py-3 text-[13.5px] text-apricot-fg"
+            role="alert"
+          >
+            {error}
+          </p>
+        ) : null}
+
         <Button
           type="submit"
+          disabled={pending}
           className="mt-1 h-12 min-h-12 rounded-xl text-[15px] shadow-[0_4px_16px_rgba(27,107,87,0.26)]"
         >
-          Send message
+          {pending ? "Registering…" : "Register your college"}
           <ArrowRight data-icon="inline-end" />
         </Button>
       </form>
 
       <p className="mt-6 text-center text-[13px] text-subtle">
+        Already activated?{" "}
+        <Link
+          href="/college/login"
+          className="font-medium text-verdant hover:underline"
+        >
+          Staff login
+        </Link>
+        {" · "}
         Prefer email?{" "}
         <a
           href="mailto:campus@awarecampus.in"

@@ -1,0 +1,46 @@
+feature,route,status,tested,notes
+Landing page,/,done,not_tested,AwareCampus branded UI
+About,/about,done,not_tested,Static page
+Privacy policy,/privacy,done,not_tested,Static page
+Contact,/contact,done,not_tested,College registration form + domain field; BFF → Nest
+Login,/login,done,not_tested,BFF httpOnly session — live API
+Register + privacy checkbox,/register,done,not_tested,College lookup + register via BFF
+Forgot password,/forgot-password,done,not_tested,BFF + Resend-ready; generic success
+Reset password,/reset-password,done,not_tested,Token from email link; BFF → Nest reset
+College staff login,/college/login,done,not_tested,Separate cookie ac_college_session; redirects to /college
+College forgot password,/college/forgot-password,done,not_tested,Staff reset via BFF
+College set/reset password,/college/reset-password,done,not_tested,Activation + forgot flows
+Onboarding privacy contract,/onboarding/privacy,done,not_tested,PATCH preferences privacyContractAccepted
+Onboarding language + dept + year,/onboarding/language,done,not_tested,PATCH preferences language/dept/year
+Student dashboard,/learn,done,not_tested,Server fetch dashboard — live API
+Awareness Hub (courses list),/learn,done,not_tested,Modules from dashboard API
+Lesson player,/learn/lessons/[lessonId],done,not_tested,Slug-validated; complete via BFF
+Module quiz,/learn/quiz/[moduleId],done,not_tested,Live GET+submit via BFF; review after score
+Final assessment,/learn/assessment,done,not_tested,Live GET+submit; navigates to result query
+Assessment result,/learn/result,done,not_tested,Reads percent/passed from query params
+Certificate,/certificate,done,not_tested,Live certificate or empty state
+Verify certificate,/verify/[code],done,not_tested,Public BE verify; code pattern validated
+Resources,/resources,done,not_tested,Live FAQ + resource links
+Ask / FAQ,/ask,done,not_tested,Anonymous ask via BFF; identifier guard
+Profile,/profile,done,not_tested,Live get/patch; email read-only
+College overview,/college,done,not_tested,Mock dashboard data; real staff auth gate + logout
+College students,/college/students,done,not_tested,UI mock; college staff session required
+College analytics,/college/analytics,done,not_tested,UI mock; college staff session required
+College reports,/college/reports,done,not_tested,UI mock; college staff session required
+College invitations,/college/invitations,done,not_tested,UI mock; CSV send still next milestone
+Platform admin home,/admin,done,not_tested,Mock UI; middleware deny-by-default until RBAC
+Admin modules,/admin/modules,done,not_tested,UI mock; staff gate
+Admin lessons,/admin/lessons,done,not_tested,UI mock; staff gate
+Admin questions,/admin/questions,done,not_tested,UI mock; staff gate
+Admin institutions,/admin/institutions,done,not_tested,UI mock; staff gate
+Admin certificates,/admin/certificates,done,not_tested,UI mock; staff gate
+Admin review queue,/admin/queue,done,not_tested,UI mock; staff gate
+API client + JWT storage,FE lib/api + BFF,done,not_tested,httpOnly cookie session; no token in JS storage
+Connect dashboard to live API,/learn,done,not_tested,Done
+Connect auth pages to live API,/login /register,done,not_tested,Done
+Connect onboarding to live API,/onboarding/*,done,not_tested,Done
+Vitest security helpers,src/lib/security/*.test.ts,done,tested,validation + routes + BFF allowlist
+Playwright security E2E,e2e/security,done,tested,15 passed final round
+Playwright student smoke,e2e/smoke,done,tested,Login + dashboard with demo user
+Staff deny-by-default,/admin,done,tested,Admin still denied; /college requires ac_college_session
+Testing strategy doc,TESTING.md,done,tested,N/A map for refresh/upload/medical RBAC

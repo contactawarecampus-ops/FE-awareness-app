@@ -31,6 +31,28 @@ export const resetPasswordSchema = z.object({
   password: strongPassword,
 });
 
+const emailDomainSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .transform((v) => v.replace(/^@+/, "").replace(/\.+$/, ""))
+  .refine(
+    (v) =>
+      /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(
+        v,
+      ),
+    { message: "Enter a domain like democollege.edu (no @)" },
+  )
+  .pipe(z.string().min(3).max(253));
+
+export const registerCollegeSchema = z.object({
+  contactName: z.string().trim().min(2).max(120),
+  collegeName: z.string().trim().min(2).max(160),
+  workEmail: z.string().trim().email().max(254),
+  emailDomain: emailDomainSchema,
+  message: z.string().trim().min(10).max(2000),
+});
+
 export const preferencesSchema = z.object({
   language: z.enum(["en", "kn"]).optional(),
   department: z.string().trim().max(80).nullable().optional(),
