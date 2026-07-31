@@ -5,61 +5,85 @@ import {
   Lock,
   Play,
 } from "lucide-react";
-import { ProgressBar, ProgressRing, ReviewStateBadge } from "@/components/brand/badges";
-import { Button } from "@/components/ui/button";
 import {
-  COLLEGE_NAME,
-  COURSE_TITLE,
-  modules,
-} from "@/lib/data";
+  ProgressBar,
+  ProgressRing,
+  ReviewStateBadge,
+} from "@/components/brand/badges";
+import { Button } from "@/components/ui/button";
+import type { DashboardResponse } from "@/lib/api/types";
+import { redirectToLogin } from "@/lib/server/auth-redirect";
+import { backendFetch } from "@/lib/server/backend";
+import { getSessionToken } from "@/lib/server/session";
 import { cn } from "@/lib/utils";
 
-const OVERALL_PROGRESS = 38;
-const LESSONS_DONE = 6;
-const LESSONS_TOTAL = 16;
-const RESUME_PROGRESS = 58;
+export default async function LearnDashboardPage() {
+  const token = await getSessionToken();
+  if (!token) {
+    redirectToLogin("/learn");
+  }
 
-export default function LearnDashboardPage() {
+  const result = await backendFetch<DashboardResponse>("/student/dashboard", {
+    token: token!,
+  });
+
+  if (!result.ok) {
+    if (result.status === 401) {
+      redirectToLogin("/learn");
+    }
+    return (
+      <div className="rounded-2xl border border-apricot/40 bg-apricot-soft p-6 text-apricot-fg">
+        <h1 className="font-display text-[24px]">Couldn’t load your course</h1>
+        <p className="mt-2 text-[15px]">{result.message}</p>
+      </div>
+    );
+  }
+
+  const data = result.data;
+  const { progress, resume, modules, assessment, course, college } = data;
+
   return (
     <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
       <div className="flex min-w-0 flex-1 flex-col gap-6">
         <header className="flex flex-col gap-1">
-          <p className="text-[13px] text-subtle">{COLLEGE_NAME}</p>
+          <p className="text-[13px] text-subtle">{college.name}</p>
           <h1 className="font-display text-[28px] leading-tight text-ink sm:text-[34px]">
-            {COURSE_TITLE}
+            {course.title}
           </h1>
         </header>
 
-        <Link
-          href="/learn/lessons/m2-l3"
-          className="group flex flex-col gap-4 rounded-[20px] bg-deep p-5 text-white shadow-[0_12px_32px_rgba(18,72,59,0.28)] sm:p-6"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <span className="font-mono text-[11px] font-medium text-[#8FCDB8]">
-                Module 2 · Lesson 3
-              </span>
-              <span className="text-[18px] font-semibold leading-snug">
-                Why many STIs have no symptoms at all
-              </span>
+        {resume ? (
+          <Link
+            href={`/learn/lessons/${resume.lessonId}`}
+            className="group flex flex-col gap-4 rounded-[20px] bg-deep p-5 text-white shadow-[0_12px_32px_rgba(18,72,59,0.28)] sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="font-mono text-[11px] font-medium text-[#8FCDB8]">
+                  Module {resume.moduleNumber} · Lesson {resume.lessonNumber}
+                </span>
+                <span className="text-[18px] font-semibold leading-snug">
+                  {resume.title}
+                </span>
+              </div>
+              <ProgressRing
+                value={resume.progressPercent}
+                size={48}
+                stroke={4}
+                label={`${resume.progressPercent}%`}
+                className="shrink-0 [&_circle:first-child]:stroke-white/15 [&_circle:last-child]:stroke-[#8FCDB8] [&_span]:text-white"
+              />
             </div>
-            <ProgressRing
-              value={RESUME_PROGRESS}
-              size={48}
-              stroke={4}
-              label={`${RESUME_PROGRESS}%`}
-              className="shrink-0 [&_circle:first-child]:stroke-white/15 [&_circle:last-child]:stroke-[#8FCDB8] [&_span]:text-white"
-            />
-          </div>
-          <div className="flex items-center gap-2 text-[13px] text-white/70">
-            <Play className="size-4" />
-            <span>4 min left in this lesson</span>
-          </div>
-          <span className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-white px-5 py-3 text-[15px] font-semibold text-deep transition-transform group-hover:scale-[1.02]">
-            Resume
-            <ArrowRight className="size-4" />
-          </span>
-        </Link>
+            <div className="flex items-center gap-2 text-[13px] text-white/70">
+              <Play className="size-4" />
+              <span>{resume.minutesRemaining} min left in this lesson</span>
+            </div>
+            <span className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-white px-5 py-3 text-[15px] font-semibold text-deep transition-transform group-hover:scale-[1.02]">
+              Resume
+              <ArrowRight className="size-4" />
+            </span>
+          </Link>
+        ) : null}
 
         <section className="flex flex-col gap-3">
           <h2 className="text-[13px] font-semibold uppercase tracking-wide text-subtle">
@@ -72,16 +96,47 @@ export default function LearnDashboardPage() {
           </div>
         </section>
 
-        <div className="flex gap-3 rounded-2xl border border-apricot/40 bg-apricot-soft p-4">
-          <Lock className="mt-0.5 size-5 shrink-0 text-apricot" />
+        <div
+          className={cn(
+            "flex gap-3 rounded-2xl border p-4",
+            assessment.locked
+              ? "border-apricot/40 bg-apricot-soft"
+              : "border-verdant/30 bg-mint",
+          )}
+        >
+          <Lock
+            className={cn(
+              "mt-0.5 size-5 shrink-0",
+              assessment.locked ? "text-apricot" : "text-verdant",
+            )}
+          />
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-apricot-fg">
-              Final assessment unlocks after all modules
+            <span
+              className={cn(
+                "text-sm font-semibold",
+                assessment.locked ? "text-apricot-fg" : "text-deep",
+              )}
+            >
+              {assessment.message}
             </span>
-            <p className="text-[13.5px] leading-relaxed text-apricot-fg/90">
-              Complete Modules 2–4 and their quizzes to sit the 20-question
-              assessment. You need 70% to earn your certificate.
+            <p
+              className={cn(
+                "text-[13.5px] leading-relaxed",
+                assessment.locked
+                  ? "text-apricot-fg/90"
+                  : "text-deep/80",
+              )}
+            >
+              {assessment.detail}
             </p>
+            {!assessment.locked ? (
+              <Link
+                href="/learn/assessment"
+                className="mt-2 text-[14px] font-semibold text-verdant hover:underline"
+              >
+                Take final assessment
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>
@@ -92,44 +147,63 @@ export default function LearnDashboardPage() {
             Your progress
           </h2>
           <div className="flex items-center gap-4">
-            <ProgressRing value={OVERALL_PROGRESS} size={64} stroke={5} />
+            <ProgressRing
+              value={progress.overallPercent}
+              size={64}
+              stroke={5}
+            />
             <div className="flex flex-col gap-0.5">
               <span className="font-display text-[26px] leading-none text-ink">
-                {OVERALL_PROGRESS}%
+                {progress.overallPercent}%
               </span>
               <span className="text-[13px] text-subtle">
-                {LESSONS_DONE} / {LESSONS_TOTAL} lessons
+                {progress.lessonsDone} / {progress.lessonsTotal} lessons
               </span>
             </div>
           </div>
-          <ProgressBar value={OVERALL_PROGRESS} className="mt-4" />
+          <ProgressBar value={progress.overallPercent} className="mt-4" />
         </div>
 
         <div className="rounded-[18px] border border-border bg-card p-5">
           <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-subtle">
-            Course catalogue
+            Awareness Hub
           </h2>
           <ul className="flex flex-col gap-2.5 text-[13.5px] text-body">
             <li className="flex justify-between">
               <span>Modules</span>
-              <span className="font-medium text-ink">4</span>
+              <span className="font-medium text-ink">{modules.length}</span>
             </li>
             <li className="flex justify-between">
               <span>Lessons</span>
-              <span className="font-medium text-ink">{LESSONS_TOTAL}</span>
+              <span className="font-medium text-ink">
+                {progress.lessonsTotal}
+              </span>
             </li>
             <li className="flex justify-between">
               <span>Est. time</span>
-              <span className="font-medium text-ink">~50 min</span>
+              <span className="font-medium text-ink">
+                ~{course.estimatedMinutes ?? 50} min
+              </span>
             </li>
             <li className="flex justify-between">
               <span>Certificate</span>
-              <span className="font-medium text-verdant">On pass</span>
+              <span className="font-medium text-verdant">
+                {course.certificateOnPass ? "On pass" : "—"}
+              </span>
             </li>
           </ul>
         </div>
 
-        <Button variant="outline" className="h-11 rounded-xl" render={<Link href="/learn/assessment" />} nativeButton={false}>Preview assessment</Button>
+        {!assessment.locked ? (
+          <Button
+            variant="outline"
+            className="h-11 rounded-xl"
+            render={<Link href="/learn/assessment" />}
+            nativeButton={false}
+          >
+            Open assessment
+          </Button>
+        ) : null}
       </aside>
     </div>
   );
@@ -138,15 +212,22 @@ export default function LearnDashboardPage() {
 function ModuleCard({
   mod,
 }: {
-  mod: (typeof modules)[number];
+  mod: DashboardResponse["modules"][number];
 }) {
   const isLocked = mod.status === "locked";
   const isComplete = mod.status === "complete";
+  const currentLesson =
+    mod.lessons.find((l) => l.status === "current") ??
+    mod.lessons.find((l) => l.status !== "locked") ??
+    mod.lessons[0];
+
   const href = isLocked
     ? undefined
     : isComplete
       ? `/learn/quiz/${mod.id}`
-      : `/learn/lessons/${mod.lessons.find((l) => l.status === "current")?.id ?? mod.lessons[0]?.id}`;
+      : currentLesson
+        ? `/learn/lessons/${currentLesson.id}`
+        : undefined;
 
   const inner = (
     <>
@@ -165,28 +246,27 @@ function ModuleCard({
         {mod.description}
       </p>
       <div className="flex flex-wrap items-center gap-3">
-        <ReviewStateBadge state={mod.reviewState} className="min-h-0 px-2.5 py-1.5 text-[11px]" />
+        <ReviewStateBadge
+          state={mod.reviewState}
+          className="min-h-0 px-2.5 py-1.5 text-[11px]"
+        />
         <span className="text-xs text-[#8A939C]">
           {mod.lessonsDone}/{mod.lessonsTotal} lessons
           {mod.quizScore ? ` · Quiz ${mod.quizScore}` : ""}
         </span>
       </div>
-      {!isLocked && mod.status === "in_progress" && (
+      {!isLocked && mod.status === "in_progress" && mod.lessonsTotal > 0 ? (
         <ProgressBar
           value={(mod.lessonsDone / mod.lessonsTotal) * 100}
           className="mt-1"
         />
-      )}
+      ) : null}
     </>
   );
 
-  if (isLocked) {
+  if (isLocked || !href) {
     return (
-      <div
-        className={cn(
-          "flex flex-col gap-3 rounded-[18px] border border-border bg-muted/50 p-5 opacity-75",
-        )}
-      >
+      <div className="flex flex-col gap-3 rounded-[18px] border border-border bg-muted/50 p-5 opacity-75">
         {inner}
       </div>
     );
@@ -194,7 +274,7 @@ function ModuleCard({
 
   return (
     <Link
-      href={href!}
+      href={href}
       className="flex flex-col gap-3 rounded-[18px] border border-border bg-card p-5 transition-colors hover:border-verdant/30 hover:shadow-sm"
     >
       {inner}

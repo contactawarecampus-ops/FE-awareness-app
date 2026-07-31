@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lock } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { PrivacyGotItButton } from "@/components/onboarding/privacy-got-it-button";
 
 export const metadata: Metadata = {
   title: "Privacy contract",
@@ -87,7 +87,7 @@ export default function OnboardingPrivacyPage() {
         </div>
 
         <div className="mt-auto flex flex-col gap-4 pt-10">
-          <Button className="h-12 min-h-12 rounded-xl bg-white text-[15px] text-ink hover:bg-white/90" render={<Link href="/onboarding/language" />} nativeButton={false}>Got it</Button>
+          <PrivacyGotItButton />
           <p className="text-center text-[13px] text-white/45">
             Full details on{" "}
             <Link href="/privacy" className="text-[#A79EE8] hover:underline">

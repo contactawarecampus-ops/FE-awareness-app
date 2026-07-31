@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ResultView } from "@/components/learn/result-view";
 
 export default function ResultPage() {
@@ -8,10 +9,18 @@ export default function ResultPage() {
           Final assessment
         </h1>
         <p className="mt-1 text-[15px] text-subtle">
-          Toggle below to preview both outcome states.
+          Your score stays between you and AwareCampus.
         </p>
       </header>
-      <ResultView />
+      <Suspense
+        fallback={
+          <div className="py-16 text-center text-[15px] text-subtle">
+            Loading result…
+          </div>
+        }
+      >
+        <ResultView />
+      </Suspense>
     </div>
   );
 }

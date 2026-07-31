@@ -1,48 +1,94 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Award, RotateCcw } from "lucide-react";
 import { ProgressRing } from "@/components/brand/badges";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-function PassedPanel() {
-  return (
-    <div className="flex flex-col items-center gap-6 py-6 text-center">
-      <ProgressRing value={85} size={88} stroke={6} label="85%" />
-      <div className="flex flex-col gap-2">
-        <h2 className="font-display text-[32px] text-ink">You passed.</h2>
-        <p className="max-w-sm text-[15px] leading-relaxed text-body">
-          You scored 85% on the final assessment — above the 70% pass mark.
-          Your certificate is ready.
+export function ResultView() {
+  const searchParams = useSearchParams();
+  const percentRaw = searchParams.get("percent");
+  const percent = Number(percentRaw);
+  const hasResult =
+    percentRaw !== null && Number.isFinite(percent) && percent >= 0;
+
+  if (!hasResult) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-10 text-center">
+        <h2 className="font-display text-[28px] text-ink">No result yet</h2>
+        <p className="text-[15px] text-body">
+          Complete the final assessment to see your score here.
         </p>
+        <Button
+          size="lg"
+          className="h-12 rounded-xl"
+          render={<Link href="/learn/assessment" />}
+          nativeButton={false}
+        >
+          Start assessment
+        </Button>
       </div>
-      <div className="flex w-full max-w-xs flex-col gap-3">
-        <Button size="lg" className="h-12 rounded-xl text-[15px]" render={<Link href="/certificate" />} nativeButton={false}>
+    );
+  }
+
+  const passed = searchParams.get("passed") === "1";
+  const correct = searchParams.get("correct");
+  const total = searchParams.get("total");
+  const threshold = Number(searchParams.get("threshold") ?? 70);
+  const scoreLabel = `${Math.round(percent)}%`;
+  const detail =
+    correct && total ? `${correct} of ${total} correct` : scoreLabel;
+
+  if (passed) {
+    return (
+      <div className="flex flex-col items-center gap-6 py-6 text-center">
+        <ProgressRing value={percent} size={88} stroke={6} label={scoreLabel} />
+        <div className="flex flex-col gap-2">
+          <h2 className="font-display text-[32px] text-ink">You passed.</h2>
+          <p className="max-w-sm text-[15px] leading-relaxed text-body">
+            You scored {detail} — above the {threshold}% pass mark. Your
+            certificate is ready.
+          </p>
+        </div>
+        <div className="flex w-full max-w-xs flex-col gap-3">
+          <Button
+            size="lg"
+            className="h-12 rounded-xl text-[15px]"
+            render={<Link href="/certificate" />}
+            nativeButton={false}
+          >
             <Award data-icon="inline-start" />
             View certificate
           </Button>
-        <Button variant="outline" size="lg" className="h-12 rounded-xl" render={<Link href="/learn" />} nativeButton={false}>Back to dashboard</Button>
+          <Button
+            variant="outline"
+            size="lg"
+            className="h-12 rounded-xl"
+            render={<Link href="/learn" />}
+            nativeButton={false}
+          >
+            Back to dashboard
+          </Button>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-function NotYetPanel() {
   return (
     <div className="flex flex-col items-center gap-6 py-6 text-center">
       <ProgressRing
-        value={68}
+        value={percent}
         size={88}
         stroke={6}
-        label="68%"
+        label={scoreLabel}
         className="[&_circle:last-child]:stroke-apricot"
       />
       <div className="flex flex-col gap-2">
         <h2 className="font-display text-[32px] text-ink">Not quite yet.</h2>
         <p className="max-w-sm text-[15px] leading-relaxed text-body">
-          You scored 68% — the pass mark is 70%. Review the modules and try
-          again when you&apos;re ready. No limit on retakes.
+          You scored {detail} — the pass mark is {threshold}%. Review the
+          modules and try again when you&apos;re ready. No limit on retakes.
         </p>
       </div>
       <div className="rounded-2xl border border-apricot/40 bg-apricot-soft px-5 py-4 text-left">
@@ -52,33 +98,25 @@ function NotYetPanel() {
         </p>
       </div>
       <div className="flex w-full max-w-xs flex-col gap-3">
-        <Button size="lg" className="h-12 rounded-xl text-[15px]" render={<Link href="/learn/assessment" />} nativeButton={false}>
-            <RotateCcw data-icon="inline-start" />
-            Retake assessment
-          </Button>
-        <Button variant="outline" size="lg" className="h-12 rounded-xl" render={<Link href="/learn" />} nativeButton={false}>Review modules</Button>
+        <Button
+          size="lg"
+          className="h-12 rounded-xl text-[15px]"
+          render={<Link href="/learn/assessment" />}
+          nativeButton={false}
+        >
+          <RotateCcw data-icon="inline-start" />
+          Retake assessment
+        </Button>
+        <Button
+          variant="outline"
+          size="lg"
+          className="h-12 rounded-xl"
+          render={<Link href="/learn" />}
+          nativeButton={false}
+        >
+          Review modules
+        </Button>
       </div>
     </div>
-  );
-}
-
-export function ResultView() {
-  return (
-    <Tabs defaultValue="passed" className="mx-auto max-w-lg">
-      <TabsList className="mx-auto mb-2 h-11 w-full max-w-xs rounded-xl bg-muted p-1">
-        <TabsTrigger value="passed" className="flex-1 rounded-lg py-2">
-          Passed
-        </TabsTrigger>
-        <TabsTrigger value="not-yet" className="flex-1 rounded-lg py-2">
-          Not yet
-        </TabsTrigger>
-      </TabsList>
-      <TabsContent value="passed">
-        <PassedPanel />
-      </TabsContent>
-      <TabsContent value="not-yet">
-        <NotYetPanel />
-      </TabsContent>
-    </Tabs>
   );
 }

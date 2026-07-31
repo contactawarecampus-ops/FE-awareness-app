@@ -1,0 +1,214 @@
+export type PublicStudent = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  initials: string;
+  email: string;
+  department: string | null;
+  year: string | null;
+  language: "en" | "kn";
+  privacyPolicyAccepted: boolean;
+  privacyContractAccepted: boolean;
+  onboardingCompleted: boolean;
+  college: {
+    id: string;
+    name: string;
+    emailDomain: string;
+  };
+};
+
+export type AuthSessionResponse = {
+  student: PublicStudent;
+};
+
+export type CollegeLookupResponse =
+  | { recognised: false }
+  | {
+      recognised: true;
+      college: { id: string; name: string; emailDomain: string };
+    };
+
+export type DashboardResponse = {
+  student: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    initials: string;
+    email: string;
+    department: string | null;
+    year: string | null;
+  };
+  college: { id: string; name: string; emailDomain: string };
+  course: {
+    id: string;
+    title: string;
+    estimatedMinutes: number | null;
+    passThresholdPercent: number;
+    certificateOnPass: boolean;
+  };
+  resume: {
+    moduleId: string;
+    moduleNumber: number;
+    lessonId: string;
+    lessonNumber: number;
+    lessonsTotal: number;
+    title: string;
+    progressPercent: number;
+    minutesRemaining: number;
+  } | null;
+  modules: Array<{
+    id: string;
+    number: number;
+    title: string;
+    description: string;
+    minutes: number;
+    reviewState: "reviewed" | "pending";
+    status: "locked" | "in_progress" | "complete";
+    lessonsDone: number;
+    lessonsTotal: number;
+    quizScore: string | null;
+    lessons: Array<{
+      id: string;
+      title: string;
+      kind: string;
+      minutes: number;
+      status: string;
+    }>;
+  }>;
+  assessment: {
+    locked: boolean;
+    unlocksAfter: string;
+    passThresholdPercent: number;
+    message: string;
+    detail: string;
+  };
+  progress: {
+    overallPercent: number;
+    lessonsDone: number;
+    lessonsTotal: number;
+  };
+};
+
+export type LessonResponse = {
+  lesson: {
+    id: string;
+    title: string;
+    kind: string;
+    minutes: number;
+    status: string;
+    progressPercent: number;
+    minutesRemaining: number;
+    body: string[];
+    callout: { title: string; body: string } | null;
+    tryIt: {
+      prompt: string;
+      options: Array<{
+        id: string;
+        label: string;
+        correct?: boolean;
+        feedback: string;
+      }>;
+    } | null;
+  };
+  module: {
+    id: string;
+    number: number;
+    title: string;
+    reviewState: string;
+    lessonsTotal: number;
+    lessonNumber: number;
+    lessons: Array<{
+      id: string;
+      title: string;
+      kind: string;
+      minutes: number;
+      status: string;
+    }>;
+  };
+  nextLesson: { id: string; title: string; status: string } | null;
+  quizAvailable: boolean;
+};
+
+export type CompleteLessonResponse = {
+  lessonId: string;
+  status: "done";
+  moduleId: string;
+  lessonsDone: number;
+  lessonsTotal: number;
+  moduleComplete: boolean;
+  nextLesson: { id: string; title: string; status: string } | null;
+  quizUnlocked: boolean;
+};
+
+export type QuizResponse = {
+  module: { id: string; number: number; title: string };
+  questionCount: number;
+  previousScore: string | null;
+  questions: Array<{
+    id: string;
+    prompt: string;
+    options: Array<{ id: string; label: string }>;
+  }>;
+};
+
+export type QuizSubmitResponse = {
+  moduleId: string;
+  score: string;
+  correctCount: number;
+  total: number;
+  percent: number;
+  results: Array<{
+    questionId: string;
+    correct: boolean;
+    selectedOptionId: string;
+    correctOptionId: string;
+    notQuite: string | null;
+  }>;
+  nextModule: {
+    id: string;
+    number: number;
+    title: string;
+    firstLesson: { id: string; title: string } | null;
+  } | null;
+};
+
+export type AssessmentResponse = {
+  course: {
+    id: string;
+    title: string;
+    passThresholdPercent: number;
+  };
+  questionCount: number;
+  format: "true_false";
+  modulesRequired: number;
+  previousAttempt: {
+    percent: number;
+    passed: boolean;
+    correctCount: number;
+    total: number;
+    submittedAt: string;
+  } | null;
+  certificateCode: string | null;
+  questions: Array<{ id: string; statement: string }>;
+};
+
+export type AssessmentSubmitResponse = {
+  correctCount: number;
+  total: number;
+  percent: number;
+  passed: boolean;
+  passThresholdPercent: number;
+  results: Array<{
+    questionId: string;
+    correct: boolean;
+    selected: boolean;
+    correctIsTrue: boolean;
+    feedback: string;
+  }>;
+  certificate: {
+    code: string;
+    issuedAt: string;
+    scorePercent: number;
+  } | null;
+  retakeAllowed: true;
+};

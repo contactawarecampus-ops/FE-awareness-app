@@ -6,30 +6,41 @@ import {
   FeedbackPanel,
   type ChoiceState,
 } from "@/components/brand/choice";
-import { CURRENT_LESSON } from "@/lib/data";
 
-type TryIt = (typeof CURRENT_LESSON)["tryIt"];
+export type TryItContent = {
+  prompt: string;
+  options: Array<{
+    id: string;
+    label: string;
+    correct?: boolean;
+    feedback: string;
+  }>;
+};
 
-export function TryItSection({ tryIt }: { tryIt: TryIt }) {
+export function TryItSection({
+  prompt,
+  options,
+}: {
+  prompt: string;
+  options: TryItContent["options"];
+}) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const getState = (option: TryIt["options"][number]): ChoiceState => {
+  const getState = (option: TryItContent["options"][number]): ChoiceState => {
     if (selectedId !== option.id) return "idle";
     return option.correct ? "correct" : "not-quite";
   };
 
-  const selected = tryIt.options.find((o) => o.id === selectedId);
+  const selected = options.find((o) => o.id === selectedId);
 
   return (
     <section className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold uppercase tracking-wide text-subtle">
         Try it
       </h2>
-      <p className="text-[16px] font-medium leading-snug text-ink">
-        {tryIt.prompt}
-      </p>
+      <p className="text-[16px] font-medium leading-snug text-ink">{prompt}</p>
       <div className="flex flex-col gap-2.5">
-        {tryIt.options.map((option) => (
+        {options.map((option) => (
           <ChoiceOption
             key={option.id}
             label={option.label}

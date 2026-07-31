@@ -3,9 +3,14 @@ import { notFound } from "next/navigation";
 import { X, Check, Lock } from "lucide-react";
 import { ReviewStateBadge } from "@/components/brand/badges";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
+import { CompleteLessonButton } from "@/components/learn/complete-lesson-button";
 import { TryItSection } from "@/components/learn/try-it-section";
 import { Button } from "@/components/ui/button";
-import { CURRENT_LESSON, modules } from "@/lib/data";
+import type { LessonResponse } from "@/lib/api/types";
+import { SLUG_PATTERN } from "@/lib/security/constants";
+import { redirectToLogin } from "@/lib/server/auth-redirect";
+import { backendFetch } from "@/lib/server/backend";
+import { getSessionToken } from "@/lib/server/session";
 import { cn } from "@/lib/utils";
 
 export default async function LessonPage({
@@ -15,26 +20,33 @@ export default async function LessonPage({
 }) {
   const { lessonId } = await params;
 
-  const module = modules.find((m) =>
-    m.lessons.some((l) => l.id === lessonId),
-  );
-  const lesson = module?.lessons.find((l) => l.id === lessonId);
-
-  if (!module || !lesson) {
+  if (!SLUG_PATTERN.test(lessonId)) {
     notFound();
   }
 
-  const lessonIndex = module.lessons.findIndex((l) => l.id === lessonId);
-  const nextLesson = module.lessons[lessonIndex + 1];
-  const content =
-    lessonId === "m2-l3"
-      ? CURRENT_LESSON
-      : {
-          ...CURRENT_LESSON,
-          title: lesson.title,
-          lessonNumber: lessonIndex + 1,
-          moduleNumber: module.number,
-        };
+  const token = await getSessionToken();
+  if (!token) {
+    redirectToLogin(`/learn/lessons/${lessonId}`);
+  }
+
+  const result = await backendFetch<LessonResponse>(
+    `/student/lessons/${encodeURIComponent(lessonId)}`,
+    { token: token! },
+  );
+
+  if (!result.ok) {
+    if (result.status === 404) notFound();
+    if (result.status === 401 || result.status === 403) {
+      redirectToLogin(`/learn/lessons/${lessonId}`);
+    }
+    return (
+      <div className="rounded-2xl border border-apricot/40 bg-apricot-soft p-6 text-apricot-fg">
+        {result.message}
+      </div>
+    );
+  }
+
+  const { lesson, module, nextLesson, quizAvailable } = result.data;
 
   return (
     <div className="flex gap-8 lg:gap-10">
@@ -53,121 +65,118 @@ export default async function LessonPage({
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-1">
-              {module.lessons.map((l, i) => (
+              {module.lessons.map((l) => (
                 <span
                   key={l.id}
                   className={cn(
                     "h-1 flex-1 rounded-full",
-                    l.status === "done" || l.id === lessonId
+                    l.status === "done" || l.id === lesson.id
                       ? "bg-verdant"
                       : l.status === "current"
                         ? "bg-verdant/40"
                         : "bg-mint",
                   )}
-                  title={`Lesson ${i + 1}`}
                 />
               ))}
             </div>
             <span className="font-mono text-[12px] font-medium text-verdant">
-              Module {content.moduleNumber} · Lesson {content.lessonNumber} of{" "}
-              {content.lessonsTotal} · {content.minutes} min
+              Module {module.number} · Lesson {module.lessonNumber} of{" "}
+              {module.lessonsTotal} · {lesson.minutes} min
             </span>
           </div>
 
-          <ReviewStateBadge state={content.reviewState} />
+          <ReviewStateBadge
+            state={module.reviewState as "reviewed" | "pending"}
+          />
           <h1 className="font-display text-[28px] leading-tight text-ink sm:text-[34px]">
-            {content.title}
+            {lesson.title}
           </h1>
         </header>
 
-        <div className="flex flex-col gap-5">
-          {content.body.map((paragraph) => (
-            <p
-              key={paragraph.slice(0, 32)}
-              className="text-[16px] leading-relaxed text-body"
-            >
-              {paragraph}
-            </p>
+        <div className="flex flex-col gap-5 text-[15px] leading-relaxed text-body">
+          {lesson.body.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
           ))}
         </div>
 
-        <aside className="my-8 rounded-2xl border border-verdant/25 bg-mint p-5">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-verdant">
-            Worth remembering
-          </span>
-          <p className="mt-2 font-display text-[20px] leading-snug text-deep">
-            {content.callout}
-          </p>
-        </aside>
-
-        {lessonId === "m2-l3" && (
-          <div className="mb-8">
-            <TryItSection tryIt={content.tryIt} />
-          </div>
-        )}
-
-        <footer className="flex flex-col gap-3 border-t border-border pt-6">
-          {nextLesson && nextLesson.status !== "locked" ? (
-            <Button size="lg" className="h-12 rounded-xl text-[15px]" render={<Link href="/learn/lessons/${nextLesson.id}" />} nativeButton={false}>
-                Next lesson: {nextLesson.title}
-              </Button>
-          ) : nextLesson ? (
-            <p className="text-[13.5px] text-subtle">
-              Complete this lesson to unlock the next one.
+        {lesson.callout ? (
+          <aside className="mt-8 rounded-2xl border border-verdant/25 bg-mint p-5">
+            <h2 className="mb-2 text-[14px] font-semibold text-deep">
+              {lesson.callout.title}
+            </h2>
+            <p className="text-[14px] leading-relaxed text-deep/80">
+              {lesson.callout.body}
             </p>
-          ) : (
-            <Button size="lg" className="h-12 rounded-xl text-[15px]" render={<Link href="/learn/quiz/${module.id}" />} nativeButton={false}>Take module quiz</Button>
-          )}
-          <Button variant="ghost" className="h-11" render={<Link href="/learn" />} nativeButton={false}>Back to dashboard</Button>
-        </footer>
+          </aside>
+        ) : null}
+
+        {lesson.tryIt ? (
+          <div className="mt-8">
+            <TryItSection
+              prompt={lesson.tryIt.prompt}
+              options={lesson.tryIt.options}
+            />
+          </div>
+        ) : null}
+
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <CompleteLessonButton
+            lessonSlug={lesson.id}
+            quizAvailable={quizAvailable}
+            moduleId={module.id}
+            nextLessonId={nextLesson?.id ?? null}
+          />
+          {quizAvailable ? (
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-12 rounded-xl text-[15px]"
+              render={<Link href={`/learn/quiz/${module.id}`} />}
+              nativeButton={false}
+            >
+              Take module quiz
+            </Button>
+          ) : null}
+        </div>
       </article>
 
       <aside className="hidden w-56 shrink-0 lg:block">
-        <div className="sticky top-6 flex flex-col gap-3">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-subtle">
-            Module {module.number}
-          </span>
-          <span className="text-[15px] font-semibold text-ink">{module.title}</span>
-          <nav className="mt-2 flex flex-col gap-1">
-            {module.lessons.map((l, i) => {
-              const isCurrent = l.id === lessonId;
-              const isDone = l.status === "done";
-              const isLocked = l.status === "locked";
-
-              return (
-                <Link
-                  key={l.id}
-                  href={isLocked ? "#" : `/learn/lessons/${l.id}`}
-                  aria-disabled={isLocked}
-                  className={cn(
-                    "flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px]",
-                    isCurrent && "bg-mint font-medium text-deep",
-                    !isCurrent && !isLocked && "text-body hover:bg-muted",
-                    isLocked && "pointer-events-none text-subtle/60",
+        <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-wide text-subtle">
+          In this module
+        </h2>
+        <ul className="flex flex-col gap-1">
+          {module.lessons.map((l, i) => (
+            <li key={l.id}>
+              <Link
+                href={
+                  l.status === "locked"
+                    ? "#"
+                    : `/learn/lessons/${l.id}`
+                }
+                aria-disabled={l.status === "locked"}
+                className={cn(
+                  "flex items-center gap-2 rounded-lg px-2 py-2 text-[13px]",
+                  l.id === lesson.id
+                    ? "bg-mint font-semibold text-deep"
+                    : l.status === "locked"
+                      ? "pointer-events-none text-subtle"
+                      : "text-body hover:bg-muted",
+                )}
+              >
+                <span className="grid size-5 place-items-center">
+                  {l.status === "done" ? (
+                    <Check className="size-3.5 text-verdant" />
+                  ) : l.status === "locked" ? (
+                    <Lock className="size-3 text-subtle" />
+                  ) : (
+                    <span className="text-[11px] text-subtle">{i + 1}</span>
                   )}
-                >
-                  <span
-                    className={cn(
-                      "grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold",
-                      isDone && "bg-verdant text-white",
-                      isCurrent && !isDone && "bg-verdant/20 text-verdant",
-                      isLocked && "bg-muted text-subtle",
-                    )}
-                  >
-                    {isDone ? (
-                      <Check className="size-3" strokeWidth={3} />
-                    ) : isLocked ? (
-                      <Lock className="size-2.5" />
-                    ) : (
-                      i + 1
-                    )}
-                  </span>
-                  <span className="line-clamp-2 leading-snug">{l.title}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+                </span>
+                <span className="line-clamp-2">{l.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </aside>
     </div>
   );
