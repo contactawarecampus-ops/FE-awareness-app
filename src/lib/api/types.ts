@@ -21,6 +21,24 @@ export type AuthSessionResponse = {
   student: PublicStudent;
 };
 
+export type PublicCollegeStaff = {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  initials: string;
+  college: {
+    id: string;
+    name: string;
+    emailDomain: string;
+    active: boolean;
+  };
+};
+
+export type CollegeAuthSessionResponse = {
+  staff: PublicCollegeStaff;
+};
+
 export type CollegeLookupResponse =
   | { recognised: false }
   | {

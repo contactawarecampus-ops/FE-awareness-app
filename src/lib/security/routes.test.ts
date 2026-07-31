@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  isAdminPath,
   isAuthPage,
+  isCollegeAuthPage,
+  isCollegeConsolePath,
   isStaffPath,
   isStudentProtectedPath,
 } from "@/lib/security/routes";
-import { postAuthDestination, safeNextPath } from "@/lib/auth/routing";
+import {
+  postAuthDestination,
+  safeCollegeNextPath,
+  safeNextPath,
+} from "@/lib/auth/routing";
 import type { PublicStudent } from "@/lib/api/types";
 
 describe("route guards", () => {
@@ -15,9 +22,12 @@ describe("route guards", () => {
     expect(isStudentProtectedPath("/about")).toBe(false);
   });
 
-  it("marks admin and college as staff paths", () => {
-    expect(isStaffPath("/admin")).toBe(true);
-    expect(isStaffPath("/admin/queue")).toBe(true);
+  it("marks admin and college console as staff surfaces", () => {
+    expect(isAdminPath("/admin")).toBe(true);
+    expect(isCollegeConsolePath("/college")).toBe(true);
+    expect(isCollegeConsolePath("/college/students")).toBe(true);
+    expect(isCollegeConsolePath("/college/login")).toBe(false);
+    expect(isCollegeAuthPage("/college/login")).toBe(true);
     expect(isStaffPath("/college/students")).toBe(true);
     expect(isStaffPath("/learn")).toBe(false);
   });
@@ -46,10 +56,19 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/learn\n/admin")).toBeNull();
   });
 
-  it("blocks staff destinations", () => {
+  it("blocks staff destinations for students", () => {
     expect(safeNextPath("/admin")).toBeNull();
     expect(safeNextPath("/admin/modules")).toBeNull();
     expect(safeNextPath("/college")).toBeNull();
+  });
+});
+
+describe("safeCollegeNextPath", () => {
+  it("allows college console paths only", () => {
+    expect(safeCollegeNextPath("/college")).toBe("/college");
+    expect(safeCollegeNextPath("/college/students")).toBe("/college/students");
+    expect(safeCollegeNextPath("/college/login")).toBeNull();
+    expect(safeCollegeNextPath("/learn")).toBeNull();
   });
 });
 

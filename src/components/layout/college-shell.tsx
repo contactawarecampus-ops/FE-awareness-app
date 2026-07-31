@@ -1,16 +1,20 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   FileText,
   Lock,
+  LogOut,
   Mail,
   Users,
   LayoutDashboard,
 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/logo";
+import { api } from "@/lib/api/client";
+import type { PublicCollegeStaff } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -23,6 +27,42 @@ const links = [
 
 export function CollegeShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [staff, setStaff] = useState<PublicCollegeStaff | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await api.get<{ staff: PublicCollegeStaff }>(
+          "/api/college/auth/session",
+        );
+        if (!cancelled) setStaff(data.staff);
+      } catch {
+        if (!cancelled) {
+          router.replace("/college/login");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  async function logout() {
+    try {
+      await api.delete("/api/college/auth/session");
+    } catch {
+      /* still leave */
+    }
+    router.replace("/college/login");
+    router.refresh();
+  }
+
+  const displayName = staff
+    ? `${staff.firstName} ${staff.lastName}`.trim()
+    : "College admin";
+  const initials = staff?.initials ?? "CA";
 
   return (
     <div className="flex min-h-dvh bg-canvas">
@@ -34,6 +74,11 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
           <p className="mt-2 text-[9px] font-medium uppercase tracking-[0.13em] text-[#8FCDB8]">
             College
           </p>
+          {staff?.college?.name ? (
+            <p className="mt-1 truncate text-[11px] text-white/55">
+              {staff.college.name}
+            </p>
+          ) : null}
         </div>
         <nav className="flex flex-col gap-0.5">
           {links.map((item) => {
@@ -71,20 +116,38 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="flex items-center gap-2.5 px-1">
           <div className="grid size-7 place-items-center rounded-full bg-[#2A3340] text-[11px] font-semibold">
-            PS
+            {initials}
           </div>
-          <div>
-            <p className="text-xs font-medium">Dr Priya Sharma</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-medium">{displayName}</p>
             <p className="text-[10.5px] text-white/40">College admin</p>
           </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white"
+            aria-label="Sign out"
+          >
+            <LogOut className="size-3.5" />
+          </button>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
-          <BrandLockup size="sm" />
-          <span className="text-[10px] font-medium uppercase tracking-wider text-subtle">
-            College
-          </span>
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
+          <div className="flex items-center gap-2">
+            <BrandLockup size="sm" />
+            <span className="text-[10px] font-medium uppercase tracking-wider text-subtle">
+              College
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="rounded-lg p-2 text-subtle hover:bg-muted"
+            aria-label="Sign out"
+          >
+            <LogOut className="size-4" />
+          </button>
         </div>
         <main className="px-4 py-5 sm:px-6 lg:px-8">{children}</main>
       </div>

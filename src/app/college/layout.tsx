@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { CollegeShell } from "@/components/layout/college-shell";
 
 export const metadata: Metadata = {
-  title: "College console",
+  title: "College",
 };
 
-export default function CollegeLayout({
+export default function CollegeRootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <CollegeShell>{children}</CollegeShell>;
+  return children;
 }
