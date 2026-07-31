@@ -329,7 +329,7 @@ export const COLLEGE_STATS = {
       dept: "B.Sc Nursing · 2",
       modules: "4 / 4",
       status: "Completed",
-      cert: "KW-2026-000001",
+      cert: "AC-2026-000001",
     },
     {
       name: "Rahul Kulkarni",
@@ -343,7 +343,7 @@ export const COLLEGE_STATS = {
       dept: "B.Com · 1",
       modules: "4 / 4",
       status: "Completed",
-      cert: "KW-2026-000014",
+      cert: "AC-2026-000014",
     },
     {
       name: "Fatima Sheikh",

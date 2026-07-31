@@ -1,8 +1,56 @@
 import { ExternalLink, MessageCircleQuestion } from "lucide-react";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
-import { ANSWERED_QUESTIONS, RESOURCES } from "@/lib/data";
+import { redirectToLogin } from "@/lib/server/auth-redirect";
+import { backendFetch } from "@/lib/server/backend";
+import { getSessionToken } from "@/lib/server/session";
 
-export default function ResourcesPage() {
+type ResourcesResponse = {
+  resources: Array<{
+    id: string;
+    title: string;
+    detail: string;
+    url: string | null;
+  }>;
+};
+
+type FaqResponse = {
+  items: Array<{
+    id: string;
+    question: string;
+    answer: string;
+    category: string | null;
+  }>;
+};
+
+export default async function ResourcesPage() {
+  const token = await getSessionToken();
+  if (!token) redirectToLogin("/resources");
+
+  const [resourcesResult, faqResult] = await Promise.all([
+    backendFetch<ResourcesResponse>("/student/resources", { token: token! }),
+    backendFetch<FaqResponse>("/student/faq", { token: token! }),
+  ]);
+
+  if (
+    resourcesResult.status === 401 ||
+    faqResult.status === 401 ||
+    (!resourcesResult.ok && resourcesResult.status === 403) ||
+    (!faqResult.ok && faqResult.status === 403)
+  ) {
+    redirectToLogin("/resources");
+  }
+
+  if (!resourcesResult.ok || !faqResult.ok) {
+    return (
+      <div className="rounded-2xl border border-apricot/40 bg-apricot-soft p-6 text-apricot-fg">
+        Unable to load resources right now.
+      </div>
+    );
+  }
+
+  const resources = resourcesResult.data.resources;
+  const faq = faqResult.data.items;
+
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
       <header className="flex flex-col gap-2">
@@ -26,15 +74,17 @@ export default function ResourcesPage() {
           </h2>
         </div>
         <div className="flex flex-col gap-3">
-          {ANSWERED_QUESTIONS.map((item) => (
+          {faq.map((item) => (
             <article
-              key={item.q}
+              key={item.id}
               className="flex flex-col gap-2 rounded-[18px] border border-border bg-card p-5"
             >
               <p className="text-[15px] font-semibold leading-snug text-ink">
-                {item.q}
+                {item.question}
               </p>
-              <p className="text-[14px] leading-relaxed text-body">{item.a}</p>
+              <p className="text-[14px] leading-relaxed text-body">
+                {item.answer}
+              </p>
             </article>
           ))}
         </div>
@@ -48,9 +98,9 @@ export default function ResourcesPage() {
           </h2>
         </div>
         <ul className="flex flex-col gap-2">
-          {RESOURCES.map((resource) => (
+          {resources.map((resource) => (
             <li
-              key={resource.title}
+              key={resource.id}
               className="flex min-h-12 flex-col justify-center rounded-[14px] border border-border bg-card px-4 py-3"
             >
               <span className="text-[14px] font-semibold text-ink">

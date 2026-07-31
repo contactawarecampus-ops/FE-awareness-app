@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
   BookOpen,
   MessageCircle,
   User,
   Award,
+  LogOut,
 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/logo";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
+import { useAuthOptional } from "@/components/auth/auth-provider";
 import { cn } from "@/lib/utils";
-import { STUDENT } from "@/lib/data";
 
 const tabs = [
   { href: "/learn", label: "Learn", icon: Home },
@@ -22,80 +23,125 @@ const tabs = [
 ];
 
 const desktopNav = [
-  { href: "/learn", label: "Dashboard", icon: Home },
-  { href: "/learn", label: "Courses", icon: BookOpen },
-  { href: "/certificate", label: "Certificate", icon: Award },
-  { href: "/resources", label: "Resources", icon: BookOpen },
-  { href: "/ask", label: "Ask anonymously", icon: MessageCircle, dot: true },
+  { href: "/learn", label: "Dashboard", icon: Home, match: "exact" as const },
+  {
+    href: "/learn",
+    label: "Awareness Hub",
+    icon: BookOpen,
+    match: "course" as const,
+  },
+  {
+    href: "/certificate",
+    label: "Certificate",
+    icon: Award,
+    match: "prefix" as const,
+  },
+  {
+    href: "/resources",
+    label: "Resources",
+    icon: BookOpen,
+    match: "prefix" as const,
+  },
+  {
+    href: "/ask",
+    label: "Ask anonymously",
+    icon: MessageCircle,
+    match: "prefix" as const,
+    dot: true,
+  },
 ];
+
+function isNavActive(pathname: string, item: (typeof desktopNav)[number]) {
+  if (item.match === "exact") return pathname === item.href;
+  if (item.match === "course") {
+    return (
+      pathname.startsWith("/learn/") || pathname.startsWith("/learn/lessons")
+    );
+  }
+  return pathname.startsWith(item.href);
+}
 
 export function StudentShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuthOptional();
+  const firstName = auth?.student?.firstName ?? "there";
+  const initials = auth?.student?.initials ?? "?";
+
+  async function onLogout() {
+    await auth?.logout();
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
-    <div className="min-h-dvh bg-canvas">
-      <div className="mx-auto flex min-h-dvh max-w-6xl">
-        <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-6 border-r border-border bg-card p-4 lg:flex">
-          <BrandLockup size="md" />
-          <nav className="flex flex-col gap-1">
-            {desktopNav.map((item) => {
-              const active = pathname.startsWith(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center justify-between rounded-[10px] px-3 py-2.5 text-[13px] font-medium",
-                    active
-                      ? "bg-mint text-deep"
-                      : "text-body hover:bg-muted",
-                  )}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="size-4" />
-                    {item.label}
-                  </span>
-                  {item.dot && (
-                    <span className="size-1.5 rounded-full bg-privacy" />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="mt-auto rounded-[13px] bg-privacy-soft p-3.5">
-            <div className="mb-2">
-              <PrivacyChip label="Private to you" />
-            </div>
-            <p className="text-[11px] leading-relaxed text-privacy-fg/80">
-              Demo College sees your completion. Not your answers, not your
-              questions.
+    <div className="flex min-h-dvh bg-canvas">
+      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border bg-card p-4 lg:flex xl:w-60">
+        <BrandLockup size="sm" />
+        <nav className="flex flex-col gap-1">
+          {desktopNav.map((item) => {
+            const active = isNavActive(pathname, item);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={cn(
+                  "flex items-center justify-between rounded-[10px] px-3 py-2.5 text-[13px] font-medium",
+                  active ? "bg-mint text-deep" : "text-body hover:bg-muted",
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon className="size-4 shrink-0" />
+                  {item.label}
+                </span>
+                {item.dot && (
+                  <span className="size-1.5 rounded-full bg-privacy" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="rounded-[13px] bg-privacy-soft p-3.5">
+          <div className="mb-2">
+            <PrivacyChip label="Private to you" />
+          </div>
+          <p className="text-[11px] leading-relaxed text-privacy-fg/80">
+            Your College sees your course completion status. Not your answers,
+            nor your questions.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="mt-auto flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-body hover:bg-muted"
+        >
+          <LogOut className="size-4" />
+          Sign out
+        </button>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col pb-[88px] lg:pb-0">
+        <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-4 sm:px-6 lg:hidden">
+          <div>
+            <p className="text-[12.5px] text-subtle">AwareCampus</p>
+            <p className="text-[17px] font-semibold text-ink">
+              Hi, {firstName}
             </p>
           </div>
-        </aside>
-
-        <div className="flex min-w-0 flex-1 flex-col pb-[88px] lg:pb-0">
-          <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-4 sm:px-6 lg:hidden">
-            <div>
-              <p className="text-[12.5px] text-subtle">Tuesday</p>
-              <p className="text-[17px] font-semibold text-ink">
-                Hi, {STUDENT.firstName}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <PrivacyChip label="Private" />
-              <Link
-                href="/profile"
-                className="grid size-10 place-items-center rounded-full bg-mint text-sm font-semibold text-verdant"
-              >
-                {STUDENT.initials}
-              </Link>
-            </div>
+          <div className="flex items-center gap-2">
+            <PrivacyChip label="Private" />
+            <Link
+              href="/profile"
+              className="grid size-10 place-items-center rounded-full bg-mint text-sm font-semibold text-verdant"
+            >
+              {initials}
+            </Link>
           </div>
-          <main className="flex-1 px-4 py-4 sm:px-6 lg:px-8 lg:py-7">
-            {children}
-          </main>
         </div>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4 sm:px-6 lg:px-8 lg:py-7">
+          {children}
+        </main>
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">

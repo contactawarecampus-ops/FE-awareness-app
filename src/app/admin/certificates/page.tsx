@@ -3,31 +3,31 @@ import { Button } from "@/components/ui/button";
 
 const RECENT_CERTS = [
   {
-    id: "KW-2026-000001",
+    id: "AC-2026-000001",
     student: "Ananya Rao",
     college: "Demo College of Karnataka",
     issued: "11 Mar 2026",
   },
   {
-    id: "KW-2026-000014",
+    id: "AC-2026-000014",
     student: "Meera Iyer",
     college: "Demo College of Karnataka",
     issued: "10 Mar 2026",
   },
   {
-    id: "KW-2026-000089",
+    id: "AC-2026-000089",
     student: "Priya Nair",
     college: "National Institute of Nursing",
     issued: "9 Mar 2026",
   },
   {
-    id: "KW-2026-000112",
+    id: "AC-2026-000112",
     student: "Sneha Patil",
     college: "Demo College of Karnataka",
     issued: "8 Mar 2026",
   },
   {
-    id: "KW-2026-000045",
+    id: "AC-2026-000045",
     student: "Divya Krishnan",
     college: "Rural Health Sciences College",
     issued: "7 Mar 2026",

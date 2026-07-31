@@ -105,7 +105,7 @@ export function PublicFooter() {
               links={[
                 ["For students", "/#students"],
                 ["For colleges", "/#colleges"],
-                ["Verify a certificate", "/verify/KW-2026-000001"],
+                ["Verify a certificate", "/verify/AC-2026-000001"],
               ]}
             />
             <FooterCol

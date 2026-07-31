@@ -24,7 +24,7 @@ const ALL_STUDENTS = [
     dept: "B.Sc Nursing · 3",
     modules: "4 / 4",
     status: "Completed",
-    cert: "KW-2026-000089",
+    cert: "AC-2026-000089",
   },
   {
     name: "Arjun Menon",
@@ -38,7 +38,7 @@ const ALL_STUDENTS = [
     dept: "B.A · 3",
     modules: "4 / 4",
     status: "Completed",
-    cert: "KW-2026-000112",
+    cert: "AC-2026-000112",
   },
   {
     name: "Karthik Reddy",
@@ -52,7 +52,7 @@ const ALL_STUDENTS = [
     dept: "B.Sc Nursing · 1",
     modules: "4 / 4",
     status: "Completed",
-    cert: "KW-2026-000045",
+    cert: "AC-2026-000045",
   },
 ];
 

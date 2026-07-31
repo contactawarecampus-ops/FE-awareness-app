@@ -2,19 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { Lock, Send } from "lucide-react";
+import { toast } from "sonner";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { api, ApiError } from "@/lib/api/client";
+import { ASK_CATEGORIES } from "@/lib/security/constants";
+import { askSchema } from "@/lib/security/validation";
 import { cn } from "@/lib/utils";
-
-const CATEGORIES = [
-  "HIV & testing",
-  "STIs",
-  "Consent",
-  "Relationships",
-  "Campus support",
-  "Something else",
-] as const;
 
 const IDENTIFIER_PATTERNS = [
   /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/i,
@@ -31,6 +26,7 @@ export function AskComposer() {
   const [question, setQuestion] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
 
   const identifierWarning = useMemo(
     () => question.length > 8 && looksLikeIdentifier(question),
@@ -38,7 +34,37 @@ export function AskComposer() {
   );
 
   const canSubmit =
-    question.trim().length >= 12 && category !== null && !identifierWarning;
+    question.trim().length >= 12 &&
+    category !== null &&
+    !identifierWarning &&
+    !pending;
+
+  async function onSubmit() {
+    if (!category) return;
+    const parsed = askSchema.safeParse({ question, category });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Check your question");
+      return;
+    }
+
+    setPending(true);
+    try {
+      const result = await api.post<{ accepted: boolean; message: string }>(
+        "/api/bff/student/ask",
+        parsed.data,
+      );
+      setSubmitted(true);
+      toast.success(result.message);
+    } catch (err) {
+      toast.error(
+        err instanceof ApiError
+          ? err.message
+          : "Could not send your question",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
 
   if (submitted) {
     return (
@@ -91,6 +117,7 @@ export function AskComposer() {
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="e.g. Can you get HIV from sharing a water bottle?"
           className="min-h-[120px] resize-none rounded-xl border-border bg-card px-4 py-3 text-[15px]"
+          disabled={pending}
         />
         {identifierWarning && (
           <p className="rounded-xl border border-apricot/40 bg-apricot-soft px-4 py-3 text-[13.5px] leading-relaxed text-apricot-fg">
@@ -104,11 +131,12 @@ export function AskComposer() {
       <div className="flex flex-col gap-2.5">
         <span className="text-sm font-medium text-ink">Category</span>
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => (
+          {ASK_CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
+              disabled={pending}
               className={cn(
                 "min-h-11 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-colors",
                 category === cat
@@ -126,9 +154,9 @@ export function AskComposer() {
         size="lg"
         className="h-12 rounded-xl text-[15px]"
         disabled={!canSubmit}
-        onClick={() => setSubmitted(true)}
+        onClick={onSubmit}
       >
-        Send anonymously
+        {pending ? "Sending…" : "Send anonymously"}
         <Send data-icon="inline-end" />
       </Button>
     </div>

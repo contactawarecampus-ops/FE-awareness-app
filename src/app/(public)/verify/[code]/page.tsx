@@ -2,56 +2,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { COLLEGE_NAME, COURSE_TITLE, STUDENT } from "@/lib/data";
-
-const VALID_CERT = {
-  code: "KW-2026-000001",
-  name: `${STUDENT.firstName} ${STUDENT.lastName}`,
-  college: COLLEGE_NAME,
-  course: COURSE_TITLE,
-  completedOn: "29 July 2026",
-  modules: "4 / 4",
-};
+import { CERT_CODE_PATTERN } from "@/lib/security/constants";
+import { backendFetch } from "@/lib/server/backend";
 
 type PageProps = {
   params: Promise<{ code: string }>;
 };
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { code } = await params;
-  const valid = code.toUpperCase() === VALID_CERT.code;
+type VerifyResponse = {
+  valid: true;
+  code: string;
+  studentName: string;
+  college: string;
+  course: string;
+  modulesLabel: string;
+  completedOn: string;
+};
 
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { code } = await params;
+  const normalized = code.trim().toUpperCase();
+  if (!CERT_CODE_PATTERN.test(normalized)) {
+    return { title: "Certificate not found" };
+  }
   return {
-    title: valid ? "Certificate verified" : "Certificate not found",
-    description: valid
-      ? `Verified AwareCampus certificate for ${VALID_CERT.name}.`
-      : "This certificate code could not be verified.",
+    title: "Certificate verification",
+    description: `Verify AwareCampus certificate ${normalized}`,
   };
 }
 
 export default async function VerifyPage({ params }: PageProps) {
   const { code } = await params;
-  const normalized = code.toUpperCase();
-  const valid = normalized === VALID_CERT.code;
+  const normalized = code.trim().toUpperCase();
 
-  if (!valid) {
-    return (
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-6 px-4 py-16 text-center sm:px-6">
-        <div className="grid size-14 place-items-center rounded-full bg-apricot-soft text-apricot-fg">
-          <XCircle className="size-7" />
-        </div>
-        <h1 className="font-display text-[32px] text-ink">
-          Certificate not found
-        </h1>
-        <p className="text-[15px] leading-relaxed text-body">
-          We couldn&apos;t verify code{" "}
-          <span className="font-mono font-medium text-ink">{normalized}</span>.
-          Check the code on the certificate and try again.
-        </p>
-        <Button variant="outline" className="h-12 min-h-12 rounded-xl" render={<Link href="/" />} nativeButton={false}>Back to home</Button>
-      </div>
-    );
+  if (!CERT_CODE_PATTERN.test(normalized)) {
+    return <NotFound code={normalized} />;
   }
+
+  const result = await backendFetch<VerifyResponse>(
+    `/public/certificates/${normalized}`,
+  );
+
+  if (!result.ok) {
+    return <NotFound code={normalized} />;
+  }
+
+  const cert = result.data;
 
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-6 lg:py-16">
@@ -70,15 +68,15 @@ export default async function VerifyPage({ params }: PageProps) {
       <div className="mt-8 flex flex-col gap-0 overflow-hidden rounded-[20px] border border-border bg-card">
         <div className="border-b border-border bg-mint px-6 py-5">
           <span className="font-mono text-[13px] font-medium text-verdant">
-            {VALID_CERT.code}
+            {cert.code}
           </span>
         </div>
         <dl className="flex flex-col gap-0">
-          <CertRow label="Student" value={VALID_CERT.name} />
-          <CertRow label="Institution" value={VALID_CERT.college} />
-          <CertRow label="Course" value={VALID_CERT.course} />
-          <CertRow label="Modules completed" value={VALID_CERT.modules} />
-          <CertRow label="Completed on" value={VALID_CERT.completedOn} last />
+          <CertRow label="Student" value={cert.studentName} />
+          <CertRow label="Institution" value={cert.college} />
+          <CertRow label="Course" value={cert.course} />
+          <CertRow label="Modules completed" value={cert.modulesLabel} />
+          <CertRow label="Completed on" value={cert.completedOn} last />
         </dl>
       </div>
 
@@ -89,8 +87,39 @@ export default async function VerifyPage({ params }: PageProps) {
       </p>
 
       <div className="mt-6 flex justify-center">
-        <Button variant="outline" className="h-12 min-h-12 rounded-xl" render={<Link href="/" />} nativeButton={false}>Back to home</Button>
+        <Button
+          variant="outline"
+          className="h-12 min-h-12 rounded-xl"
+          render={<Link href="/" />}
+          nativeButton={false}
+        >
+          Back to home
+        </Button>
       </div>
+    </div>
+  );
+}
+
+function NotFound({ code }: { code: string }) {
+  return (
+    <div className="mx-auto flex max-w-lg flex-col items-center gap-6 px-4 py-16 text-center sm:px-6">
+      <div className="grid size-14 place-items-center rounded-full bg-apricot-soft text-apricot-fg">
+        <XCircle className="size-7" />
+      </div>
+      <h1 className="font-display text-[32px] text-ink">Certificate not found</h1>
+      <p className="text-[15px] leading-relaxed text-body">
+        We couldn&apos;t verify code{" "}
+        <span className="font-mono font-medium text-ink">{code}</span>. Check
+        the code on the certificate and try again.
+      </p>
+      <Button
+        variant="outline"
+        className="h-12 min-h-12 rounded-xl"
+        render={<Link href="/" />}
+        nativeButton={false}
+      >
+        Back to home
+      </Button>
     </div>
   );
 }
@@ -106,10 +135,10 @@ function CertRow({
 }) {
   return (
     <div
-      className={`flex flex-col gap-1 px-6 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 ${last ? "" : "border-b border-border"}`}
+      className={`flex items-baseline justify-between gap-4 px-6 py-4 ${last ? "" : "border-b border-border"}`}
     >
-      <dt className="text-[13px] font-medium text-subtle">{label}</dt>
-      <dd className="text-[15px] font-medium text-ink sm:text-right">{value}</dd>
+      <dt className="text-[13px] text-subtle">{label}</dt>
+      <dd className="text-right text-[14px] font-medium text-ink">{value}</dd>
     </div>
   );
 }
