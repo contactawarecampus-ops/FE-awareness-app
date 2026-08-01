@@ -1,14 +1,8 @@
-import { AlertCircle, Mail, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COLLEGE_STATS } from "@/lib/data";
 
 export default function CollegeInvitationsPage() {
-  const module3Drop = COLLEGE_STATS.funnel.find((s) => s.warn);
-  const stalled =
-    module3Drop && COLLEGE_STATS.funnel[2]
-      ? COLLEGE_STATS.funnel[2].value - module3Drop.value
-      : 73;
-
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <header>
@@ -60,22 +54,6 @@ student2@democollege.edu,B.E,3`}
             Send invitations
           </Button>
         </div>
-      </section>
-
-      <section className="rounded-[16px] border border-apricot/30 bg-apricot-soft p-5 sm:p-6">
-        <div className="mb-3 flex items-center gap-2 text-[14px] font-semibold text-apricot-fg">
-          <AlertCircle className="size-4" />
-          Reminder: Module 3 drop-offs
-        </div>
-        <p className="mb-4 text-[13.5px] leading-relaxed text-body">
-          {stalled} students reached Module 2 but have not started Module 3
-          (Consent & relationships) — the steepest drop in your cohort. A targeted
-          reminder email can recover 15–20% of stalled learners.
-        </p>
-        <Button variant="outline" className="h-9 rounded-[10px] border-apricot/40 bg-card px-4 text-apricot-fg hover:bg-apricot-soft">
-          <Mail data-icon="inline-start" />
-          Draft reminder for Module 3
-        </Button>
       </section>
 
       <section className="rounded-[16px] border border-border bg-card p-5">

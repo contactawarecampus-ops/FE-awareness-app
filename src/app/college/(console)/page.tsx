@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, Lock, Mail, TrendingUp } from "lucide-react";
+import { Download, Lock, Mail } from "lucide-react";
 import { ProgressBar } from "@/components/brand/badges";
 import { StudentsTable } from "@/components/college/students-table";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export default function CollegeDashboardPage() {
         </div>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Started"
           value={`${COLLEGE_STATS.startedPct}%`}
@@ -49,13 +49,6 @@ export default function CollegeDashboardPage() {
           label="Passed"
           value={`${COLLEGE_STATS.passedPct}%`}
           detail="All module quizzes"
-        />
-        <StatCard
-          label="Knowledge gain"
-          value={`+${COLLEGE_STATS.knowledgeGain} pts`}
-          detail={`${COLLEGE_STATS.baseline} → ${COLLEGE_STATS.final} avg score`}
-          deep
-          icon={<TrendingUp className="size-4 text-[#8FCDB8]" />}
         />
       </div>
 
@@ -193,47 +186,18 @@ function StatCard({
   label,
   value,
   detail,
-  deep = false,
-  icon,
 }: {
   label: string;
   value: string;
   detail: string;
-  deep?: boolean;
-  icon?: React.ReactNode;
 }) {
   return (
-    <div
-      className={
-        deep
-          ? "flex flex-col gap-2 rounded-[16px] bg-deep p-5 text-white"
-          : "flex flex-col gap-2 rounded-[16px] border border-border bg-card p-5"
-      }
-    >
-      <div className="flex items-center justify-between">
-        <span
-          className={
-            deep
-              ? "text-[11px] font-medium uppercase tracking-wider text-[#8FCDB8]"
-              : "text-[11px] font-medium uppercase tracking-wider text-subtle"
-          }
-        >
-          {label}
-        </span>
-        {icon}
-      </div>
-      <span
-        className={
-          deep
-            ? "font-display text-[32px] leading-none text-white"
-            : "font-display text-[32px] leading-none text-ink"
-        }
-      >
-        {value}
+    <div className="flex flex-col gap-2 rounded-[16px] border border-border bg-card p-5">
+      <span className="text-[11px] font-medium uppercase tracking-wider text-subtle">
+        {label}
       </span>
-      <span className={deep ? "text-[12.5px] text-white/65" : "text-[12.5px] text-subtle"}>
-        {detail}
-      </span>
+      <span className="font-display text-[32px] leading-none text-ink">{value}</span>
+      <span className="text-[12.5px] text-subtle">{detail}</span>
     </div>
   );
 }

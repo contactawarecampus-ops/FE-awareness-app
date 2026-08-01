@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Award, BookOpen, Building2, Check, FileText, Lock, Shield, Stethoscope, TrendingUp, User } from "lucide-react";
+import { Award, BookOpen, Building2, Check, FileText, Lock, Shield, Stethoscope, TrendingUp, User } from "lucide-react";
 import { PublicFooter, PublicHeader } from "@/components/layout/public-chrome";
+import { HashScrollOnLoad } from "@/components/layout/hash-scroll";
+import { HeroAuthCtas } from "@/components/layout/hero-auth-ctas";
 import { BrandLockup } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { modules } from "@/lib/data";
@@ -10,6 +12,7 @@ import { cn } from "@/lib/utils";
 export default function HomePage() {
   return (
     <div className="flex min-h-dvh flex-col">
+      <HashScrollOnLoad />
       <PublicHeader />
       <main className="flex-1">
         <Hero />
@@ -26,19 +29,18 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative isolate overflow-hidden bg-[#F6E8E0]">
-      {/* Mobile & tablet — portrait art, figure anchored low */}
+    <section className="relative isolate -mt-[4.75rem] h-[100vh] w-[100vw] max-w-[100vw] overflow-hidden bg-[#F6E8E0]">
+      {/* Mobile & tablet — soft pink wash background */}
       <div className="pointer-events-none absolute inset-0 lg:hidden" aria-hidden>
         <Image
-          src="/hero-mobile.png"
+          src="/hero-mobile-bg-v3.png"
           alt=""
           fill
           priority
-          sizes="(max-width: 1023px) 100vw, 1px"
-          className="object-cover object-[58%_78%] sm:object-[50%_72%] md:object-[48%_68%]"
+          sizes="100vw"
+          className="object-cover object-[center_top]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F8EEE8] via-[#F8EEE8]/78 to-transparent to-[58%]" />
-        <div className="absolute inset-x-0 bottom-0 h-[28%] bg-gradient-to-t from-[#8B3A4A]/35 via-[#C45A6A]/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F8EEE8]/70 via-[#F8EEE8]/35 to-transparent to-[55%]" />
       </div>
 
       {/* Desktop — landscape art, figure on the right */}
@@ -48,13 +50,13 @@ function Hero() {
           alt=""
           fill
           priority
-          sizes="(min-width: 1024px) 100vw, 1px"
-          className="object-cover object-[74%_center] xl:object-[70%_center] 2xl:object-[68%_center]"
+          sizes="100vw"
+          className="object-cover object-[74%_top] xl:object-[70%_top] 2xl:object-[68%_top]"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#F7EDE6] via-[#F7EDE6]/72 to-transparent to-[62%]" />
       </div>
 
-      <div className="relative mx-auto flex min-h-[min(100dvh,820px)] max-w-6xl flex-col justify-start px-4 pb-36 pt-9 sm:min-h-[640px] sm:px-6 sm:pb-40 sm:pt-12 md:min-h-[580px] md:justify-center md:pb-24 md:pt-14 lg:min-h-[560px] lg:px-8 lg:py-20 xl:min-h-[620px]">
+      <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col justify-center px-4 pb-8 pt-[5.75rem] sm:px-6 sm:pb-10 sm:pt-28 lg:px-8 lg:pb-12 lg:pt-32">
         <div className="flex w-full max-w-xl flex-col gap-5 sm:gap-6">
           <div className="inline-flex max-w-full w-fit items-center gap-1.5 rounded-full bg-privacy-soft/95 px-3 py-2 text-[12px] font-medium text-privacy-fg backdrop-blur-sm sm:px-3.5 sm:text-[12.5px]">
             <Lock className="size-3.5 shrink-0" />
@@ -62,7 +64,7 @@ function Hero() {
               Your college sees that you finished. Never what you asked.
             </span>
           </div>
-          <h1 className="font-display text-[34px] leading-[1.08] tracking-[-0.015em] text-ink sm:text-[48px] md:text-[52px] lg:text-[56px] xl:text-[62px]">
+          <h1 className="font-display text-[34px] leading-[1.08] tracking-[-0.015em] text-ink sm:text-[48px] md:text-[52px] lg:text-[44px] xl:text-[44px]">
             Everything you were
             <br className="hidden sm:block" /> never told, explained
             <br className="hidden sm:block" />{" "}
@@ -73,26 +75,7 @@ function Hero() {
             medically reviewed, free through your college, and completely private.
             Finish it and you earn a verifiable certificate.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button
-              size="lg"
-              className="h-12 w-full rounded-xl px-5 text-[15px] shadow-[0_4px_16px_rgba(27,107,87,0.26)] sm:h-14 sm:w-auto sm:px-6 sm:text-[15.5px]"
-              render={<Link href="/register" />}
-              nativeButton={false}
-            >
-              Start with your college email
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-12 w-full rounded-xl bg-card/90 px-5 text-[15px] backdrop-blur-sm sm:h-14 sm:w-auto sm:px-6 sm:text-[15.5px]"
-              render={<Link href="/#colleges" />}
-              nativeButton={false}
-            >
-              I&apos;m a college →
-            </Button>
-          </div>
+          <HeroAuthCtas />
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-0.5 sm:gap-6">
             <Stat value="50 min" label="Four modules, bite-sized" />
             <div className="hidden h-8 w-px bg-border/80 sm:block" />
@@ -143,7 +126,7 @@ function TrustItem({ icon, label }: { icon: React.ReactNode; label: string }) {
 
 function ModulesSection() {
   return (
-    <section id="students" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+    <section id="students" className="scroll-mt-[5.5rem] mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <h2 className="max-w-md font-display text-[32px] leading-tight text-ink sm:text-[40px]">
           The lessons most students never receive.
@@ -197,7 +180,7 @@ function PrivacySection() {
   ];
 
   return (
-    <section id="colleges" className="bg-ink text-white">
+    <section id="colleges" className="scroll-mt-[5.5rem] bg-ink text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-14 lg:px-8 lg:py-[66px]">
         <div className="flex flex-col gap-5">
           <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#A79EE8]">
