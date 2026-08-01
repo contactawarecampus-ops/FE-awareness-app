@@ -29,7 +29,7 @@ const notoKannada = Noto_Sans_Kannada({
 
 export const metadata: Metadata = {
   title: {
-    default: "AwareCampus — Learn. Understand. Choose wisely.",
+    default: "AwareCampus — Breaking the taboo. Building awareness.",
     template: "%s · AwareCampus",
   },
   description:

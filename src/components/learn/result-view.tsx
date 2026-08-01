@@ -91,8 +91,8 @@ export function ResultView() {
           modules and try again when you&apos;re ready. No limit on retakes.
         </p>
       </div>
-      <div className="rounded-2xl border border-apricot/40 bg-apricot-soft px-5 py-4 text-left">
-        <p className="text-[13.5px] leading-relaxed text-apricot-fg">
+      <div className="rounded-2xl border border-destructive/40 bg-destructive/10 px-5 py-4 text-left">
+        <p className="text-[13.5px] leading-relaxed text-destructive">
           Wrong answers aren&apos;t failures — they show where a concept needs
           another look. Your college never sees individual scores.
         </p>

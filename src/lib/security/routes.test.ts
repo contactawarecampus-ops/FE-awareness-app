@@ -18,6 +18,8 @@ describe("route guards", () => {
   it("marks student portal paths as protected", () => {
     expect(isStudentProtectedPath("/learn")).toBe(true);
     expect(isStudentProtectedPath("/learn/lessons/intro")).toBe(true);
+    expect(isStudentProtectedPath("/dashboard")).toBe(true);
+    expect(isStudentProtectedPath("/hub")).toBe(true);
     expect(isStudentProtectedPath("/profile")).toBe(true);
     expect(isStudentProtectedPath("/about")).toBe(false);
   });
@@ -35,6 +37,7 @@ describe("route guards", () => {
   it("detects auth pages", () => {
     expect(isAuthPage("/login")).toBe(true);
     expect(isAuthPage("/register")).toBe(true);
+    expect(isAuthPage("/invite/accept")).toBe(true);
     expect(isAuthPage("/forgot-password")).toBe(false);
   });
 });
@@ -85,10 +88,12 @@ describe("postAuthDestination", () => {
     privacyPolicyAccepted: true,
     privacyContractAccepted: false,
     onboardingCompleted: false,
+    affiliation: "college",
     college: {
       id: "c1",
       name: "Demo",
       emailDomain: "b.edu",
+      isIndependentPool: false,
     },
   };
 
@@ -103,6 +108,6 @@ describe("postAuthDestination", () => {
         privacyContractAccepted: true,
         onboardingCompleted: true,
       }),
-    ).toBe("/learn");
+    ).toBe("/dashboard");
   });
 });

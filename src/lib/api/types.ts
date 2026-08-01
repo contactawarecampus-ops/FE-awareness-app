@@ -10,10 +10,12 @@ export type PublicStudent = {
   privacyPolicyAccepted: boolean;
   privacyContractAccepted: boolean;
   onboardingCompleted: boolean;
+  affiliation: "college" | "independent";
   college: {
     id: string;
     name: string;
     emailDomain: string;
+    isIndependentPool: boolean;
   };
 };
 
@@ -39,12 +41,87 @@ export type CollegeAuthSessionResponse = {
   staff: PublicCollegeStaff;
 };
 
-export type CollegeLookupResponse =
-  | { recognised: false }
-  | {
-      recognised: true;
-      college: { id: string; name: string; emailDomain: string };
-    };
+export type CollegeLookupResponse = {
+  recognised: false;
+  independentAllowed: true;
+};
+
+export type InviteUploadResponse = {
+  summary: {
+    invited: number;
+    alreadyMember: number;
+    linked: number;
+    conflict: number;
+    invalid: number;
+    resent: number;
+  };
+  results: Array<{
+    email: string;
+    status:
+      | "invited"
+      | "already_member"
+      | "linked"
+      | "conflict"
+      | "invalid"
+      | "resent";
+    message: string;
+  }>;
+};
+
+export type CollegeStudentStatus =
+  | "not_started"
+  | "in_progress"
+  | "completed"
+  | "certified";
+
+export type CollegeStudentsResponse = {
+  students: Array<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    department: string | null;
+    year: string | null;
+    modulesDone: number;
+    modulesTotal: number;
+    status: CollegeStudentStatus;
+    certificateCode: string | null;
+  }>;
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  filters: {
+    courses: Array<{ id: string; slug: string; title: string }>;
+    departments: string[];
+    years: string[];
+    statuses: CollegeStudentStatus[];
+  };
+  applied: {
+    course: string;
+    courseTitle: string;
+    search: string | null;
+    department: string | null;
+    year: string | null;
+    status: CollegeStudentStatus | null;
+  };
+};
+
+export type CoursesCatalogueResponse = {
+  courses: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    status: "available" | "coming_soon" | "locked";
+    lessonCount: number | null;
+    estimatedMinutes: number | null;
+    action: "start_program" | "coming_soon";
+    enrolled: boolean;
+    isDefault: boolean;
+  }>;
+};
 
 export type DashboardResponse = {
   student: {

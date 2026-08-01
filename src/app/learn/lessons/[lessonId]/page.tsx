@@ -2,10 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { X, Check, Lock } from "lucide-react";
 import { ReviewStateBadge } from "@/components/brand/badges";
-import { PrivacyChip } from "@/components/brand/privacy-chip";
-import { CompleteLessonButton } from "@/components/learn/complete-lesson-button";
+import { LessonNavActions } from "@/components/learn/lesson-nav-actions";
 import { TryItSection } from "@/components/learn/try-it-section";
-import { Button } from "@/components/ui/button";
 import type { LessonResponse } from "@/lib/api/types";
 import { SLUG_PATTERN } from "@/lib/security/constants";
 import { redirectToLogin } from "@/lib/server/auth-redirect";
@@ -46,44 +44,52 @@ export default async function LessonPage({
     );
   }
 
-  const { lesson, module, nextLesson, quizAvailable } = result.data;
+  const { lesson, module, nextLesson } = result.data;
+  const currentIndex = Math.max(0, module.lessonNumber - 1);
+  const previousLesson =
+    module.lessonNumber > 1
+      ? module.lessons[module.lessonNumber - 2]
+      : null;
 
   return (
     <div className="flex gap-8 lg:gap-10">
       <article className="min-w-0 flex-1">
         <header className="mb-6 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-2 pt-1">
+              <div
+                className="flex items-center gap-1.5"
+                role="progressbar"
+                aria-valuenow={module.lessonNumber}
+                aria-valuemin={1}
+                aria-valuemax={module.lessonsTotal}
+                aria-label={`Module ${module.number}, lesson ${module.lessonNumber} of ${module.lessonsTotal}`}
+              >
+                {Array.from({ length: module.lessonsTotal }, (_, i) => (
+                  <span
+                    key={module.lessons[i]?.id ?? i}
+                    className={cn(
+                      "h-1.5 flex-1 rounded-full",
+                      i <= currentIndex ? "bg-deep" : "bg-[#E6E1D8]",
+                    )}
+                  />
+                ))}
+              </div>
+              <p className="text-[13px] text-subtle">
+                Module {module.number} · Lesson {module.lessonNumber} of{" "}
+                {module.lessonsTotal}
+              </p>
+            </div>
             <Link
               href="/learn"
-              className="grid size-11 place-items-center rounded-full border border-border bg-card text-subtle transition-colors hover:text-ink"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-privacy-soft text-privacy-fg transition-colors hover:bg-privacy/20"
               aria-label="Close lesson"
             >
               <X className="size-5" />
             </Link>
-            <PrivacyChip label="Private" compact />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-1">
-              {module.lessons.map((l) => (
-                <span
-                  key={l.id}
-                  className={cn(
-                    "h-1 flex-1 rounded-full",
-                    l.status === "done" || l.id === lesson.id
-                      ? "bg-verdant"
-                      : l.status === "current"
-                        ? "bg-verdant/40"
-                        : "bg-mint",
-                  )}
-                />
-              ))}
-            </div>
-            <span className="font-mono text-[12px] font-medium text-verdant">
-              Module {module.number} · Lesson {module.lessonNumber} of{" "}
-              {module.lessonsTotal} · {lesson.minutes} min
-            </span>
-          </div>
+          <span className="text-[12.5px] text-subtle">{lesson.minutes} min</span>
 
           <ReviewStateBadge
             state={module.reviewState as "reviewed" | "pending"}
@@ -100,11 +106,11 @@ export default async function LessonPage({
         </div>
 
         {lesson.callout ? (
-          <aside className="mt-8 rounded-2xl border border-verdant/25 bg-mint p-5">
-            <h2 className="mb-2 text-[14px] font-semibold text-deep">
+          <aside className="mt-8 rounded-[18px] border border-verdant/20 bg-mint px-5 py-4 sm:px-6 sm:py-5">
+            <h2 className="mb-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-deep">
               {lesson.callout.title}
             </h2>
-            <p className="text-[14px] leading-relaxed text-deep/80">
+            <p className="text-[15px] leading-relaxed text-deep">
               {lesson.callout.body}
             </p>
           </aside>
@@ -119,25 +125,16 @@ export default async function LessonPage({
           </div>
         ) : null}
 
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <CompleteLessonButton
-            lessonSlug={lesson.id}
-            quizAvailable={quizAvailable}
-            moduleId={module.id}
-            nextLessonId={nextLesson?.id ?? null}
-          />
-          {quizAvailable ? (
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-12 rounded-xl text-[15px]"
-              render={<Link href={`/learn/quiz/${module.id}`} />}
-              nativeButton={false}
-            >
-              Take module quiz
-            </Button>
-          ) : null}
-        </div>
+        <LessonNavActions
+          lessonSlug={lesson.id}
+          moduleComplete={!nextLesson}
+          nextLessonId={nextLesson?.id ?? null}
+          previousLessonId={
+            previousLesson && previousLesson.status !== "locked"
+              ? previousLesson.id
+              : null
+          }
+        />
       </article>
 
       <aside className="hidden w-56 shrink-0 lg:block">
@@ -149,9 +146,7 @@ export default async function LessonPage({
             <li key={l.id}>
               <Link
                 href={
-                  l.status === "locked"
-                    ? "#"
-                    : `/learn/lessons/${l.id}`
+                  l.status === "locked" ? "#" : `/learn/lessons/${l.id}`
                 }
                 aria-disabled={l.status === "locked"}
                 className={cn(

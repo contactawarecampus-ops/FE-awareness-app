@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { LanguageOnboardingForm } from "@/components/onboarding/language-onboarding-form";
 
 export const metadata: Metadata = {
-  title: "Choose language",
-  description: "Pick your preferred language for AwareCampus lessons.",
+  title: "Your preferences",
+  description: "Optional department and year for AwareCampus reporting.",
 };
 
 export default function OnboardingLanguagePage() {
@@ -23,11 +23,12 @@ export default function OnboardingLanguagePage() {
 
       <div className="flex flex-col gap-4">
         <h1 className="font-display text-[32px] leading-tight text-ink sm:text-[38px]">
-          Choose your language
+          A few preferences
         </h1>
         <p className="text-[15px] leading-relaxed text-body">
-          Lessons, quizzes, and anonymous Q&amp;A — in the language you&apos;re
-          most comfortable with.
+          Optional details help colleges see aggregate progress. Language
+          options live in the site menu — English is available now; more
+          languages are coming soon.
         </p>
       </div>
 

@@ -13,22 +13,28 @@ import {
 import { BrandLockup } from "@/components/brand/logo";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
 import { useAuthOptional } from "@/components/auth/auth-provider";
+import { LanguageMenu } from "@/components/layout/language-menu";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { href: "/learn", label: "Learn", icon: Home },
-  { href: "/resources", label: "Resources", icon: BookOpen },
+  { href: "/dashboard", label: "Home", icon: Home },
+  { href: "/hub", label: "Hub", icon: BookOpen },
   { href: "/ask", label: "Ask", icon: MessageCircle, dot: true },
   { href: "/profile", label: "You", icon: User },
 ];
 
 const desktopNav = [
-  { href: "/learn", label: "Dashboard", icon: Home, match: "exact" as const },
   {
-    href: "/learn",
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: Home,
+    match: "exact" as const,
+  },
+  {
+    href: "/hub",
     label: "Awareness Hub",
     icon: BookOpen,
-    match: "course" as const,
+    match: "prefix" as const,
   },
   {
     href: "/certificate",
@@ -53,12 +59,7 @@ const desktopNav = [
 
 function isNavActive(pathname: string, item: (typeof desktopNav)[number]) {
   if (item.match === "exact") return pathname === item.href;
-  if (item.match === "course") {
-    return (
-      pathname.startsWith("/learn/") || pathname.startsWith("/learn/lessons")
-    );
-  }
-  return pathname.startsWith(item.href);
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
 export function StudentShell({ children }: { children: React.ReactNode }) {
@@ -111,28 +112,45 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
             nor your questions.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="mt-auto flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-body hover:bg-muted"
-        >
-          <LogOut className="size-4" />
-          Sign out
-        </button>
+        <div className="mt-auto flex flex-col gap-2">
+          <div className="px-1">
+            <LanguageMenu className="inline-flex w-full items-center justify-between gap-1.5 rounded-[10px] border border-border px-3 py-2.5 text-[13px] font-medium text-body hover:bg-muted" />
+          </div>
+          <Link
+            href="/profile"
+            className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-[13px] font-medium text-body hover:bg-muted"
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mint text-xs font-semibold text-verdant">
+              {initials}
+            </span>
+            <span className="min-w-0 truncate">
+              {auth?.student ? `${firstName}` : "Profile"}
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-body hover:bg-muted"
+          >
+            <LogOut className="size-4" />
+            Sign out
+          </button>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col pb-[88px] lg:pb-0">
         <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-4 sm:px-6 lg:hidden">
-          <div>
-            <p className="text-[12.5px] text-subtle">AwareCampus</p>
+          <div className="min-w-0">
+            <BrandLockup size="sm" className="mb-1" />
             <p className="text-[17px] font-semibold text-ink">
               Hi, {firstName}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <PrivacyChip label="Private" />
+          <div className="flex shrink-0 items-center gap-2">
+            {pathname === "/dashboard" ? <LanguageMenu /> : null}
             <Link
               href="/profile"
+              aria-label="Open profile"
               className="grid size-10 place-items-center rounded-full bg-mint text-sm font-semibold text-verdant"
             >
               {initials}

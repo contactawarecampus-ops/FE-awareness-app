@@ -16,15 +16,17 @@ import {
 } from "@/components/ui/select";
 import { api, ApiError } from "@/lib/api/client";
 import type { PublicStudent } from "@/lib/api/types";
-import { cn } from "@/lib/utils";
 
 const departments = ["B.Sc Nursing", "B.Com", "B.E", "B.A", "Other"];
 const years = ["Year 1", "Year 2", "Year 3", "Year 4"];
 
+/**
+ * Onboarding preferences only (department / year).
+ * Language lives in the navbar dropdown for display — English is the live locale.
+ */
 export function LanguageOnboardingForm() {
   const router = useRouter();
   const { setStudent } = useAuth();
-  const [language, setLanguage] = useState<"en">("en");
   const [department, setDepartment] = useState<string>("");
   const [year, setYear] = useState<string>("");
   const [pending, setPending] = useState(false);
@@ -35,13 +37,13 @@ export function LanguageOnboardingForm() {
       const student = await api.patch<PublicStudent>(
         "/api/bff/student/preferences",
         {
-          language,
+          language: "en",
           department: department || null,
           year: year || null,
         },
       );
       setStudent(student);
-      router.replace("/learn");
+      router.replace("/dashboard");
       router.refresh();
     } catch (err) {
       toast.error(
@@ -57,34 +59,6 @@ export function LanguageOnboardingForm() {
   return (
     <>
       <div className="mt-8 flex flex-col gap-6">
-        <div className="flex flex-col gap-3">
-          <Label className="text-[14px] text-ink">Language</Label>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <LanguageOption
-              selected={language === "en"}
-              onSelect={() => setLanguage("en")}
-              title="English"
-              subtitle="English"
-            />
-            <LanguageOption
-              selected={false}
-              onSelect={() => {}}
-              title="Kannada"
-              subtitle="ಕನ್ನಡ"
-              native
-              comingSoon
-            />
-            <LanguageOption
-              selected={false}
-              onSelect={() => {}}
-              title="Hindi"
-              subtitle="हिन्दी"
-              native
-              comingSoon
-            />
-          </div>
-        </div>
-
         <div className="flex flex-col gap-3">
           <Label className="text-[14px] text-ink">
             Department{" "}
@@ -141,57 +115,5 @@ export function LanguageOnboardingForm() {
         </Button>
       </div>
     </>
-  );
-}
-
-function LanguageOption({
-  selected,
-  onSelect,
-  title,
-  subtitle,
-  native = false,
-  comingSoon = false,
-}: {
-  selected: boolean;
-  onSelect: () => void;
-  title: string;
-  subtitle: string;
-  native?: boolean;
-  comingSoon?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      disabled={comingSoon}
-      aria-disabled={comingSoon || undefined}
-      className={cn(
-        "flex min-h-12 flex-col items-start gap-0.5 rounded-xl border px-4 py-3.5 text-left transition-colors",
-        comingSoon
-          ? "cursor-not-allowed border-border bg-card opacity-70"
-          : selected
-            ? "border-verdant bg-mint"
-            : "border-border bg-card hover:border-verdant/30",
-      )}
-    >
-      <span className="text-[16px] font-semibold text-ink">{title}</span>
-      <span
-        className={cn(
-          "text-[13px] text-subtle",
-          native && "font-kannada",
-        )}
-      >
-        {subtitle}
-      </span>
-      {comingSoon ? (
-        <span className="mt-0.5 text-[11px] font-medium text-subtle">
-          Coming soon
-        </span>
-      ) : selected ? (
-        <span className="mt-0.5 text-[11px] font-medium text-verdant">
-          Current
-        </span>
-      ) : null}
-    </button>
   );
 }

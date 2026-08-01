@@ -3,7 +3,9 @@ import { SESSION_COOKIE } from "@/lib/security/constants";
 export { SESSION_COOKIE };
 
 export const STUDENT_PROTECTED_PREFIXES = [
+  "/dashboard",
   "/learn",
+  "/hub",
   "/onboarding",
   "/certificate",
   "/resources",
@@ -11,7 +13,7 @@ export const STUDENT_PROTECTED_PREFIXES = [
   "/profile",
 ] as const;
 
-export const AUTH_PAGES = ["/login", "/register"] as const;
+export const AUTH_PAGES = ["/login", "/register", "/invite/accept"] as const;
 
 export const COLLEGE_AUTH_PAGES = [
   "/college/login",

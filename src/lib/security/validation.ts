@@ -22,6 +22,26 @@ export const registerSchema = z.object({
   privacyAccepted: z.literal(true),
 });
 
+export const acceptInviteSchema = z.object({
+  token: z.string().trim().min(32).max(128),
+  fullName: z.string().trim().min(2).max(120),
+  password: strongPassword,
+  privacyAccepted: z.literal(true),
+});
+
+export const uploadInvitesSchema = z.object({
+  students: z
+    .array(
+      z.object({
+        email: z.string().trim().email().max(254),
+        department: z.string().trim().max(80).optional(),
+        year: z.string().trim().max(40).optional(),
+      }),
+    )
+    .min(1)
+    .max(500),
+});
+
 export const forgotPasswordSchema = z.object({
   email: z.string().trim().email().max(254),
 });

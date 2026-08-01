@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
@@ -12,10 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api/client";
-import type {
-  AuthSessionResponse,
-  CollegeLookupResponse,
-} from "@/lib/api/types";
+import type { AuthSessionResponse } from "@/lib/api/types";
 import { postAuthDestination } from "@/lib/auth/routing";
 import { registerSchema } from "@/lib/security/validation";
 import { cn } from "@/lib/utils";
@@ -53,43 +50,12 @@ function passwordStrength(password: string) {
 export function RegisterForm() {
   const router = useRouter();
   const { setStudent } = useAuth();
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lookup, setLookup] = useState<CollegeLookupResponse>({
-    recognised: false,
-  });
 
   const strength = useMemo(() => passwordStrength(password), [password]);
-
-  useEffect(() => {
-    if (!email.includes("@") || email.length < 5) {
-      setLookup({ recognised: false });
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      try {
-        const data = await api.get<CollegeLookupResponse>(
-          `/api/auth/college-lookup?email=${encodeURIComponent(email.trim())}`,
-          controller.signal,
-        );
-        setLookup(data);
-      } catch {
-        if (!controller.signal.aborted) {
-          setLookup({ recognised: false });
-        }
-      }
-    }, 350);
-
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [email]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -105,11 +71,6 @@ export function RegisterForm() {
 
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your details");
-      return;
-    }
-
-    if (!lookup.recognised) {
-      setError("Use a recognised partner college email to register.");
       return;
     }
 
@@ -135,9 +96,6 @@ export function RegisterForm() {
     }
   }
 
-  const collegeName =
-    lookup.recognised === true ? lookup.college.name : null;
-
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-2">
@@ -157,7 +115,7 @@ export function RegisterForm() {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="email" className="text-[14px] text-ink">
-          College email
+          Email
         </Label>
         <Input
           id="email"
@@ -165,24 +123,14 @@ export function RegisterForm() {
           type="email"
           required
           autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@democollege.edu"
+          placeholder="you@gmail.com"
           className={fieldClass}
           disabled={pending}
         />
-        {email.length > 0 && (
-          <p
-            className={cn(
-              "text-[13px]",
-              lookup.recognised ? "text-verdant" : "text-apricot-fg",
-            )}
-          >
-            {lookup.recognised
-              ? `✓ Recognised — ${collegeName}`
-              : "Use your partner college email to join."}
-          </p>
-        )}
+        <p className="text-[13px] text-body">
+          Any email works. Your college can link you later when they upload their
+          student list.
+        </p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -277,16 +225,17 @@ export function RegisterForm() {
       </div>
 
       {error ? (
-        <p className="rounded-xl border border-apricot/40 bg-apricot-soft px-4 py-3 text-[13.5px] text-apricot-fg" role="alert">
+        <p
+          className="rounded-xl border border-apricot/40 bg-apricot-soft px-4 py-3 text-[13.5px] text-apricot-fg"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
 
       <Button
         type="submit"
-        disabled={
-          pending || !accepted || strength < 4 || !lookup.recognised
-        }
+        disabled={pending || !accepted || strength < 4}
         className="h-12 min-h-12 rounded-xl text-[15px] shadow-[0_4px_16px_rgba(27,107,87,0.26)]"
       >
         {pending ? "Creating account…" : "Create account"}

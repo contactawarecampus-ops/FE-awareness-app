@@ -1,8 +1,107 @@
-import { Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { COLLEGE_STATS } from "@/lib/data";
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle, Mail, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { api, ApiError } from "@/lib/api/client";
+import type { InviteUploadResponse } from "@/lib/api/types";
+
+type InviteListItem = {
+  id: string;
+  email: string;
+  department: string | null;
+  year: string | null;
+  status: string;
+  createdAt: string;
+};
+
+function parseCsv(text: string): Array<{
+  email: string;
+  department?: string;
+  year?: string;
+}> {
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return [];
+
+  const header = lines[0].toLowerCase().split(",").map((h) => h.trim());
+  const emailIdx = header.indexOf("email");
+  if (emailIdx < 0) {
+    return lines
+      .filter((l) => l.includes("@"))
+      .map((email) => ({ email: email.replace(/^"|"$/g, "") }));
+  }
+
+  const deptIdx = header.indexOf("department");
+  const yearIdx = header.indexOf("year");
+  const rows: Array<{ email: string; department?: string; year?: string }> = [];
+
+  for (const line of lines.slice(1)) {
+    const cols = line.split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
+    const email = cols[emailIdx]?.toLowerCase();
+    if (!email) continue;
+    rows.push({
+      email,
+      department: deptIdx >= 0 ? cols[deptIdx] || undefined : undefined,
+      year: yearIdx >= 0 ? cols[yearIdx] || undefined : undefined,
+    });
+  }
+  return rows;
+}
 
 export default function CollegeInvitationsPage() {
+  const [pending, setPending] = useState(false);
+  const [lastUpload, setLastUpload] = useState<InviteUploadResponse | null>(
+    null,
+  );
+  const [recent, setRecent] = useState<InviteListItem[]>([]);
+
+  const loadRecent = useCallback(async () => {
+    try {
+      const data = await api.get<{ invitations: InviteListItem[] }>(
+        "/api/college/invitations",
+      );
+      setRecent(data.invitations ?? []);
+    } catch {
+      // session may be missing — shell handles redirect
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRecent();
+  }, [loadRecent]);
+
+  async function onFile(file: File | null) {
+    if (!file) return;
+    setPending(true);
+    setLastUpload(null);
+    try {
+      const text = await file.text();
+      const students = parseCsv(text);
+      if (students.length === 0) {
+        toast.error("No emails found in that file");
+        return;
+      }
+      const result = await api.post<InviteUploadResponse>(
+        "/api/college/invitations",
+        { students },
+      );
+      setLastUpload(result);
+      toast.success(
+        `Processed ${students.length} rows — ${result.summary.invited} invited, ${result.summary.linked} linked`,
+      );
+      await loadRecent();
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? err.message : "Upload failed. Try again.";
+      toast.error(message);
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <header>
@@ -10,7 +109,9 @@ export default function CollegeInvitationsPage() {
           Invitations
         </h1>
         <p className="mt-1 text-[14px] text-body">
-          Upload a CSV of college emails to invite students
+          Upload a CSV of student emails. Any email provider is allowed — Gmail,
+          college mail, etc. Existing independent learners are linked to your
+          college automatically.
         </p>
       </header>
 
@@ -24,12 +125,21 @@ export default function CollegeInvitationsPage() {
               Drop your CSV here
             </p>
             <p className="mt-1 text-[13px] text-subtle">
-              Required columns: email, department, year (optional)
+              Required columns: email · optional: department, year
             </p>
           </div>
-          <Button variant="outline" className="h-9 rounded-[10px] bg-card px-4">
-            Choose file
-          </Button>
+          <label className="inline-flex">
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              disabled={pending}
+              onChange={(e) => void onFile(e.target.files?.[0] ?? null)}
+            />
+            <span className="inline-flex h-9 cursor-pointer items-center rounded-[10px] border border-border bg-card px-4 text-[14px] font-medium text-ink hover:bg-muted">
+              {pending ? "Uploading…" : "Choose file"}
+            </span>
+          </label>
         </div>
 
         <div className="mt-5 rounded-[12px] bg-muted/50 p-4">
@@ -38,43 +148,55 @@ export default function CollegeInvitationsPage() {
           </p>
           <pre className="overflow-x-auto font-mono text-[11.5px] leading-relaxed text-body">
             {`email,department,year
-student1@democollege.edu,B.Sc Nursing,2
+student1@gmail.com,B.Sc Nursing,2
 student2@democollege.edu,B.E,3`}
           </pre>
         </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          <div className="text-[13px] text-body">
-            <span className="font-semibold text-ink">
-              {COLLEGE_STATS.invited.toLocaleString()}
-            </span>{" "}
-            students currently invited
-          </div>
-          <Button className="h-9 rounded-[10px] px-4" disabled>
-            Send invitations
-          </Button>
-        </div>
       </section>
 
-      <section className="rounded-[16px] border border-border bg-card p-5">
-        <h2 className="mb-3 text-[14px] font-semibold text-ink">Recent batches</h2>
-        <div className="flex flex-col gap-2">
-          {[
-            { date: "12 Mar 2026", count: 420, status: "Sent" },
-            { date: "28 Feb 2026", count: 820, status: "Sent" },
-          ].map((batch) => (
-            <div
-              key={batch.date}
-              className="flex items-center justify-between rounded-[10px] bg-canvas px-4 py-3 text-[13px]"
-            >
-              <span className="text-body">{batch.date}</span>
-              <span className="text-subtle">{batch.count} invites</span>
-              <span className="rounded-full bg-mint px-2 py-0.5 text-[11px] font-medium text-deep">
-                {batch.status}
-              </span>
+      {lastUpload ? (
+        <section className="rounded-[16px] border border-border bg-card p-6">
+          <h2 className="text-[16px] font-semibold text-ink">Last upload</h2>
+          <ul className="mt-3 grid grid-cols-2 gap-2 text-[13px] text-body sm:grid-cols-3">
+            <li>Invited: {lastUpload.summary.invited}</li>
+            <li>Linked: {lastUpload.summary.linked}</li>
+            <li>Already members: {lastUpload.summary.alreadyMember}</li>
+            <li>Conflicts: {lastUpload.summary.conflict}</li>
+            <li>Resent: {lastUpload.summary.resent}</li>
+            <li>Invalid: {lastUpload.summary.invalid}</li>
+          </ul>
+          {lastUpload.results.some((r) => r.status === "conflict") ? (
+            <div className="mt-4 flex gap-2 rounded-[12px] bg-apricot-soft px-3 py-2 text-[13px] text-apricot-fg">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              <p>
+                Some emails belong to another college and were skipped. Contact
+                AwareCampus support to resolve transfers.
+              </p>
             </div>
-          ))}
+          ) : null}
+        </section>
+      ) : null}
+
+      <section className="rounded-[16px] border border-border bg-card p-6">
+        <div className="flex items-center gap-2">
+          <Mail className="size-4 text-verdant" />
+          <h2 className="text-[16px] font-semibold text-ink">Recent invites</h2>
         </div>
+        {recent.length === 0 ? (
+          <p className="mt-3 text-[13px] text-subtle">No invitations yet.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-border">
+            {recent.map((row) => (
+              <li
+                key={row.id}
+                className="flex flex-wrap items-center justify-between gap-2 py-3 text-[13px]"
+              >
+                <span className="font-medium text-ink">{row.email}</span>
+                <span className="text-subtle">{row.status}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );
