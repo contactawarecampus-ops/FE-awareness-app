@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Lock, X } from "lucide-react";
 import { toast } from "sonner";
-import { PrivacyChip } from "@/components/brand/privacy-chip";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api/client";
 import type {
@@ -35,7 +34,7 @@ export function AssessmentInteractive({
 
   if (!question) {
     return (
-      <div className="fixed inset-0 z-50 grid place-items-center bg-ink text-white">
+      <div className="fixed inset-0 z-50 grid place-items-center bg-[#0B1F1A] text-white">
         No assessment questions available.
       </div>
     );
@@ -104,50 +103,51 @@ export function AssessmentInteractive({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-ink text-white">
-      <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
-        <Link
-          href="/learn"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-[14px] font-medium text-white/70 transition-colors hover:text-white"
-        >
-          <X className="size-4" />
-          Exit assessment
-        </Link>
-        <span className="font-mono text-[13px] text-white/60">
-          {current} / {total}
-        </span>
-        <PrivacyChip
-          label="Private"
-          compact
-          className="bg-white/10 text-white hover:opacity-90 [&_svg]:text-[#A79EE8]"
-        />
-      </header>
-
-      <div className="px-4 pt-3 sm:px-6">
-        <div className="mx-auto flex max-w-xl gap-1">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#0B1F1A] text-white">
+      <header className="px-4 pb-2 pt-4 sm:px-6">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7DB8A3]">
+            Final assessment
+          </p>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-[12px] text-white/80">
+              {current} / {total}
+            </span>
+            <Link
+              href="/learn"
+              aria-label="Exit assessment"
+              className="grid size-9 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+            >
+              <X className="size-4" />
+            </Link>
+          </div>
+        </div>
+        <div className="mx-auto mt-4 flex max-w-xl gap-1">
           {Array.from({ length: total }).map((_, i) => (
             <span
               key={i}
               className={cn(
                 "h-1 flex-1 rounded-full",
-                i < current ? "bg-[#8FCDB8]" : "bg-white/15",
+                i < index && "bg-[#7DB8A3]",
+                i === index && "bg-white",
+                i > index && "bg-white/15",
               )}
             />
           ))}
         </div>
-      </div>
+      </header>
 
-      {assessment.previousAttempt && index === 0 && selected === null && (
-        <p className="mx-auto mt-4 max-w-xl px-4 text-center text-[13px] text-white/55 sm:px-6">
+      {assessment.previousAttempt && index === 0 && selected === null ? (
+        <p className="mx-auto mt-3 max-w-xl px-4 text-center text-[13px] text-white/50 sm:px-6">
           Last attempt: {assessment.previousAttempt.percent}% (
           {assessment.previousAttempt.passed ? "passed" : "not yet"}). Unlimited
           retakes.
         </p>
-      )}
+      ) : null}
 
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-8 px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-3">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[#8FCDB8]">
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+        <div className="flex flex-col gap-4">
+          <span className="inline-flex w-fit rounded-full border border-white/25 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/75">
             True or false
           </span>
           <h1 className="font-display text-[26px] leading-snug sm:text-[32px]">
@@ -155,7 +155,7 @@ export function AssessmentInteractive({
           </h1>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-3">
           {([true, false] as const).map((value) => {
             const picked = selected === value;
             return (
@@ -165,47 +165,54 @@ export function AssessmentInteractive({
                 disabled={pending}
                 onClick={() => setSelected(value)}
                 className={cn(
-                  "min-h-14 rounded-xl border px-4 py-3.5 text-[16px] font-semibold transition-colors",
+                  "flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-4 text-left text-[16px] font-medium transition-colors",
                   !picked &&
-                    "border-white/20 bg-white/5 text-white hover:border-white/35",
-                  picked &&
-                    "border-[#8FCDB8] bg-[#8FCDB8]/15 text-[#8FCDB8]",
+                    "border-white/15 bg-white/[0.04] text-white hover:border-white/30",
+                  picked && "border-[#7DB8A3] bg-[#7DB8A3]/15 text-white",
                 )}
               >
+                <span
+                  className={cn(
+                    "grid size-5 shrink-0 place-items-center rounded-full border-2",
+                    picked
+                      ? "border-[#7DB8A3] bg-[#7DB8A3]"
+                      : "border-white/35",
+                  )}
+                >
+                  {picked ? (
+                    <span className="size-2 rounded-full bg-[#0B1F1A]" />
+                  ) : null}
+                </span>
                 {value ? "True" : "False"}
               </button>
             );
           })}
         </div>
 
-        <p className="text-[13px] leading-relaxed text-white/50">
-          Your college sees pass or fail — not individual answers. Pass mark is{" "}
-          {assessment.course.passThresholdPercent}%. You can retake as many
-          times as you need.
-        </p>
+        <div className="flex gap-3 rounded-2xl bg-[#2A2440] px-4 py-3.5 text-[13px] leading-relaxed text-[#C8BFE8]">
+          <Lock className="mt-0.5 size-4 shrink-0" />
+          <p>
+            Feedback is held until the end so the assessment measures what you
+            know. Your college receives a pass/fail and nothing else.
+          </p>
+        </div>
 
-        {answered ? (
+        <div className="mt-auto flex flex-col gap-3 pb-2">
           <Button
             size="lg"
-            className="h-12 rounded-xl bg-white text-ink hover:bg-white/90"
-            disabled={pending}
+            className="h-12 rounded-xl bg-white text-[15px] font-semibold text-ink hover:bg-white/90 disabled:bg-white/40 disabled:text-ink/50"
+            disabled={!answered || pending}
             onClick={onNext}
           >
-            {pending
-              ? "Submitting…"
-              : isLast
-                ? "See results"
-                : "Next question"}
+            {pending ? "Submitting…" : isLast ? "See results" : "Next"}
           </Button>
-        ) : (
-          <Button
-            size="lg"
-            className="h-12 rounded-xl bg-white/50 text-ink/50"
-            disabled
-          >
-            Next question
-          </Button>
-        )}
+          <div className="flex items-center justify-between gap-3 text-[13px] text-white/45">
+            <Link href="/learn" className="hover:text-white/70">
+              Save & exit
+            </Link>
+            <span>No timer · answers autosave</span>
+          </div>
+        </div>
       </main>
     </div>
   );

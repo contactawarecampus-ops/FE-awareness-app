@@ -5,6 +5,7 @@ export {
 } from "./types";
 export { SAMPLE_CERTIFICATE } from "./sample";
 export { CertificateCanvas } from "./certificate-canvas";
+export { LiveCertificateView } from "./live-certificate-view";
 export { certificateCanvasDomId } from "./dom-id";
 export {
   downloadCertificatePdf,

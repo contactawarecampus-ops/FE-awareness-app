@@ -8,7 +8,7 @@ export function postAuthDestination(student: PublicStudent): string {
   if (!student.onboardingCompleted) {
     return "/onboarding/language";
   }
-  return "/learn";
+  return "/dashboard";
 }
 
 export function safeNextPath(next: string | null | undefined): string | null {

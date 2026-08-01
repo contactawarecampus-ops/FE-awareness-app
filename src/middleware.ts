@@ -61,7 +61,7 @@ export function middleware(request: NextRequest) {
     if (!studentOk) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
-    return NextResponse.redirect(new URL("/learn", request.url));
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   // College console — college staff cookie only
@@ -87,7 +87,7 @@ export function middleware(request: NextRequest) {
   }
 
   if (isAuthPage(pathname) && studentOk) {
-    return NextResponse.redirect(new URL("/learn", request.url));
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   const response = NextResponse.next();

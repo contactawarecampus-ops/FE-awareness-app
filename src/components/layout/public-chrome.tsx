@@ -3,20 +3,15 @@
 import { useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Globe, ChevronDown } from "lucide-react";
+import { Menu } from "lucide-react";
 import { usePublicSessionCta } from "@/components/auth/use-public-session-cta";
 import { BrandLockup } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { scrollToHash } from "@/components/layout/hash-scroll";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  LanguageMenu,
+  LanguageMenuList,
+} from "@/components/layout/language-menu";
 import {
   Sheet,
   SheetClose,
@@ -33,67 +28,6 @@ const nav = [
   { href: "/privacy", label: "Privacy" },
 ];
 
-const languages = [
-  { code: "en", label: "English", native: "English" },
-  { code: "kn", label: "Kannada", native: "ಕನ್ನಡ" },
-  { code: "hi", label: "Hindi", native: "हिन्दी" },
-] as const;
-
-function LanguageMenu({ className }: { className?: string }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className={
-          className ??
-          "inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-2 text-[12.5px] font-medium text-body transition-colors hover:bg-mint/60 hover:text-ink"
-        }
-        aria-label="Language"
-      >
-        <Globe className="size-3.5 shrink-0" />
-        <span>EN</span>
-        <ChevronDown className="size-3.5 opacity-60" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-[11.5rem]">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex items-center justify-between gap-2">
-            <span>Language</span>
-            <span className="rounded-full bg-privacy-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-privacy-fg">
-              Soon
-            </span>
-          </DropdownMenuLabel>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          {languages.map((lang) => (
-            <DropdownMenuItem
-              key={lang.code}
-              disabled
-              className="justify-between gap-3 opacity-100 data-disabled:opacity-100"
-            >
-              <span className="flex flex-col gap-0.5">
-                <span className="text-[13px] text-ink">{lang.label}</span>
-                <span
-                  className={
-                    lang.code === "en"
-                      ? "text-[11px] text-subtle"
-                      : "font-kannada text-[11px] text-subtle"
-                  }
-                >
-                  {lang.native}
-                </span>
-              </span>
-              {lang.code === "en" ? (
-                <span className="text-[10px] font-medium text-verdant">Current</span>
-              ) : (
-                <span className="text-[10px] font-medium text-subtle">Coming soon</span>
-              )}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 function SmoothNavLink({
   href,
@@ -225,24 +159,7 @@ export function PublicHeader() {
                   <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">
                     Language · Coming soon
                   </p>
-                  <div className="flex flex-col gap-0.5">
-                    {languages.map((lang) => (
-                      <div
-                        key={lang.code}
-                        className="flex items-center justify-between rounded-xl px-3 py-2.5 text-[14px] text-ink/70"
-                      >
-                        <span>
-                          {lang.label}
-                          <span className="ml-1.5 text-[12px] text-subtle">
-                            {lang.native !== lang.label ? lang.native : null}
-                          </span>
-                        </span>
-                        <span className="text-[11px] text-subtle">
-                          {lang.code === "en" ? "Current" : "Soon"}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                  <LanguageMenuList />
                 </div>
                 {session.loading ? (
                   <div className="mt-3 h-11 animate-pulse rounded-xl bg-muted/60" />
@@ -294,7 +211,7 @@ export function PublicFooter() {
           <div className="max-w-xs">
             <BrandLockup size="sm" />
             <p className="mt-3 text-[12.5px] leading-relaxed text-subtle">
-              Learn. Understand. Choose wisely.
+              Breaking the taboo. Building awareness.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-14">
