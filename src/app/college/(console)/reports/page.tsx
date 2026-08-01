@@ -1,24 +1,17 @@
 import Link from "next/link";
 import { Download, FileText, Lock } from "lucide-react";
-import { ProgressRing } from "@/components/brand/badges";
+import { ProgressBar, ProgressRing } from "@/components/brand/badges";
 import { Button } from "@/components/ui/button";
 import { COLLEGE_NAME, COLLEGE_STATS } from "@/lib/data";
 
-const TOPIC_GAIN = [
-  { topic: "HIV transmission", gain: 38 },
-  { topic: "STI prevention", gain: 29 },
-  { topic: "Consent & boundaries", gain: 34 },
-  { topic: "Stigma & support", gain: 24 },
-];
-
 const RECOMMENDATIONS = [
-  "Send a reminder to 73 students who stalled at Module 3 (Consent) before the term ends.",
   "B.E completion (51%) trails other departments — consider a department-specific nudge.",
   "701 certificates issued — share the verification link in your annual compliance filing.",
 ];
 
 export default function CollegeReportsPage() {
-  const summary = `${COLLEGE_STATS.completedPct}% of invited students completed the course with a +${COLLEGE_STATS.knowledgeGain}-point average knowledge gain, though Module 3 remains the largest drop-off point.`;
+  const summary = `${COLLEGE_STATS.completedPct}% of invited students completed the course. Module and department completion rates are shown below for the Spring 2026 cohort.`;
+  const funnelMax = COLLEGE_STATS.funnel[0].value;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -55,25 +48,49 @@ export default function CollegeReportsPage() {
 
         <div className="border-b border-border px-6 py-6">
           <h2 className="mb-4 text-[14px] font-semibold text-ink">
-            Knowledge gain by topic
+            Completion by module
           </h2>
-          <div className="flex flex-col gap-3">
-            {TOPIC_GAIN.map((t) => (
-              <div
-                key={t.topic}
-                className="flex items-center justify-between rounded-[10px] bg-canvas px-4 py-3"
-              >
-                <span className="text-[13.5px] text-body">{t.topic}</span>
-                <span className="font-mono text-[14px] font-semibold text-verdant">
-                  +{t.gain} pts
-                </span>
+          <div className="flex flex-col gap-3.5">
+            {COLLEGE_STATS.funnel.map((step) => {
+              const pct = Math.round((step.value / funnelMax) * 100);
+              return (
+                <div key={step.label}>
+                  <div className="mb-1.5 flex items-center justify-between text-[13px]">
+                    <span className="text-body">{step.label}</span>
+                    <span className="font-mono text-[12px] text-subtle">
+                      {step.value.toLocaleString()} ({pct}%)
+                    </span>
+                  </div>
+                  <ProgressBar
+                    value={pct}
+                    barClassName={step.warn ? "bg-apricot" : undefined}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="border-b border-border px-6 py-6">
+          <h2 className="mb-4 text-[14px] font-semibold text-ink">
+            Completion by department
+          </h2>
+          <div className="flex flex-col gap-3.5">
+            {COLLEGE_STATS.byDept.map((dept) => (
+              <div key={dept.name}>
+                <div className="mb-1.5 flex items-center justify-between text-[13px]">
+                  <span className="text-body">{dept.name}</span>
+                  <span className="font-mono text-[12px] font-semibold text-deep">
+                    {dept.pct}%
+                  </span>
+                </div>
+                <ProgressBar
+                  value={dept.pct}
+                  barClassName={dept.warn ? "bg-apricot" : undefined}
+                />
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[12.5px] text-subtle">
-            Aggregate pre/post scores · {COLLEGE_STATS.baseline} →{" "}
-            {COLLEGE_STATS.final} overall
-          </p>
         </div>
 
         <div className="border-b border-border px-6 py-6">
@@ -91,11 +108,11 @@ export default function CollegeReportsPage() {
             Privacy statement (included in all exports)
           </div>
           <p className="text-[12.5px] leading-relaxed text-body">
-            This report contains aggregate completion and knowledge-gain metrics
-            only. It does not include individual quiz answers, per-question
-            scores, anonymous student questions, or any health-related personal
-            data. AwareCampus never collects HIV status, test results, sexual
-            history, or medical records.
+            This report contains aggregate completion metrics only. It does not
+            include individual quiz answers, per-question scores, anonymous
+            student questions, or any health-related personal data. AwareCampus
+            never collects HIV status, test results, sexual history, or medical
+            records.
           </p>
         </div>
       </article>

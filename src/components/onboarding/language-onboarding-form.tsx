@@ -24,7 +24,7 @@ const years = ["Year 1", "Year 2", "Year 3", "Year 4"];
 export function LanguageOnboardingForm() {
   const router = useRouter();
   const { setStudent } = useAuth();
-  const [language, setLanguage] = useState<"en" | "kn">("en");
+  const [language, setLanguage] = useState<"en">("en");
   const [department, setDepartment] = useState<string>("");
   const [year, setYear] = useState<string>("");
   const [pending, setPending] = useState(false);
@@ -59,19 +59,28 @@ export function LanguageOnboardingForm() {
       <div className="mt-8 flex flex-col gap-6">
         <div className="flex flex-col gap-3">
           <Label className="text-[14px] text-ink">Language</Label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <LanguageOption
               selected={language === "en"}
               onSelect={() => setLanguage("en")}
               title="English"
-              subtitle="Default"
+              subtitle="English"
             />
             <LanguageOption
-              selected={language === "kn"}
-              onSelect={() => setLanguage("kn")}
-              title="ಕನ್ನಡ"
-              subtitle="Kannada"
-              kannada
+              selected={false}
+              onSelect={() => {}}
+              title="Kannada"
+              subtitle="ಕನ್ನಡ"
+              native
+              comingSoon
+            />
+            <LanguageOption
+              selected={false}
+              onSelect={() => {}}
+              title="Hindi"
+              subtitle="हिन्दी"
+              native
+              comingSoon
             />
           </div>
         </div>
@@ -140,34 +149,49 @@ function LanguageOption({
   onSelect,
   title,
   subtitle,
-  kannada = false,
+  native = false,
+  comingSoon = false,
 }: {
   selected: boolean;
   onSelect: () => void;
   title: string;
   subtitle: string;
-  kannada?: boolean;
+  native?: boolean;
+  comingSoon?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onSelect}
+      disabled={comingSoon}
+      aria-disabled={comingSoon || undefined}
       className={cn(
         "flex min-h-12 flex-col items-start gap-0.5 rounded-xl border px-4 py-3.5 text-left transition-colors",
-        selected
-          ? "border-verdant bg-mint"
-          : "border-border bg-card hover:border-verdant/30",
+        comingSoon
+          ? "cursor-not-allowed border-border bg-card opacity-70"
+          : selected
+            ? "border-verdant bg-mint"
+            : "border-border bg-card hover:border-verdant/30",
       )}
     >
+      <span className="text-[16px] font-semibold text-ink">{title}</span>
       <span
         className={cn(
-          "text-[16px] font-semibold text-ink",
-          kannada && "font-kannada",
+          "text-[13px] text-subtle",
+          native && "font-kannada",
         )}
       >
-        {title}
+        {subtitle}
       </span>
-      <span className="text-[13px] text-subtle">{subtitle}</span>
+      {comingSoon ? (
+        <span className="mt-0.5 text-[11px] font-medium text-subtle">
+          Coming soon
+        </span>
+      ) : selected ? (
+        <span className="mt-0.5 text-[11px] font-medium text-verdant">
+          Current
+        </span>
+      ) : null}
     </button>
   );
 }
