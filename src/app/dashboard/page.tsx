@@ -123,6 +123,24 @@ export default async function DashboardPage() {
               <p className="mt-2 text-[17px] font-semibold leading-snug">
                 Final assessment
               </p>
+              <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-white/75">
+                <li className="flex gap-2">
+                  <span className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]" aria-hidden />
+                  No rush - Go at your own pace
+                </li>
+                <li className="flex gap-2">
+                  <span className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]" aria-hidden />
+                  Learn it, don&apos;t guess it
+                </li>
+                <li className="flex gap-2">
+                  <span className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]" aria-hidden />
+                  Revisit lessons anytime
+                </li>
+                <li className="flex gap-2">
+                  <span className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]" aria-hidden />
+                  80%+ = Certificate unlocked
+                </li>
+              </ul>
             </div>
             <Link
               href="/learn/assessment"
