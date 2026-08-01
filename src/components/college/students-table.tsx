@@ -6,14 +6,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { CollegeStudentStatus } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 export type StudentRow = {
+  id: string;
   name: string;
+  email: string;
   dept: string;
   modules: string;
-  status: string;
+  status: CollegeStudentStatus | string;
   cert: string;
+};
+
+const STATUS_LABEL: Record<string, string> = {
+  not_started: "Not started",
+  in_progress: "In progress",
+  completed: "Completed",
+  certified: "Certified",
 };
 
 export function StudentsTable({
@@ -48,25 +58,50 @@ export function StudentsTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {students.map((student) => (
-            <TableRow key={student.name}>
-              <TableCell className="px-4 py-3.5 text-[13.5px] font-medium text-ink">
-                {student.name}
+          {students.length === 0 ? (
+            <TableRow>
+              <TableCell
+                colSpan={compact ? 4 : 5}
+                className="px-4 py-10 text-center text-[13.5px] text-subtle"
+              >
+                No students match these filters.
               </TableCell>
-              <TableCell className="text-[13px] text-body">{student.dept}</TableCell>
-              <TableCell className="font-mono text-[12.5px] text-subtle">
-                {student.modules}
-              </TableCell>
-              <TableCell>
-                <StatusBadge status={student.status} />
-              </TableCell>
-              {!compact && (
-                <TableCell className="px-4 font-mono text-[12px] text-subtle">
-                  {student.cert}
-                </TableCell>
-              )}
             </TableRow>
-          ))}
+          ) : (
+            students.map((student) => (
+              <TableRow key={student.id}>
+                <TableCell className="px-4 py-3.5">
+                  <span
+                    className="group relative inline-flex flex-col"
+                    title={student.email || undefined}
+                  >
+                    <span className="text-[13.5px] font-medium text-ink">
+                      {student.name}
+                    </span>
+                    {student.email ? (
+                      <span className="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden max-w-[240px] rounded-md border border-border bg-card px-2 py-1 text-[11.5px] text-subtle shadow-sm group-hover:block">
+                        {student.email}
+                      </span>
+                    ) : null}
+                  </span>
+                </TableCell>
+                <TableCell className="text-[13px] text-body">
+                  {student.dept}
+                </TableCell>
+                <TableCell className="font-mono text-[12.5px] text-subtle">
+                  {student.modules}
+                </TableCell>
+                <TableCell>
+                  <StatusBadge status={student.status} />
+                </TableCell>
+                {!compact && (
+                  <TableCell className="px-4 font-mono text-[12px] text-subtle">
+                    {student.cert}
+                  </TableCell>
+                )}
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
     </div>
@@ -74,19 +109,22 @@ export function StudentsTable({
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const completed = status === "Completed";
-  const inProgress = status === "In progress";
+  const label = STATUS_LABEL[status] ?? status;
+  const certified = status === "certified" || status === "Completed";
+  const completed = status === "completed";
+  const inProgress = status === "in_progress" || status === "In progress";
 
   return (
     <span
       className={cn(
         "inline-flex rounded-full px-2.5 py-1 text-[11.5px] font-medium",
-        completed && "bg-mint text-deep",
+        certified && "bg-mint text-deep",
+        completed && "bg-mint/60 text-deep",
         inProgress && "bg-apricot-soft text-apricot-fg",
-        !completed && !inProgress && "bg-muted text-subtle",
+        !certified && !completed && !inProgress && "bg-muted text-subtle",
       )}
     >
-      {status}
+      {label}
     </span>
   );
 }

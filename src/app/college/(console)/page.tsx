@@ -176,7 +176,17 @@ export default function CollegeDashboardPage() {
             View all →
           </Link>
         </div>
-        <StudentsTable students={COLLEGE_STATS.students} />
+        <StudentsTable
+          students={COLLEGE_STATS.students.map((s, index) => ({
+            id: `preview-${index}`,
+            name: s.name,
+            email: "",
+            dept: s.dept,
+            modules: s.modules,
+            status: s.status,
+            cert: s.cert,
+          }))}
+        />
       </section>
     </div>
   );

@@ -68,6 +68,47 @@ export type InviteUploadResponse = {
   }>;
 };
 
+export type CollegeStudentStatus =
+  | "not_started"
+  | "in_progress"
+  | "completed"
+  | "certified";
+
+export type CollegeStudentsResponse = {
+  students: Array<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    department: string | null;
+    year: string | null;
+    modulesDone: number;
+    modulesTotal: number;
+    status: CollegeStudentStatus;
+    certificateCode: string | null;
+  }>;
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  filters: {
+    courses: Array<{ id: string; slug: string; title: string }>;
+    departments: string[];
+    years: string[];
+    statuses: CollegeStudentStatus[];
+  };
+  applied: {
+    course: string;
+    courseTitle: string;
+    search: string | null;
+    department: string | null;
+    year: string | null;
+    status: CollegeStudentStatus | null;
+  };
+};
+
 export type CoursesCatalogueResponse = {
   courses: Array<{
     id: string;
