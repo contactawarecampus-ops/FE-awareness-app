@@ -11,11 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { api, ApiError } from "@/lib/api/client";
-import type {
-  CollegeStudentStatus,
-  CollegeStudentsResponse,
-} from "@/lib/api/types";
+import { errorMessage, useCollegeStudents } from "@/lib/college/queries";
+import type { CollegeStudentStatus } from "@/lib/api/types";
 
 /** Must match BE `HIV_COURSE_SLUG` — avoids an empty first request. */
 const DEFAULT_COURSE_SLUG = "hiv-sexual-health";
@@ -36,18 +33,7 @@ function deptLabel(department: string | null, year: string | null) {
   return "—";
 }
 
-function isAbortError(err: unknown): boolean {
-  return (
-    (err instanceof DOMException && err.name === "AbortError") ||
-    (err instanceof Error && err.name === "AbortError")
-  );
-}
-
 export default function CollegeStudentsPage() {
-  const [data, setData] = useState<CollegeStudentsResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("all");
@@ -82,34 +68,12 @@ export default function CollegeStudentsPage() {
     return params.toString();
   }, [page, pageSize, search, department, status, year, course]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setError(null);
-
-    void (async () => {
-      try {
-        const result = await api.get<CollegeStudentsResponse>(
-          `/api/college/students?${queryString}`,
-          controller.signal,
-        );
-        if (controller.signal.aborted) return;
-        setData(result);
-      } catch (err) {
-        if (controller.signal.aborted || isAbortError(err)) return;
-        const message =
-          err instanceof ApiError ? err.message : "Could not load students";
-        setError(message);
-        setData(null);
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    })();
-
-    return () => controller.abort();
-  }, [queryString]);
+  const { data, error, isFetching, isPending } =
+    useCollegeStudents(queryString);
+  const loading = isPending || isFetching;
+  const errorText = error
+    ? errorMessage(error, "Could not load students")
+    : null;
 
   const rows =
     data?.students.map((s) => ({
@@ -167,10 +131,7 @@ export default function CollegeStudentsPage() {
           />
         </div>
 
-        <Select
-          value={course}
-          onValueChange={applyFilter(setCourse)}
-        >
+        <Select value={course} onValueChange={applyFilter(setCourse)}>
           <SelectTrigger className="h-9 w-full sm:w-[220px]">
             <SelectValue placeholder="Programme" />
           </SelectTrigger>
@@ -240,21 +201,22 @@ export default function CollegeStudentsPage() {
 
       <div className="flex flex-col gap-2 text-[13px] text-subtle sm:flex-row sm:items-center sm:justify-between">
         <span>
-          {loading
+          {loading && !data
             ? "Loading…"
             : `Showing ${from}–${to} of ${total.toLocaleString()} students`}
         </span>
         <span className="hidden sm:inline">
-          Aggregate view only · Hover over a student's name to view their email.
+          Aggregate view only · Hover over a student&apos;s name to view their
+          email.
         </span>
       </div>
 
-      {error ? (
+      {errorText ? (
         <div className="rounded-[14px] border border-apricot/40 bg-apricot-soft p-4 text-[14px] text-apricot-fg">
-          {error}
+          {errorText}
         </div>
       ) : (
-        <StudentsTable students={rows} />
+        <StudentsTable students={rows} loading={loading && !data} />
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -29,9 +29,11 @@ const STATUS_LABEL: Record<string, string> = {
 export function StudentsTable({
   students,
   compact = false,
+  loading = false,
 }: {
   students: StudentRow[];
   compact?: boolean;
+  loading?: boolean;
 }) {
   return (
     <div className="overflow-hidden rounded-[14px] border border-border bg-card">
@@ -58,7 +60,22 @@ export function StudentsTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {students.length === 0 ? (
+          {loading ? (
+            <TableRow>
+              <TableCell
+                colSpan={compact ? 4 : 5}
+                className="px-4 py-14 text-center"
+              >
+                <span className="inline-flex items-center gap-2.5 text-[13.5px] text-subtle">
+                  <span
+                    className="size-4 animate-spin rounded-full border-2 border-subtle/25 border-t-deep"
+                    aria-hidden
+                  />
+                  Loading students…
+                </span>
+              </TableCell>
+            </TableRow>
+          ) : students.length === 0 ? (
             <TableRow>
               <TableCell
                 colSpan={compact ? 4 : 5}

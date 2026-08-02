@@ -109,6 +109,79 @@ export type CollegeStudentsResponse = {
   };
 };
 
+export type CollegeAnalyticsResponse = {
+  course: {
+    id: string;
+    slug: string;
+    title: string;
+  };
+  enrolled: number;
+  summary: {
+    enrolled: number;
+    startedCount: number;
+    startedPct: number;
+    completedCount: number;
+    completedPct: number;
+    passedCount: number;
+    passedPct: number;
+  };
+  funnel: Array<{
+    label: string;
+    value: number;
+    warn: boolean;
+  }>;
+  byDepartment: Array<{
+    name: string;
+    enrolled: number;
+    completed: number;
+    pct: number;
+    warn: boolean;
+  }>;
+  filters: {
+    courses: Array<{ id: string; slug: string; title: string }>;
+  };
+};
+
+export type CollegeDashboardResponse = {
+  college: {
+    id: string;
+    name: string;
+    emailDomain: string;
+  };
+  course: CollegeAnalyticsResponse["course"];
+  invited: number;
+  summary: CollegeAnalyticsResponse["summary"];
+  funnel: CollegeAnalyticsResponse["funnel"];
+  byDepartment: CollegeAnalyticsResponse["byDepartment"];
+  studentsPreview: CollegeStudentsResponse["students"];
+  filters: CollegeAnalyticsResponse["filters"];
+};
+
+export type CollegeProgrammeStatus = "available" | "coming_soon" | "locked";
+
+export type CollegeReportsIndexResponse = {
+  college: { id: string; name: string };
+  programmes: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    status: CollegeProgrammeStatus;
+    reportReady: boolean;
+  }>;
+};
+
+export type CollegeProgrammeReportResponse = {
+  college: {
+    id: string;
+    name: string;
+    emailDomain: string;
+  };
+  course: CollegeAnalyticsResponse["course"];
+  summary: CollegeAnalyticsResponse["summary"];
+  funnel: CollegeAnalyticsResponse["funnel"];
+  byDepartment: CollegeAnalyticsResponse["byDepartment"];
+};
+
 export type CoursesCatalogueResponse = {
   courses: Array<{
     id: string;
