@@ -3,7 +3,7 @@ import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
 export const metadata: Metadata = {
   title: "Forgot password",
-  description: "Reset your AwareCampus password via college email.",
+  description: "Reset your AwareCampus password via email.",
 };
 
 export default function ForgotPasswordPage() {

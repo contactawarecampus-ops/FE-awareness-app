@@ -10,12 +10,13 @@ export const metadata: Metadata = {
 
 const sees = [
   {
-    title: "That you finished",
-    detail: "Your name on a completion list and your certificate code.",
+    title: "That you completed the awareness programme",
+    detail: "Your name, completion status, and certificate ID.",
   },
   {
-    title: "Aggregate progress",
-    detail: "Department-level stats with no individual names attached.",
+    title: "Overall student progress",
+    detail:
+      "How each department performed—never your individual answers.",
   },
 ];
 
@@ -69,7 +70,7 @@ export default function OnboardingPrivacyPage() {
         <div className="mt-8 flex flex-col gap-6">
           <section className="flex flex-col gap-3">
             <h2 className="text-[13px] font-semibold uppercase tracking-wider text-[#8FCDB8]">
-              Your college sees
+              Your college can see
             </h2>
             {sees.map((item) => (
               <PrivacyRow key={item.title} yes title={item.title} detail={item.detail} />

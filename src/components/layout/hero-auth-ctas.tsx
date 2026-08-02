@@ -46,7 +46,7 @@ export function HeroAuthCtas() {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <HeroPrimaryLink href="/register">
-        Start with your college email
+        Start with your email
       </HeroPrimaryLink>
       <Button
         variant="outline"

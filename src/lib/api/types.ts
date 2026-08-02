@@ -68,6 +68,59 @@ export type InviteUploadResponse = {
   }>;
 };
 
+export type InviteUploadJobStatus =
+  | "queued"
+  | "running"
+  | "completed"
+  | "failed";
+
+export type InviteUploadJob = {
+  id: string;
+  status: InviteUploadJobStatus;
+  total: number;
+  processed: number;
+  summary: InviteUploadResponse["summary"];
+  problemResults: InviteUploadResponse["results"];
+  problemCount: number;
+  errorMessage: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+};
+
+export type InviteUploadJobResponse = {
+  job: InviteUploadJob | null;
+};
+
+export type CollegeInviteStatus =
+  | "pending"
+  | "expired"
+  | "accepted"
+  | "linked";
+
+export type CollegeInvitationsResponse = {
+  invitations: Array<{
+    id: string;
+    email: string;
+    department: string | null;
+    year: string | null;
+    expiresAt: string;
+    usedAt: string | null;
+    linkedStudentId: string | null;
+    createdAt: string;
+    status: CollegeInviteStatus;
+  }>;
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  applied: {
+    status: "all" | "pending" | "expired" | "accepted";
+  };
+};
+
 export type CollegeStudentStatus =
   | "not_started"
   | "in_progress"

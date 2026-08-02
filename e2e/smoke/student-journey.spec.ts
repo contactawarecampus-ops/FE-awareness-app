@@ -10,7 +10,7 @@ const DEMO_PASSWORD = process.env.E2E_STUDENT_PASSWORD ?? "Student@123";
 test.describe("student smoke journey", () => {
   test("login lands on learn or onboarding", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel(/college email/i).fill(DEMO_EMAIL);
+    await page.getByLabel(/^email$/i).fill(DEMO_EMAIL);
     await page.locator("#password").fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: /sign in|log in/i }).click();
 
@@ -20,7 +20,7 @@ test.describe("student smoke journey", () => {
 
   test("authenticated student can open dashboard", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel(/college email/i).fill(DEMO_EMAIL);
+    await page.getByLabel(/^email$/i).fill(DEMO_EMAIL);
     await page.locator("#password").fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: /sign in|log in/i }).click();
     await expect(page).toHaveURL(/\/(learn|onboarding)/, { timeout: 20_000 });

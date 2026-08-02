@@ -4,7 +4,7 @@ import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = {
   title: "Create account",
-  description: "Register for AwareCampus with a college or personal email.",
+  description: "Register for AwareCampus with a valid email.",
 };
 
 export default function RegisterPage() {

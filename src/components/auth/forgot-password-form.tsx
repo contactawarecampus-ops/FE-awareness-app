@@ -91,15 +91,15 @@ export function ForgotPasswordForm() {
           Reset your password
         </h1>
         <p className="text-[15px] leading-relaxed text-body">
-          Enter your college email and we&apos;ll send a reset link. No health
-          questions, ever.
+          Enter the email you used to sign up and we&apos;ll send a reset link.
+          No health questions, ever.
         </p>
       </div>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
         <div className="flex flex-col gap-2">
           <Label htmlFor="email" className="text-[14px] text-ink">
-            College email
+            Email
           </Label>
           <Input
             id="email"
@@ -109,7 +109,7 @@ export function ForgotPasswordForm() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@democollege.edu"
+            placeholder="you@email.com"
             className={fieldClass}
             disabled={pending}
           />

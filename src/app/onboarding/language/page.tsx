@@ -3,7 +3,7 @@ import { LanguageOnboardingForm } from "@/components/onboarding/language-onboard
 
 export const metadata: Metadata = {
   title: "Your preferences",
-  description: "Optional department and year for AwareCampus reporting.",
+  description: "Choose language and optional department or year for AwareCampus.",
 };
 
 export default function OnboardingLanguagePage() {
@@ -23,12 +23,11 @@ export default function OnboardingLanguagePage() {
 
       <div className="flex flex-col gap-4">
         <h1 className="font-display text-[32px] leading-tight text-ink sm:text-[38px]">
-          A few preferences
+          Tell us a little about you
         </h1>
         <p className="text-[15px] leading-relaxed text-body">
-          Optional details help colleges see aggregate progress. Language
-          options live in the site menu — English is available now; more
-          languages are coming soon.
+          These optional details help personalise your experience and improve
+          anonymous programme reports. Your answers always remain private.
         </p>
       </div>
 

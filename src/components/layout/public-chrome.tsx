@@ -241,9 +241,9 @@ export function PublicFooter() {
             />
           </div>
         </div>
-        <div className="flex gap-3 rounded-[11px] bg-apricot-soft p-4">
-          <span className="mt-0.5 text-apricot-fg">ⓘ</span>
-          <p className="text-[11.5px] leading-relaxed text-apricot-fg">
+        <div className="flex gap-3 rounded-[11px] border border-destructive/30 bg-destructive/10 p-4">
+          <span className="mt-0.5 text-destructive">ⓘ</span>
+          <p className="text-[11.5px] leading-relaxed text-destructive">
             AwareCampus is educational. It does not diagnose conditions, provide
             treatment, or replace a qualified clinician. HIV-related statistics
             and all educational content are pending review by qualified

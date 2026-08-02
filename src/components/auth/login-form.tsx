@@ -68,7 +68,7 @@ export function LoginForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-2">
         <Label htmlFor="email" className="text-[14px] text-ink">
-          College email
+          Email
         </Label>
         <Input
           id="email"
@@ -76,7 +76,7 @@ export function LoginForm() {
           type="email"
           required
           autoComplete="email"
-          placeholder="you@democollege.edu"
+          placeholder="you@email.com"
           className={fieldClass}
           disabled={pending}
         />
