@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { api, ApiError } from "@/lib/api/client";
 import type { PublicStudent } from "@/lib/api/types";
+import { DISPLAY_LANGUAGES } from "@/lib/display-languages";
 import { profileSchema } from "@/lib/security/validation";
 
 type ProfileResponse = PublicStudent & {
@@ -26,7 +27,7 @@ type ProfileResponse = PublicStudent & {
 export default function ProfilePage() {
   const { student, setStudent, logout } = useAuth();
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
-  const [language, setLanguage] = useState<"en" | "kn">("en");
+  const [language, setLanguage] = useState("en");
   const [pending, setPending] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -37,7 +38,7 @@ export default function ProfilePage() {
         const data = await api.get<ProfileResponse>("/api/bff/student/profile");
         if (!cancelled) {
           setProfile(data);
-          setLanguage(data.language);
+          setLanguage("en");
           setStudent(data);
         }
       } catch (err) {
@@ -61,7 +62,8 @@ export default function ProfilePage() {
     const parsed = profileSchema.safeParse({
       firstName: form.get("firstName"),
       lastName: form.get("lastName"),
-      language,
+      // Only English is live; other catalogue entries are coming soon.
+      language: "en",
       department: String(form.get("department") ?? "").trim() || null,
       year: String(form.get("year") ?? "").trim() || null,
     });
@@ -128,7 +130,7 @@ export default function ProfilePage() {
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="email">College email</Label>
+          <Label htmlFor="email">Email</Label>
           <Input
             id="email"
             type="email"
@@ -145,15 +147,44 @@ export default function ProfilePage() {
           <Select
             value={language}
             onValueChange={(value) => {
-              if (value === "en" || value === "kn") setLanguage(value);
+              if (value) setLanguage(value);
             }}
           >
             <SelectTrigger id="language" className="min-h-12 rounded-xl">
-              <SelectValue />
+              <SelectValue placeholder="Select language">
+                {DISPLAY_LANGUAGES.find((lang) => lang.code === language)
+                  ?.label ?? "Select language"}
+              </SelectValue>
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="en">English</SelectItem>
-              <SelectItem value="kn">ಕನ್ನಡ (Kannada)</SelectItem>
+            <SelectContent className="max-h-72">
+              {DISPLAY_LANGUAGES.map((lang) => (
+                <SelectItem
+                  key={lang.code}
+                  value={lang.code}
+                  disabled={!lang.current}
+                  className="py-2.5"
+                >
+                  <span className="flex w-full min-w-0 items-center justify-between gap-3">
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-[14px] text-ink">{lang.label}</span>
+                      {lang.native !== lang.label ? (
+                        <span className="text-[12px] text-subtle">
+                          {lang.native}
+                        </span>
+                      ) : null}
+                    </span>
+                    {lang.current ? (
+                      <span className="shrink-0 text-[11px] font-medium text-verdant">
+                        Available
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-[11px] font-medium text-subtle">
+                        Coming soon
+                      </span>
+                    )}
+                  </span>
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

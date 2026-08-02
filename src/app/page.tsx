@@ -68,7 +68,7 @@ function Hero() {
             Everything you were
             <br className="hidden sm:block" /> never told, explained
             <br className="hidden sm:block" />{" "}
-            <em className="text-verdant not-italic sm:italic">without judgement.</em>
+            <em className="text-[#E53B37] not-italic sm:italic">without judgement.</em>
           </h1>
           <p className="max-w-md text-[15.5px] leading-relaxed text-body sm:text-[17px] lg:text-[17.5px]">
             A 50-minute course on HIV, sexual health, consent and stigma —
@@ -404,7 +404,7 @@ function PilotCta() {
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <div>
           <h2 className="font-display text-[28px] text-ink sm:text-[34px]">
-            Run the pilot this term.
+          Start building a healthier campus.
           </h2>
           <p className="mt-2 max-w-md text-[15px] text-body">
             Invite your students with a CSV, watch completion climb, and export

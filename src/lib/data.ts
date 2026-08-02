@@ -357,7 +357,7 @@ export const COLLEGE_STATS = {
 
 export const PRIVACY_COLLECT = [
   {
-    title: "Your name and college email",
+    title: "Your name and email",
     detail:
       "To put your name on a certificate and confirm you belong to the institution.",
   },

@@ -34,12 +34,12 @@ export const uploadInvitesSchema = z.object({
     .array(
       z.object({
         email: z.string().trim().email().max(254),
-        department: z.string().trim().max(80).optional(),
-        year: z.string().trim().max(40).optional(),
+        department: z.string().trim().min(1).max(80),
+        year: z.string().trim().min(1).max(40),
       }),
     )
     .min(1)
-    .max(500),
+    .max(1000),
 });
 
 export const forgotPasswordSchema = z.object({
@@ -51,25 +51,16 @@ export const resetPasswordSchema = z.object({
   password: strongPassword,
 });
 
-const emailDomainSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .transform((v) => v.replace(/^@+/, "").replace(/\.+$/, ""))
-  .refine(
-    (v) =>
-      /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(
-        v,
-      ),
-    { message: "Enter a domain like democollege.edu (no @)" },
-  )
-  .pipe(z.string().min(3).max(253));
-
 export const registerCollegeSchema = z.object({
   contactName: z.string().trim().min(2).max(120),
   collegeName: z.string().trim().min(2).max(160),
   workEmail: z.string().trim().email().max(254),
-  emailDomain: emailDomainSchema,
+  contactPhone: z
+    .string()
+    .trim()
+    .min(8)
+    .max(24)
+    .regex(/^[+\d][\d\s\-()]{6,22}\d$/, "Enter a valid contact number"),
   message: z.string().trim().min(10).max(2000),
 });
 

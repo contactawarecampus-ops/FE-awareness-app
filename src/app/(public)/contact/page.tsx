@@ -4,11 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { toast } from "sonner";
+import { CountryCodePicker } from "@/components/forms/country-code-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api/client";
+import {
+  DEFAULT_DIAL_COUNTRY,
+  type DialCountry,
+} from "@/lib/countries/dial-codes";
 import { cn } from "@/lib/utils";
 import {
   firstZodError,
@@ -22,17 +27,23 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [country, setCountry] = useState<DialCountry>(DEFAULT_DIAL_COUNTRY);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
 
     const form = new FormData(e.currentTarget);
+    const national = String(form.get("phoneNumber") ?? "")
+      .trim()
+      .replace(/[^\d]/g, "");
+    const contactPhone = `${country.dial} ${national}`.trim();
+
     const parsed = registerCollegeSchema.safeParse({
       contactName: form.get("name"),
       collegeName: form.get("college"),
       workEmail: form.get("email"),
-      emailDomain: form.get("emailDomain"),
+      contactPhone,
       message: form.get("message"),
     });
 
@@ -107,7 +118,7 @@ export default function ContactPage() {
           For colleges
         </span>
         <h1 className="font-display text-[36px] leading-tight text-ink sm:text-[40px]">
-          Run the pilot this term.
+          Start building a healthier campus.
         </h1>
         <p className="text-[15px] leading-relaxed text-body">
           Register your institution for a free AwareCampus pilot. We&apos;ll
@@ -161,20 +172,27 @@ export default function ContactPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="emailDomain" className="text-[14px] text-ink">
-            Student email domain
+          <Label htmlFor="phoneNumber" className="text-[14px] text-ink">
+            College contact number
           </Label>
-          <Input
-            id="emailDomain"
-            name="emailDomain"
-            required
-            placeholder="democollege.edu"
-            className={fieldClass}
-            disabled={pending}
-          />
-          <p className="text-[12.5px] text-subtle">
-            Students will sign up with this email ending (no @ symbol).
-          </p>
+          <div className="flex gap-2">
+            <CountryCodePicker
+              valueIso={country.iso}
+              onChange={setCountry}
+              disabled={pending}
+            />
+            <Input
+              id="phoneNumber"
+              name="phoneNumber"
+              type="tel"
+              required
+              inputMode="numeric"
+              autoComplete="tel-national"
+              placeholder="98765 43210"
+              className={cn(fieldClass, "min-w-0 flex-1")}
+              disabled={pending}
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -220,7 +238,7 @@ export default function ContactPage() {
           Staff login
         </Link>
         {" · "}
-        Prefer email?{" "}
+        Need help? Email us on{" "}
         <a
           href="mailto:campus@awarecampus.in"
           className="font-medium text-verdant hover:underline"

@@ -1,13 +1,16 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api/client";
 import type {
   CollegeAnalyticsResponse,
   CollegeDashboardResponse,
+  CollegeInvitationsResponse,
   CollegeProgrammeReportResponse,
   CollegeReportsIndexResponse,
   CollegeStudentsResponse,
+  InviteUploadJob,
+  InviteUploadJobResponse,
 } from "@/lib/api/types";
 
 export const collegeKeys = {
@@ -18,12 +21,26 @@ export const collegeKeys = {
     ["college", "students", queryString] as const,
   reportsIndex: () => ["college", "reports"] as const,
   report: (slug: string) => ["college", "reports", slug] as const,
+  invitations: (queryString: string) =>
+    ["college", "invitations", queryString] as const,
+  inviteJob: (jobId: string) => ["college", "invite-job", jobId] as const,
+  inviteJobActive: () => ["college", "invite-job", "active"] as const,
 };
 
 function errorMessage(err: unknown, fallback: string) {
   if (err instanceof ApiError) return err.message;
   if (err instanceof Error) return err.message;
   return fallback;
+}
+
+async function invalidateCollegeConsole(queryClient: ReturnType<typeof useQueryClient>) {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["college", "dashboard"] }),
+    queryClient.invalidateQueries({ queryKey: ["college", "students"] }),
+    queryClient.invalidateQueries({ queryKey: ["college", "analytics"] }),
+    queryClient.invalidateQueries({ queryKey: ["college", "reports"] }),
+    queryClient.invalidateQueries({ queryKey: ["college", "invitations"] }),
+  ]);
 }
 
 export function useCollegeDashboard(course?: string) {
@@ -85,4 +102,87 @@ export function useCollegeReport(slug: string) {
   });
 }
 
-export { errorMessage };
+export function useCollegeInvitations(queryString: string) {
+  return useQuery({
+    queryKey: collegeKeys.invitations(queryString),
+    queryFn: ({ signal }) =>
+      api.get<CollegeInvitationsResponse>(
+        `/api/college/invitations?${queryString}`,
+        signal,
+      ),
+    staleTime: 20_000,
+    placeholderData: (previous) => previous,
+  });
+}
+
+function isJobActive(job: InviteUploadJob | null | undefined) {
+  return job?.status === "queued" || job?.status === "running";
+}
+
+export function useActiveInviteUploadJob() {
+  return useQuery({
+    queryKey: collegeKeys.inviteJobActive(),
+    queryFn: ({ signal }) =>
+      api.get<InviteUploadJobResponse>(
+        "/api/college/invitations/jobs/active",
+        signal,
+      ),
+    staleTime: 0,
+    refetchInterval: (query) =>
+      isJobActive(query.state.data?.job) ? 1500 : false,
+  });
+}
+
+export function useInviteUploadJob(jobId: string | null) {
+  return useQuery({
+    queryKey: collegeKeys.inviteJob(jobId ?? "none"),
+    queryFn: ({ signal }) =>
+      api.get<InviteUploadJobResponse>(
+        `/api/college/invitations/jobs/${encodeURIComponent(jobId!)}`,
+        signal,
+      ),
+    enabled: Boolean(jobId),
+    staleTime: 0,
+    refetchInterval: (query) =>
+      isJobActive(query.state.data?.job) ? 1500 : false,
+  });
+}
+
+export function useStartInviteUploadJob() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (students: Array<{
+      email: string;
+      department: string;
+      year: string;
+    }>) =>
+      api.post<InviteUploadJobResponse>("/api/college/invitations/jobs", {
+        students,
+      }),
+    onSuccess: async (data) => {
+      if (data.job) {
+        queryClient.setQueryData(collegeKeys.inviteJobActive(), data);
+        queryClient.setQueryData(collegeKeys.inviteJob(data.job.id), data);
+      }
+    },
+  });
+}
+
+export function useUploadCollegeInvites() {
+  return useStartInviteUploadJob();
+}
+
+export function useResendCollegeInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api.post<{ invitation: CollegeInvitationsResponse["invitations"][number] }>(
+        `/api/college/invitations/${encodeURIComponent(id)}/resend`,
+      ),
+    onSuccess: async () => {
+      await invalidateCollegeConsole(queryClient);
+    },
+  });
+}
+
+export { errorMessage, isJobActive };

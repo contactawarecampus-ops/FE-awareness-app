@@ -16,17 +16,15 @@ import {
 } from "@/components/ui/select";
 import { api, ApiError } from "@/lib/api/client";
 import type { PublicStudent } from "@/lib/api/types";
+import { DISPLAY_LANGUAGES } from "@/lib/display-languages";
 
 const departments = ["B.Sc Nursing", "B.Com", "B.E", "B.A", "Other"];
 const years = ["Year 1", "Year 2", "Year 3", "Year 4"];
 
-/**
- * Onboarding preferences only (department / year).
- * Language lives in the navbar dropdown for display — English is the live locale.
- */
 export function LanguageOnboardingForm() {
   const router = useRouter();
   const { setStudent } = useAuth();
+  const [language, setLanguage] = useState("en");
   const [department, setDepartment] = useState<string>("");
   const [year, setYear] = useState<string>("");
   const [pending, setPending] = useState(false);
@@ -37,6 +35,7 @@ export function LanguageOnboardingForm() {
       const student = await api.patch<PublicStudent>(
         "/api/bff/student/preferences",
         {
+          // Only English is live; other catalogue entries are coming soon.
           language: "en",
           department: department || null,
           year: year || null,
@@ -59,6 +58,53 @@ export function LanguageOnboardingForm() {
   return (
     <>
       <div className="mt-8 flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <Label className="text-[14px] text-ink">Language</Label>
+          <Select
+            value={language}
+            onValueChange={(value) => {
+              if (value) setLanguage(value);
+            }}
+          >
+            <SelectTrigger className="h-12 min-h-12 w-full rounded-xl border-border bg-card px-4 text-[15px]">
+              <SelectValue placeholder="Select language">
+                {DISPLAY_LANGUAGES.find((lang) => lang.code === language)
+                  ?.label ?? "Select language"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="max-h-72">
+              {DISPLAY_LANGUAGES.map((lang) => (
+                <SelectItem
+                  key={lang.code}
+                  value={lang.code}
+                  disabled={!lang.current}
+                  className="py-2.5"
+                >
+                  <span className="flex w-full min-w-0 items-center justify-between gap-3">
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-[14px] text-ink">{lang.label}</span>
+                      {lang.native !== lang.label ? (
+                        <span className="text-[12px] text-subtle">
+                          {lang.native}
+                        </span>
+                      ) : null}
+                    </span>
+                    {lang.current ? (
+                      <span className="shrink-0 text-[11px] font-medium text-verdant">
+                        Available
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-[11px] font-medium text-subtle">
+                        Coming soon
+                      </span>
+                    )}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="flex flex-col gap-3">
           <Label className="text-[14px] text-ink">
             Department{" "}
@@ -98,7 +144,7 @@ export function LanguageOnboardingForm() {
             </SelectContent>
           </Select>
           <p className="text-[13px] text-subtle">
-            Used only for aggregate reporting — never to identify you.
+            Used only for anonymous reports — never to identify you.
           </p>
         </div>
       </div>

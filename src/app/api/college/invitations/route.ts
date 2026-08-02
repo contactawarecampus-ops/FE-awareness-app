@@ -5,18 +5,40 @@ import {
   firstZodError,
   uploadInvitesSchema,
 } from "@/lib/security/validation";
-import type { InviteUploadResponse } from "@/lib/api/types";
+import type {
+  CollegeInvitationsResponse,
+  InviteUploadResponse,
+} from "@/lib/api/types";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+function buildInvitationsQuery(incoming: URLSearchParams) {
+  const params = new URLSearchParams();
+  const page = Number(incoming.get("page") ?? "1");
+  const pageSize = Number(incoming.get("pageSize") ?? "20");
+  const status = incoming.get("status")?.trim() || "all";
+
+  params.set("page", String(Number.isFinite(page) && page > 0 ? page : 1));
+  if (pageSize === 10 || pageSize === 20 || pageSize === 50) {
+    params.set("pageSize", String(pageSize));
+  } else {
+    params.set("pageSize", "20");
+  }
+  if (["all", "pending", "expired", "accepted"].includes(status)) {
+    params.set("status", status);
+  }
+  return params.toString();
+}
+
+export async function GET(request: Request) {
   const token = await getCollegeSessionToken();
   if (!token) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  const result = await backendFetch<{ invitations: unknown[] }>(
-    "/college/invitations",
+  const qs = buildInvitationsQuery(new URL(request.url).searchParams);
+  const result = await backendFetch<CollegeInvitationsResponse>(
+    `/college/invitations?${qs}`,
     { token },
   );
   if (!result.ok) {
@@ -25,7 +47,11 @@ export async function GET() {
       { status: result.status },
     );
   }
-  return NextResponse.json(result.data);
+  return NextResponse.json(result.data, {
+    headers: {
+      "Cache-Control": "private, max-age=0, stale-while-revalidate=30",
+    },
+  });
 }
 
 export async function POST(request: Request) {

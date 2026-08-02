@@ -9,10 +9,28 @@ import {
   Lock,
   LogOut,
   Mail,
+  Menu,
+  Monitor,
   Users,
   LayoutDashboard,
 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/logo";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { api } from "@/lib/api/client";
 import type { PublicCollegeStaff } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
@@ -25,10 +43,52 @@ const links = [
   { href: "/college/invitations", label: "Invitations", icon: Mail },
 ];
 
+const DESKTOP_PREF_KEY = "college-desktop-pref-seen";
+
+function NavLinks({
+  pathname,
+  onNavigate,
+  className,
+}: {
+  pathname: string;
+  onNavigate?: () => void;
+  className?: string;
+}) {
+  return (
+    <nav className={cn("flex flex-col gap-0.5", className)}>
+      {links.map((item) => {
+        const Icon = item.icon;
+        const active =
+          item.href === "/college"
+            ? pathname === "/college"
+            : pathname.startsWith(item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13px]",
+              active
+                ? "bg-white/10 font-semibold text-white"
+                : "font-medium text-white/65 hover:bg-white/5",
+            )}
+          >
+            <Icon className="size-4" />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function CollegeShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [staff, setStaff] = useState<PublicCollegeStaff | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [desktopPrefOpen, setDesktopPrefOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,6 +108,27 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
       cancelled = true;
     };
   }, [router]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const narrow = window.matchMedia("(max-width: 767px)").matches;
+    if (!narrow) return;
+    try {
+      if (sessionStorage.getItem(DESKTOP_PREF_KEY)) return;
+    } catch {
+      /* private mode */
+    }
+    setDesktopPrefOpen(true);
+  }, []);
+
+  function dismissDesktopPref() {
+    try {
+      sessionStorage.setItem(DESKTOP_PREF_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    setDesktopPrefOpen(false);
+  }
 
   async function logout() {
     try {
@@ -80,30 +161,7 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
             </p>
           ) : null}
         </div>
-        <nav className="flex flex-col gap-0.5">
-          {links.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.href === "/college"
-                ? pathname === "/college"
-                : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13px]",
-                  active
-                    ? "bg-white/10 font-semibold text-white"
-                    : "font-medium text-white/65 hover:bg-white/5",
-                )}
-              >
-                <Icon className="size-4" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <NavLinks pathname={pathname} />
         <div className="mt-auto rounded-[13px] border border-[#A79EE8]/22 bg-[#A79EE8]/14 p-3.5">
           <div className="mb-2 flex items-center gap-2 text-[11.5px] font-semibold text-[#C4BDF2]">
             <Lock className="size-3.5" />
@@ -132,6 +190,7 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
+
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
@@ -140,17 +199,89 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
               College
             </span>
           </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="rounded-lg p-2 text-subtle hover:bg-muted"
-            aria-label="Sign out"
-          >
-            <LogOut className="size-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger className="inline-flex size-10 items-center justify-center rounded-xl border border-border">
+                <Menu className="size-5" />
+                <span className="sr-only">Open menu</span>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px] bg-ink p-0 text-white">
+                <SheetHeader className="border-b border-white/10 px-4 py-4 text-left">
+                  <SheetTitle className="text-white">
+                    <span className="inline-block rounded-lg bg-white px-2 py-1.5">
+                      <BrandLockup size="sm" />
+                    </span>
+                  </SheetTitle>
+                  {staff?.college?.name ? (
+                    <p className="mt-2 text-[12px] text-white/55">
+                      {staff.college.name}
+                    </p>
+                  ) : null}
+                </SheetHeader>
+                <div className="px-2 py-3">
+                  <NavLinks
+                    pathname={pathname}
+                    onNavigate={() => setMenuOpen(false)}
+                  />
+                </div>
+                <div className="mt-auto border-t border-white/10 p-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void logout();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2.5 text-[13px] font-medium text-white/75 hover:bg-white/10"
+                  >
+                    <LogOut className="size-4" />
+                    Sign out
+                  </button>
+                </div>
+              </SheetContent>
+            </Sheet>
+            <button
+              type="button"
+              onClick={logout}
+              className="rounded-lg p-2 text-subtle hover:bg-muted"
+              aria-label="Sign out"
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
         </div>
         <main className="px-4 py-5 sm:px-6 lg:px-8">{children}</main>
       </div>
+
+      <Dialog
+        open={desktopPrefOpen}
+        onOpenChange={(open) => {
+          if (!open) dismissDesktopPref();
+          else setDesktopPrefOpen(true);
+        }}
+      >
+        <DialogContent className="sm:max-w-md" showCloseButton={false}>
+          <DialogHeader>
+            <div className="mb-1 grid size-10 place-items-center rounded-full bg-mint text-verdant">
+              <Monitor className="size-5" />
+            </div>
+            <DialogTitle className="font-display text-[20px] text-ink">
+              Best viewed on desktop
+            </DialogTitle>
+            <DialogDescription className="text-[14px] leading-relaxed text-body">
+              Tables, filters, and programme reports are easier to review on a
+              larger screen. You can keep using your phone if you prefer.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:justify-stretch">
+            <Button
+              className="w-full sm:flex-1"
+              onClick={dismissDesktopPref}
+            >
+              Continue on phone
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

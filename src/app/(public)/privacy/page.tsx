@@ -86,7 +86,7 @@ export default function PrivacyPage() {
             <SeparationCard
               title="Learning identity"
               items={[
-                "Name and college email",
+                "Name and email",
                 "Module progress",
                 "Quiz scores",
                 "Certificate status",
