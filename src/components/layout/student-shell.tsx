@@ -12,8 +12,7 @@ import {
 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/logo";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
-import { useAuthOptional } from "@/components/auth/auth-provider";
-import { LanguageMenu } from "@/components/layout/language-menu";
+import { useAuth } from "@/components/auth/auth-provider";
 import { cn } from "@/lib/utils";
 
 const tabs = [
@@ -62,15 +61,28 @@ function isNavActive(pathname: string, item: (typeof desktopNav)[number]) {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
+function studentInitials(student: {
+  initials?: string;
+  firstName?: string;
+  lastName?: string;
+} | null): string | null {
+  if (!student) return null;
+  const fromApi = student.initials?.trim();
+  if (fromApi) return fromApi;
+  const derived =
+    `${student.firstName?.[0] ?? ""}${student.lastName?.[0] ?? ""}`.toUpperCase();
+  return derived || null;
+}
+
 export function StudentShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const auth = useAuthOptional();
-  const firstName = auth?.student?.firstName ?? "there";
-  const initials = auth?.student?.initials ?? "?";
+  const { student, logout } = useAuth();
+  const firstName = student?.firstName?.trim() || null;
+  const initials = studentInitials(student);
 
   async function onLogout() {
-    await auth?.logout();
+    await logout();
     router.replace("/login");
     router.refresh();
   }
@@ -113,19 +125,14 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
           </p>
         </div>
         <div className="mt-auto flex flex-col gap-2">
-          <div className="px-1">
-            <LanguageMenu className="inline-flex w-full items-center justify-between gap-1.5 rounded-[10px] border border-border px-3 py-2.5 text-[13px] font-medium text-body hover:bg-muted" />
-          </div>
           <Link
             href="/profile"
             className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-[13px] font-medium text-body hover:bg-muted"
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mint text-xs font-semibold text-verdant">
-              {initials}
+              {initials ?? <User className="size-4" aria-hidden />}
             </span>
-            <span className="min-w-0 truncate">
-              {auth?.student ? `${firstName}` : "Profile"}
-            </span>
+            <span className="min-w-0 truncate">{firstName ?? "Profile"}</span>
           </Link>
           <button
             type="button"
@@ -143,17 +150,16 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
           <div className="min-w-0">
             <BrandLockup size="sm" className="mb-1" />
             <p className="text-[17px] font-semibold text-ink">
-              Hi, {firstName}
+              Hi, {firstName ?? "there"}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {pathname === "/dashboard" ? <LanguageMenu /> : null}
             <Link
               href="/profile"
               aria-label="Open profile"
               className="grid size-10 place-items-center rounded-full bg-mint text-sm font-semibold text-verdant"
             >
-              {initials}
+              {initials ?? <User className="size-5" aria-hidden />}
             </Link>
           </div>
         </div>
