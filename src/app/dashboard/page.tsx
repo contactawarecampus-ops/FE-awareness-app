@@ -95,7 +95,7 @@ export default async function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {resume ? (
-          <div className="flex flex-col gap-4 rounded-[18px] bg-deep p-5 text-white shadow-[0_12px_32px_rgba(18,72,59,0.22)] sm:p-6">
+          <div className="flex h-full flex-col justify-between gap-4 rounded-[18px] bg-deep p-5 text-white shadow-[0_12px_32px_rgba(18,72,59,0.22)] sm:p-6">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8FCDB8]">
                 Up next
@@ -115,7 +115,7 @@ export default async function DashboardPage() {
             </Link>
           </div>
         ) : !assessment.locked ? (
-          <div className="flex flex-col gap-4 rounded-[18px] bg-deep p-5 text-white sm:p-6">
+          <div className="flex h-full flex-col justify-between gap-4 rounded-[18px] bg-deep p-5 text-white sm:p-6">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8FCDB8]">
                 Up next
