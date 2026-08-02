@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CollegeQueryProvider } from "@/components/college/college-query-provider";
 import { CollegeShell } from "@/components/layout/college-shell";
 
 export const metadata: Metadata = {
@@ -10,5 +11,9 @@ export default function CollegeConsoleLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <CollegeShell>{children}</CollegeShell>;
+  return (
+    <CollegeQueryProvider>
+      <CollegeShell>{children}</CollegeShell>
+    </CollegeQueryProvider>
+  );
 }
