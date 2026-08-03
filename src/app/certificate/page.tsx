@@ -13,7 +13,6 @@ type CertificateResponse = {
   scorePercent: number;
   modulesLabel: string;
   completedOn: string;
-  passThresholdPercent?: number;
 };
 
 export default async function CertificatePage() {
@@ -59,7 +58,6 @@ export default async function CertificatePage() {
         courseTitle: cert.course.title,
         scorePercent: cert.scorePercent,
         completedOn: cert.completedOn,
-        passThresholdPercent: cert.passThresholdPercent ?? 70,
       }}
     />
   );

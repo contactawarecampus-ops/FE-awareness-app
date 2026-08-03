@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { href: "/dashboard", label: "Home", icon: Home },
   { href: "/hub", label: "Hub", icon: BookOpen },
+  { href: "/certificate", label: "Cert", icon: Award },
   { href: "/ask", label: "Ask", icon: MessageCircle, dot: true },
   { href: "/profile", label: "You", icon: User },
 ];
@@ -88,7 +89,7 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-dvh bg-canvas">
+    <div className="flex min-h-dvh bg-canvas max-lg:h-dvh max-lg:flex-col max-lg:overflow-hidden">
       <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border bg-card p-4 lg:flex xl:w-60">
         <BrandLockup size="sm" />
         <nav className="flex flex-col gap-1">
@@ -145,7 +146,7 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col pb-[88px] lg:pb-0">
+      <div className="flex min-w-0 flex-1 flex-col max-lg:min-h-0 max-lg:overflow-y-auto max-lg:overscroll-y-contain">
         <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-4 sm:px-6 lg:hidden">
           <div className="min-w-0">
             <BrandLockup size="sm" className="mb-1" />
@@ -168,7 +169,7 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
+      <nav className="z-40 shrink-0 border-t border-border bg-card px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
         <div className="mx-auto flex max-w-lg justify-between">
           {tabs.map((tab) => {
             const Icon = tab.icon;

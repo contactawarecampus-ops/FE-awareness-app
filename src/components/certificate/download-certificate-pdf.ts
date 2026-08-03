@@ -1,9 +1,14 @@
 import type { CertificateData } from "./types";
+import {
+  CERTIFICATE_DESIGN_HEIGHT,
+  CERTIFICATE_DESIGN_WIDTH,
+} from "./types";
 import { certificateCanvasDomId } from "./dom-id";
 
 /**
  * Capture a rendered certificate DOM node into a landscape A4 PDF.
  * Matches the on-screen design (avoids react-pdf image/font hangs).
+ * Always captures at the fixed design size so mobile CSS scale does not affect output.
  */
 export async function downloadCertificatePdfFromElement(
   element: HTMLElement,
@@ -22,6 +27,13 @@ export async function downloadCertificatePdfFromElement(
     pixelRatio: 2,
     cacheBust: true,
     backgroundColor: "#ffffff",
+    width: CERTIFICATE_DESIGN_WIDTH,
+    height: CERTIFICATE_DESIGN_HEIGHT,
+    style: {
+      transform: "none",
+      width: `${CERTIFICATE_DESIGN_WIDTH}px`,
+      height: `${CERTIFICATE_DESIGN_HEIGHT}px`,
+    },
     filter: (node) => {
       if (!(node instanceof HTMLElement)) return true;
       return !node.dataset.pdfIgnore;

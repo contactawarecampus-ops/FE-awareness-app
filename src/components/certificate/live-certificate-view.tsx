@@ -5,12 +5,11 @@ import Link from "next/link";
 import { Award, Copy, Download } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLockup } from "@/components/brand/logo";
-import {
-  CertificateCanvas,
-  downloadCertificatePdf,
-  type CertificateData,
-} from "@/components/certificate";
 import { Button } from "@/components/ui/button";
+import { CertificateCanvas } from "./certificate-canvas";
+import { CertificatePreviewFrame } from "./certificate-preview-frame";
+import { downloadCertificatePdf } from "./download-certificate-pdf";
+import type { CertificateData } from "./types";
 
 type LiveCertificateProps = {
   cert: {
@@ -20,7 +19,6 @@ type LiveCertificateProps = {
     courseTitle: string;
     scorePercent: number;
     completedOn: string;
-    passThresholdPercent?: number;
   };
 };
 
@@ -39,8 +37,6 @@ export function LiveCertificateView({ cert }: LiveCertificateProps) {
       courseTitle: cert.courseTitle,
       code: cert.code,
       completedOn: cert.completedOn,
-      scorePercent: cert.scorePercent,
-      passThresholdPercent: cert.passThresholdPercent ?? 70,
       verifyUrl: `${appUrl}/verify/${encodeURIComponent(cert.code)}`,
       verifyLabel: "awarecampus.app/verify",
     }),
@@ -72,11 +68,18 @@ export function LiveCertificateView({ cert }: LiveCertificateProps) {
     }
   }
 
+  const downloadLabel = pending
+    ? "Generating…"
+    : ready
+      ? "Download PDF"
+      : "Preparing…";
+
   return (
     <div className="min-h-dvh bg-[#EDE9E3]">
-      <header className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <BrandLockup size="md" />
-        <div className="flex flex-wrap gap-2">
+        {/* Desktop actions */}
+        <div className="hidden flex-wrap justify-end gap-2 sm:flex">
           <Button
             variant="outline"
             className="h-11 rounded-xl"
@@ -99,13 +102,22 @@ export function LiveCertificateView({ cert }: LiveCertificateProps) {
             onClick={() => void onDownload()}
           >
             <Download data-icon="inline-start" />
-            {pending ? "Generating…" : ready ? "Download PDF" : "Preparing…"}
+            {downloadLabel}
           </Button>
         </div>
+        {/* Mobile: compact back only — primary actions sit in sticky bar */}
+        <Button
+          variant="outline"
+          className="h-10 rounded-xl sm:hidden"
+          render={<Link href="/dashboard" />}
+          nativeButton={false}
+        >
+          Back
+        </Button>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-        <section className="mb-8 flex flex-col items-center gap-3 py-4 text-center">
+      <main className="mx-auto max-w-6xl px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-12">
+        <section className="mb-6 flex flex-col items-center gap-3 py-2 text-center sm:mb-8 sm:py-4">
           <div className="grid size-14 place-items-center rounded-full bg-mint">
             <Award className="size-7 text-verdant" />
           </div>
@@ -118,12 +130,34 @@ export function LiveCertificateView({ cert }: LiveCertificateProps) {
           </p>
         </section>
 
-        <div className="overflow-x-auto rounded-[4px]">
-          <div className="min-w-[720px]">
-            <CertificateCanvas data={data} onReady={onReady} />
-          </div>
-        </div>
+        <CertificatePreviewFrame>
+          <CertificateCanvas data={data} onReady={onReady} />
+        </CertificatePreviewFrame>
+
+        <p className="mt-3 text-center text-[12px] text-subtle sm:hidden">
+          Preview is scaled to fit — PDF downloads at full A4 landscape.
+        </p>
       </main>
+
+      {/* Mobile sticky actions */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D8DDE3] bg-[#EDE9E3]/95 px-4 pt-3 backdrop-blur-sm pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
+        <Button
+          className="h-12 w-full rounded-xl"
+          disabled={pending || !ready}
+          onClick={() => void onDownload()}
+        >
+          <Download data-icon="inline-start" />
+          {downloadLabel}
+        </Button>
+        <Button
+          variant="outline"
+          className="mt-2 h-11 w-full rounded-xl"
+          onClick={() => void onCopyVerify()}
+        >
+          <Copy data-icon="inline-start" />
+          Copy verify link
+        </Button>
+      </div>
     </div>
   );
 }

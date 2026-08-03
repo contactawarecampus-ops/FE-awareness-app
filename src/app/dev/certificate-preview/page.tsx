@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { Download } from "lucide-react";
 import {
   CertificateCanvas,
+  CertificatePreviewFrame,
   SAMPLE_CERTIFICATE,
   downloadCertificatePdf,
 } from "@/components/certificate";
@@ -68,14 +69,9 @@ export default function CertificatePreviewPage() {
       ) : null}
 
       <main className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-        <div className="overflow-x-auto rounded-[4px]">
-          <div className="min-w-[720px]">
-            <CertificateCanvas
-              data={SAMPLE_CERTIFICATE}
-              onReady={onReady}
-            />
-          </div>
-        </div>
+        <CertificatePreviewFrame>
+          <CertificateCanvas data={SAMPLE_CERTIFICATE} onReady={onReady} />
+        </CertificatePreviewFrame>
       </main>
     </div>
   );
