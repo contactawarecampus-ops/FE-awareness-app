@@ -1,14 +1,12 @@
 import { AcceptInviteForm } from "@/components/auth/accept-invite-form";
 
-export const dynamic = "force-dynamic";
-
 export default async function AcceptInvitePage({
   searchParams,
 }: {
   searchParams: Promise<{ token?: string }>;
 }) {
   const params = await searchParams;
-  const token = params.token?.trim() ?? "";
+  const token = typeof params.token === "string" ? params.token.trim() : "";
 
   return (
     <main className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center gap-6 px-4 py-12">

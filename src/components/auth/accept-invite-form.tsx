@@ -25,9 +25,9 @@ type InvitePreview = {
 };
 
 export function AcceptInviteForm({
-  initialToken,
+  initialToken = "",
 }: {
-  initialToken: string;
+  initialToken?: string;
 }) {
   const router = useRouter();
   const { setStudent } = useAuth();
@@ -52,7 +52,7 @@ export function AcceptInviteForm({
           setFullName(data.fullName.trim());
         }
       } catch {
-        // Preview is optional — accept submit still validates the token
+        // Preview is optional — accept still validates the token
       }
     })();
     return () => {
