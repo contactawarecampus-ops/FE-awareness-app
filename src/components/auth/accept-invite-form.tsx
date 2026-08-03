@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/auth-provider";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -24,14 +24,14 @@ type InvitePreview = {
   collegeName: string;
 };
 
-export function AcceptInviteForm() {
+export function AcceptInviteForm({
+  initialToken,
+}: {
+  initialToken: string;
+}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { setStudent } = useAuth();
-  const token = useMemo(
-    () => searchParams.get("token")?.trim() ?? "",
-    [searchParams],
-  );
+  const token = initialToken.trim();
   const [accepted, setAccepted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export function AcceptInviteForm() {
           setFullName(data.fullName.trim());
         }
       } catch {
-        // Accept submit still validates the token
+        // Preview is optional — accept submit still validates the token
       }
     })();
     return () => {
@@ -115,7 +115,8 @@ export function AcceptInviteForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
       {preview?.collegeName ? (
         <p className="text-[14px] text-body">
-          Invited by <span className="font-medium text-ink">{preview.collegeName}</span>
+          Invited by{" "}
+          <span className="font-medium text-ink">{preview.collegeName}</span>
           {preview.email ? (
             <>
               {" "}

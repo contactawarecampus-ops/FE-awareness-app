@@ -1,7 +1,15 @@
-import { Suspense } from "react";
 import { AcceptInviteForm } from "@/components/auth/accept-invite-form";
 
-export default function AcceptInvitePage() {
+export const dynamic = "force-dynamic";
+
+export default async function AcceptInvitePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  const params = await searchParams;
+  const token = params.token?.trim() ?? "";
+
   return (
     <main className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center gap-6 px-4 py-12">
       <header className="flex flex-col gap-2">
@@ -11,9 +19,7 @@ export default function AcceptInvitePage() {
           get started.
         </p>
       </header>
-      <Suspense fallback={<p className="text-[14px] text-subtle">Loading…</p>}>
-        <AcceptInviteForm />
-      </Suspense>
+      <AcceptInviteForm initialToken={token} />
     </main>
   );
 }
