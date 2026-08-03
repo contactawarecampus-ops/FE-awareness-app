@@ -45,13 +45,13 @@ export function HeroAuthCtas() {
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <HeroPrimaryLink href="/register">
+      <HeroPrimaryLink href="/login">
         Start with your email
       </HeroPrimaryLink>
       <Button
         variant="outline"
         className="h-12 w-full rounded-xl bg-card/90 px-5 text-[15px] backdrop-blur-sm sm:h-14 sm:w-auto sm:px-8 sm:text-[15.5px]"
-        render={<a href="#colleges" />}
+        render={<Link href="/college/login" />}
         nativeButton={false}
       >
         I&apos;m a college →
