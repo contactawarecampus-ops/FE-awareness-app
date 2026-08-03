@@ -313,9 +313,10 @@ export default function CollegeInvitationsPage() {
           Invitations
         </h1>
         <p className="mt-1 text-[14px] text-body">
-          Upload a CSV of students. Include email, department, year — and
-          optionally fullName (or name). Any email provider is allowed. Existing
-          independent learners are linked to your college automatically.
+          Upload a CSV of students with email, department, year, and fullName
+          (or name). The name is locked when students accept their invite. Any
+          email provider is allowed. Existing independent learners are linked
+          automatically.
         </p>
       </header>
 
@@ -391,7 +392,7 @@ export default function CollegeInvitationsPage() {
               : "or drag a CSV file here to upload"}
           </p>
           <p className="max-w-md text-[12px] text-subtle">
-            Required columns: email, department, year · max{" "}
+            Required: email, department, year, fullName (or name) · max{" "}
             {INVITE_UPLOAD_MAX_ROWS.toLocaleString()} rows · From Excel: File →
             Save As → CSV
           </p>

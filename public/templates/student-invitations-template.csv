@@ -1,4 +1,4 @@
-email,department,year
-student1@gmail.com,B.Sc Nursing,2
-student2@democollege.edu,B.E,3
-student3@yahoo.com,B.Com,1
+email,department,year,fullName
+student1@gmail.com,B.Sc Nursing,2,Priya Sharma
+student2@democollege.edu,B.E,3,Rohan Mehta
+student3@yahoo.com,B.Com,1,Ananya Rao

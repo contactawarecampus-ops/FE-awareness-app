@@ -24,7 +24,6 @@ export const registerSchema = z.object({
 
 export const acceptInviteSchema = z.object({
   token: z.string().trim().min(32).max(128),
-  fullName: z.string().trim().min(2).max(120),
   password: strongPassword,
   privacyAccepted: z.literal(true),
 });
@@ -36,6 +35,7 @@ export const uploadInvitesSchema = z.object({
         email: z.string().trim().email().max(254),
         department: z.string().trim().min(1).max(80),
         year: z.string().trim().min(1).max(40),
+        fullName: z.string().trim().min(2).max(120),
       }),
     )
     .min(1)
