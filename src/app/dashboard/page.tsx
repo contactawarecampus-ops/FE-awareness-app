@@ -35,6 +35,7 @@ export default async function DashboardPage() {
   const estMinutes = course.estimatedMinutes ?? 50;
   const certified = certificate.earned;
   const modulesComplete = modules.filter((m) => m.status === "complete").length;
+  const hasStarted = progress.lessonsDone > 0;
 
   return (
     <div className="flex flex-col gap-7">
@@ -135,7 +136,7 @@ export default async function DashboardPage() {
               href="/learn"
               className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-deep transition-transform hover:scale-[1.01]"
             >
-              Resume · {resume.minutesRemaining} min
+              {hasStarted ? "Resume" : "Start"} · {resume.minutesRemaining} min
             </Link>
           </div>
         ) : certified ? (
@@ -262,7 +263,7 @@ export default async function DashboardPage() {
                     className={cn(
                       "shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold",
                       reviewed
-                        ? "bg-verdant text-white"
+                        ? "bg-[#FAE0DF] text-deep"
                         : "bg-apricot-soft text-apricot-fg",
                     )}
                   >
