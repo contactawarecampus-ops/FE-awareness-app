@@ -180,7 +180,7 @@ function PrivacySection() {
   ];
 
   return (
-    <section id="colleges" className="scroll-mt-[5.5rem] bg-ink text-white">
+    <section className="bg-ink text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-14 lg:px-8 lg:py-[66px]">
         <div className="flex flex-col gap-5">
           <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#A79EE8]">
@@ -400,7 +400,7 @@ function ImpactFeature({
 
 function PilotCta() {
   return (
-    <section className="bg-mint">
+    <section id="colleges" className="scroll-mt-[5.5rem] bg-mint">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <div>
           <h2 className="font-display text-[28px] text-ink sm:text-[34px]">
