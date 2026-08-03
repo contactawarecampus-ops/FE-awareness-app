@@ -11,6 +11,40 @@ export function postAuthDestination(student: PublicStudent): string {
   return "/dashboard";
 }
 
+export type NextSanitizeMode = "student" | "college";
+
+export type NextSanitizeResult =
+  | { action: "absent" }
+  | { action: "keep"; next: string }
+  | { action: "replace"; next: string }
+  | { action: "strip" };
+
+/**
+ * Decide how to treat a `?next=` value on login pages.
+ * Unsafe values are stripped from the URL (not merely ignored on submit).
+ */
+export function sanitizeLoginNextParam(
+  raw: string | null | undefined,
+  mode: NextSanitizeMode,
+): NextSanitizeResult {
+  if (raw === null || raw === undefined || raw === "") {
+    return { action: "absent" };
+  }
+
+  const safe =
+    mode === "student" ? safeNextPath(raw) : safeCollegeNextPath(raw);
+
+  if (!safe) {
+    return { action: "strip" };
+  }
+
+  // Canonicalize encoding / accidental variants so the address bar matches policy
+  if (raw === safe) {
+    return { action: "keep", next: safe };
+  }
+  return { action: "replace", next: safe };
+}
+
 export function safeNextPath(next: string | null | undefined): string | null {
   if (!next) return null;
 
@@ -22,7 +56,11 @@ export function safeNextPath(next: string | null | undefined): string | null {
   }
 
   if (!decoded.startsWith("/") || decoded.startsWith("//")) return null;
-  if (decoded.includes("://") || decoded.includes("\\") || decoded.includes("@")) {
+  if (
+    decoded.includes("://") ||
+    decoded.includes("\\") ||
+    decoded.includes("@")
+  ) {
     return null;
   }
   if (/[\0\r\n\t]/.test(decoded)) return null;
@@ -50,7 +88,11 @@ export function safeCollegeNextPath(
   }
 
   if (!decoded.startsWith("/") || decoded.startsWith("//")) return null;
-  if (decoded.includes("://") || decoded.includes("\\") || decoded.includes("@")) {
+  if (
+    decoded.includes("://") ||
+    decoded.includes("\\") ||
+    decoded.includes("@")
+  ) {
     return null;
   }
   if (/[\0\r\n\t]/.test(decoded)) return null;

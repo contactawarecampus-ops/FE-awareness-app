@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
+import { SanitizeLoginNext } from "@/components/auth/sanitize-login-next";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -22,6 +23,7 @@ export default function LoginPage() {
       </div>
 
       <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
+        <SanitizeLoginNext mode="student" />
         <LoginForm />
       </Suspense>
 

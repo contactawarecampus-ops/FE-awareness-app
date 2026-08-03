@@ -11,6 +11,7 @@ import {
   postAuthDestination,
   safeCollegeNextPath,
   safeNextPath,
+  sanitizeLoginNextParam,
 } from "@/lib/auth/routing";
 import type { PublicStudent } from "@/lib/api/types";
 
@@ -72,6 +73,46 @@ describe("safeCollegeNextPath", () => {
     expect(safeCollegeNextPath("/college/students")).toBe("/college/students");
     expect(safeCollegeNextPath("/college/login")).toBeNull();
     expect(safeCollegeNextPath("/learn")).toBeNull();
+  });
+});
+
+describe("sanitizeLoginNextParam", () => {
+  it("strips external and cross-portal next values on student login", () => {
+    expect(sanitizeLoginNextParam("https://evil.example", "student")).toEqual({
+      action: "strip",
+    });
+    expect(sanitizeLoginNextParam("//evil.example", "student")).toEqual({
+      action: "strip",
+    });
+    expect(sanitizeLoginNextParam("/college", "student")).toEqual({
+      action: "strip",
+    });
+    expect(sanitizeLoginNextParam("/admin", "student")).toEqual({
+      action: "strip",
+    });
+  });
+
+  it("keeps safe student next values", () => {
+    expect(sanitizeLoginNextParam("/learn", "student")).toEqual({
+      action: "keep",
+      next: "/learn",
+    });
+    expect(sanitizeLoginNextParam(null, "student")).toEqual({
+      action: "absent",
+    });
+  });
+
+  it("strips student destinations on college login", () => {
+    expect(sanitizeLoginNextParam("/learn", "college")).toEqual({
+      action: "strip",
+    });
+    expect(sanitizeLoginNextParam("/dashboard", "college")).toEqual({
+      action: "strip",
+    });
+    expect(sanitizeLoginNextParam("/college/students", "college")).toEqual({
+      action: "keep",
+      next: "/college/students",
+    });
   });
 });
 
