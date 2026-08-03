@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, Circle, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { DashboardResponse } from "@/lib/api/types";
 import { redirectToLogin } from "@/lib/server/auth-redirect";
 import { backendFetch } from "@/lib/server/backend";
@@ -86,44 +87,48 @@ export default async function LearnPage() {
 
       <div
         className={cn(
-          "flex gap-3 rounded-2xl border p-4",
+          "flex flex-col gap-3 rounded-2xl border p-4",
           assessment.locked
             ? "border-apricot/40 bg-apricot-soft"
             : "border-verdant/30 bg-mint",
         )}
       >
-        <Lock
-          className={cn(
-            "mt-0.5 size-5 shrink-0",
-            assessment.locked ? "text-apricot" : "text-verdant",
-          )}
-        />
-        <div className="flex flex-col gap-1">
-          <span
+        <div className="flex gap-3">
+          <Lock
             className={cn(
-              "text-sm font-semibold",
-              assessment.locked ? "text-apricot-fg" : "text-deep",
+              "mt-0.5 size-5 shrink-0",
+              assessment.locked ? "text-apricot" : "text-verdant",
             )}
-          >
-            {assessment.message}
-          </span>
-          <p
-            className={cn(
-              "text-[13.5px] leading-relaxed",
-              assessment.locked ? "text-apricot-fg/90" : "text-deep/80",
-            )}
-          >
-            {assessment.detail}
-          </p>
-          {!assessment.locked ? (
-            <Link
-              href="/learn/assessment"
-              className="mt-2 text-[14px] font-semibold text-verdant hover:underline"
+          />
+          <div className="min-w-0 flex-1">
+            <span
+              className={cn(
+                "block text-sm font-semibold",
+                assessment.locked ? "text-apricot-fg" : "text-deep",
+              )}
             >
-              Take final assessment
-            </Link>
-          ) : null}
+              {assessment.message}
+            </span>
+            <p
+              className={cn(
+                "mt-1 text-[13.5px] leading-relaxed",
+                assessment.locked ? "text-apricot-fg/90" : "text-deep/80",
+              )}
+            >
+              {assessment.detail}
+            </p>
+          </div>
         </div>
+        {!assessment.locked ? (
+          <Button
+            size="lg"
+            className="h-12 w-full rounded-xl text-[15px]"
+            render={<Link href="/learn/assessment" />}
+            nativeButton={false}
+          >
+            Take final assessment
+          </Button>
+        ) : null}
       </div>
     </div>
   );
