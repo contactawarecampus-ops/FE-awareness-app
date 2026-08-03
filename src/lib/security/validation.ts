@@ -7,8 +7,7 @@ const strongPassword = z
   .max(128)
   .regex(/[A-Z]/, "Need an uppercase letter")
   .regex(/[a-z]/, "Need a lowercase letter")
-  .regex(/\d/, "Need a number")
-  .regex(/[^A-Za-z0-9]/, "Need a symbol");
+  .regex(/\d/, "Need a number");
 
 export const loginSchema = z.object({
   email: z.string().trim().email().max(254),
