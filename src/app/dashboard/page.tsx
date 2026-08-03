@@ -48,10 +48,10 @@ export default async function DashboardPage() {
           </p>
         </div>
         <Link
-          href={certified ? "/certificate" : "/learn"}
-          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-deep px-5 text-[14px] font-semibold text-white sm:mt-0 sm:w-auto"
+          href="/hub"
+          className="mt-3 hidden min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-deep px-5 text-[14px] font-semibold text-white sm:mt-0 sm:inline-flex sm:w-auto"
         >
-          {certified ? "View certificate" : "Continue learning"}
+          Explore more
           <ArrowRight className="size-4" />
         </Link>
       </header>
