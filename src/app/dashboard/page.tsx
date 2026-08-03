@@ -35,6 +35,7 @@ export default async function DashboardPage() {
   const estMinutes = course.estimatedMinutes ?? 50;
   const certified = certificate.earned;
   const modulesComplete = modules.filter((m) => m.status === "complete").length;
+  const hasStarted = progress.lessonsDone > 0;
 
   return (
     <div className="flex flex-col gap-7">
@@ -48,10 +49,10 @@ export default async function DashboardPage() {
           </p>
         </div>
         <Link
-          href={certified ? "/certificate" : "/learn"}
-          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-deep px-5 text-[14px] font-semibold text-white sm:mt-0 sm:w-auto"
+          href="/hub"
+          className="mt-3 hidden min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-deep px-5 text-[14px] font-semibold text-white sm:mt-0 sm:inline-flex sm:w-auto"
         >
-          {certified ? "View certificate" : "Continue learning"}
+          Explore more
           <ArrowRight className="size-4" />
         </Link>
       </header>
@@ -135,7 +136,7 @@ export default async function DashboardPage() {
               href="/learn"
               className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-deep transition-transform hover:scale-[1.01]"
             >
-              Resume · {resume.minutesRemaining} min
+              {hasStarted ? "Resume" : "Start"} · {resume.minutesRemaining} min
             </Link>
           </div>
         ) : certified ? (
@@ -248,28 +249,29 @@ export default async function DashboardPage() {
         <div className="rounded-[18px] border border-border bg-card p-5 sm:p-6">
           <h2 className="text-[15px] font-semibold text-ink">Content status</h2>
           <ul className="mt-4 flex flex-col gap-3">
-            {modules.map((mod) => (
-              <li
-                key={mod.id}
-                className="flex items-center justify-between gap-3 text-[13.5px]"
-              >
-                <span className="text-body">
-                  Module {mod.number} · {mod.title}
-                </span>
-                <span
-                  className={cn(
-                    "shrink-0 font-medium",
-                    mod.reviewState === "reviewed"
-                      ? "text-verdant"
-                      : "text-apricot-fg",
-                  )}
+            {modules.map((mod) => {
+              const reviewed = mod.reviewState === "reviewed";
+              return (
+                <li
+                  key={mod.id}
+                  className="flex items-center justify-between gap-3 text-[13.5px]"
                 >
-                  {mod.reviewState === "reviewed"
-                    ? "Reviewed"
-                    : "Pending review"}
-                </span>
-              </li>
-            ))}
+                  <span className="text-body">
+                    Module {mod.number} · {mod.title}
+                  </span>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold",
+                      reviewed
+                        ? "bg-[#FAE0DF] text-deep"
+                        : "bg-apricot-soft text-apricot-fg",
+                    )}
+                  >
+                    {reviewed ? "Reviewed" : "Pending review"}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
           <p className="mt-4 text-[12px] leading-relaxed text-subtle">
             Reviewer of record shown at the foot of every lesson.

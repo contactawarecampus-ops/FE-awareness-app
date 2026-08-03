@@ -86,7 +86,7 @@ export const modules: CourseModule[] = [
     description:
       "Symptoms, why many infections are silent, prevention, and how to tell reliable sources apart.",
     minutes: 13,
-    reviewState: "pending",
+    reviewState: "reviewed",
     status: "in_progress",
     lessonsDone: 2,
     lessonsTotal: 4,
@@ -170,7 +170,7 @@ export const modules: CourseModule[] = [
     description:
       "Spotting misinformation, keeping a friend's confidence, and responding supportively.",
     minutes: 11,
-    reviewState: "pending",
+    reviewState: "reviewed",
     status: "locked",
     lessonsDone: 0,
     lessonsTotal: 4,
@@ -213,7 +213,7 @@ export const CURRENT_LESSON = {
   lessonNumber: 3,
   lessonsTotal: 4,
   minutes: 4,
-  reviewState: "pending" as ReviewState,
+  reviewState: "reviewed" as ReviewState,
   title: "Why many STIs have no symptoms at all",
   body: [
     "Many sexually transmitted infections are asymptomatic — they cause no noticeable signs for long periods. Someone can feel completely well and still have an infection.",
