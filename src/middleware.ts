@@ -1,5 +1,9 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import {
+  sanitizeLoginNextParam,
+  safeCollegeNextPath,
+  safeNextPath,
+} from "@/lib/auth/routing";
 import {
   COLLEGE_SESSION_COOKIE,
   SESSION_COOKIE,
@@ -23,7 +27,34 @@ function clearCookie(response: NextResponse, name: string) {
   return response;
 }
 
+/** Strip or canonicalize unsafe `?next=` on login pages before HTML is served. */
+function redirectIfUnsafeLoginNext(request: NextRequest): NextResponse | null {
+  const { pathname } = request.nextUrl;
+  const mode =
+    pathname === "/login"
+      ? ("student" as const)
+      : pathname === "/college/login"
+        ? ("college" as const)
+        : null;
+  if (!mode) return null;
+
+  const raw = request.nextUrl.searchParams.get("next");
+  const result = sanitizeLoginNextParam(raw, mode);
+  if (result.action === "absent" || result.action === "keep") return null;
+
+  const clean = request.nextUrl.clone();
+  if (result.action === "strip") {
+    clean.searchParams.delete("next");
+  } else {
+    clean.searchParams.set("next", result.next);
+  }
+  return NextResponse.redirect(clean);
+}
+
 export function middleware(request: NextRequest) {
+  const unsafeNextRedirect = redirectIfUnsafeLoginNext(request);
+  if (unsafeNextRedirect) return unsafeNextRedirect;
+
   const { pathname } = request.nextUrl;
   const studentRaw = request.cookies.get(SESSION_COOKIE)?.value;
   const collegeRaw = request.cookies.get(COLLEGE_SESSION_COOKIE)?.value;
@@ -41,7 +72,8 @@ export function middleware(request: NextRequest) {
         request.url,
       );
       if (isStudentProtectedPath(pathname)) {
-        login.searchParams.set("next", pathname);
+        const next = safeNextPath(pathname);
+        if (next) login.searchParams.set("next", next);
       }
       return clearCookie(NextResponse.redirect(login), SESSION_COOKIE);
     }
@@ -68,7 +100,8 @@ export function middleware(request: NextRequest) {
   if (isCollegeConsolePath(pathname)) {
     if (!collegeOk) {
       const login = new URL("/college/login", request.url);
-      login.searchParams.set("next", pathname);
+      const next = safeCollegeNextPath(pathname);
+      if (next) login.searchParams.set("next", next);
       return NextResponse.redirect(login);
     }
     // Student JWT must not access college console
@@ -82,7 +115,8 @@ export function middleware(request: NextRequest) {
 
   if (isStudentProtectedPath(pathname) && !studentOk) {
     const login = new URL("/login", request.url);
-    login.searchParams.set("next", pathname);
+    const next = safeNextPath(pathname);
+    if (next) login.searchParams.set("next", next);
     return NextResponse.redirect(login);
   }
 
@@ -99,6 +133,10 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/dashboard",
+    "/dashboard/:path*",
+    "/hub",
+    "/hub/:path*",
     "/learn/:path*",
     "/onboarding/:path*",
     "/certificate/:path*",
@@ -107,6 +145,7 @@ export const config = {
     "/profile/:path*",
     "/login",
     "/register",
+    "/invite/:path*",
     "/admin/:path*",
     "/college",
     "/college/:path*",

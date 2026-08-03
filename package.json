@@ -12,6 +12,10 @@
     "test:e2e": "playwright test",
     "test:e2e:security": "playwright test e2e/security",
     "test:e2e:smoke": "playwright test e2e/smoke",
+    "test:e2e:qa:prod": "PLAYWRIGHT_BASE_URL=https://www.awarecampus.com playwright test e2e/qa/prod-security-audit.spec.ts e2e/qa/prod-college-journey.spec.ts e2e/qa/prod-student-journey.spec.ts --project=chromium",
+    "test:e2e:qa:security": "PLAYWRIGHT_BASE_URL=https://www.awarecampus.com playwright test e2e/qa/prod-security-audit.spec.ts --project=chromium",
+    "test:e2e:qa:college": "PLAYWRIGHT_BASE_URL=https://www.awarecampus.com playwright test e2e/qa/prod-college-journey.spec.ts --project=chromium",
+    "test:e2e:qa:student": "PLAYWRIGHT_BASE_URL=https://www.awarecampus.com playwright test e2e/qa/prod-student-journey.spec.ts --project=chromium",
     "test:ci": "vitest run --config vitest.config.mts && playwright test e2e/security e2e/smoke"
   },
   "dependencies": {

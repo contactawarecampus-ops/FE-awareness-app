@@ -17,6 +17,8 @@ export type InviteUploadRow = {
   email: string;
   department: string;
   year: string;
+  /** Optional — from CSV fullName or name column */
+  fullName?: string;
 };
 
 export type ParseInviteCsvResult =
@@ -71,8 +73,15 @@ export function splitCsvLine(line: string): string[] {
   return cols.map((c) => c.replace(/^"|"$/g, "").trim());
 }
 
+function nameColumnIndex(header: string[]): number {
+  const fullNameIdx = header.indexOf("fullname");
+  if (fullNameIdx >= 0) return fullNameIdx;
+  return header.indexOf("name");
+}
+
 /**
- * Parse invite CSV. Requires header columns: email, department, year.
+ * Parse invite CSV. Requires: email, department, year.
+ * Optional: fullName or name (student display name).
  * Dedupes by email (keeps first). Skips incomplete rows.
  */
 export function parseInviteCsv(text: string): ParseInviteCsvResult {
@@ -89,12 +98,13 @@ export function parseInviteCsv(text: string): ParseInviteCsvResult {
   const emailIdx = header.indexOf("email");
   const deptIdx = header.indexOf("department");
   const yearIdx = header.indexOf("year");
+  const nameIdx = nameColumnIndex(header);
 
   if (emailIdx < 0 || deptIdx < 0 || yearIdx < 0) {
     return {
       ok: false,
       error:
-        "CSV must include columns: email, department, year (in the header row).",
+        "CSV must include columns: email, department, year (optional: fullName or name).",
     };
   }
 
@@ -108,6 +118,8 @@ export function parseInviteCsv(text: string): ParseInviteCsvResult {
     const email = cols[emailIdx]?.toLowerCase();
     const department = cols[deptIdx];
     const year = cols[yearIdx];
+    const fullName =
+      nameIdx >= 0 ? cols[nameIdx]?.trim().slice(0, 120) : undefined;
     if (!email || !department || !year) {
       incomplete += 1;
       continue;
@@ -117,7 +129,12 @@ export function parseInviteCsv(text: string): ParseInviteCsvResult {
       continue;
     }
     seen.add(email);
-    rows.push({ email, department, year });
+    rows.push({
+      email,
+      department,
+      year,
+      ...(fullName && fullName.length >= 2 ? { fullName } : {}),
+    });
   }
 
   if (rows.length === 0) {
