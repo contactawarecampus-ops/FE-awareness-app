@@ -33,7 +33,7 @@ function Hero() {
       {/* Mobile & tablet — soft pink wash background */}
       <div className="pointer-events-none absolute inset-0 lg:hidden" aria-hidden>
         <Image
-          src="/hero-mobile-bg-v3.png"
+          src="/hero-mobile.png"
           alt=""
           fill
           priority

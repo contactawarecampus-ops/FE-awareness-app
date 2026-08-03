@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, ApiError } from "@/lib/api/client";
+import { api } from "@/lib/api/client";
 import type { PublicStudent } from "@/lib/api/types";
 
 type AuthState = {
@@ -30,12 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const data = await api.get<{ student: PublicStudent }>("/api/auth/session");
       setStudent(data.student);
-    } catch (error) {
-      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
-        setStudent(null);
-      } else {
-        setStudent(null);
-      }
+    } catch {
+      setStudent(null);
     } finally {
       setLoading(false);
     }

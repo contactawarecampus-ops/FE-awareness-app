@@ -4,6 +4,7 @@ import {
   clearSessionCookie,
   getSessionToken,
 } from "@/lib/server/session";
+import { shouldClearSessionOnStatus } from "@/lib/security/access-policy";
 import { isAllowedBffPath } from "@/lib/security/bff-path";
 
 export const runtime = "nodejs";
@@ -45,7 +46,7 @@ async function proxy(request: Request, context: RouteContext) {
   });
 
   if (!result.ok) {
-    if (result.status === 401 && needsAuth) {
+    if (needsAuth && shouldClearSessionOnStatus(result.status)) {
       await clearSessionCookie();
     }
     return NextResponse.json(

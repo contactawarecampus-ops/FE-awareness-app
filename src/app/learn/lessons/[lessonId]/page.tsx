@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { X, Check, Lock } from "lucide-react";
 import { ReviewStateBadge } from "@/components/brand/badges";
 import { LessonNavActions } from "@/components/learn/lesson-nav-actions";
+import { LockedContentNotice } from "@/components/learn/locked-content-notice";
 import { TryItSection } from "@/components/learn/try-it-section";
 import type { LessonResponse } from "@/lib/api/types";
+import { classifyHttpAccess } from "@/lib/security/access-policy";
 import { SLUG_PATTERN } from "@/lib/security/constants";
 import { redirectToLogin } from "@/lib/server/auth-redirect";
 import { backendFetch } from "@/lib/server/backend";
@@ -33,9 +35,22 @@ export default async function LessonPage({
   );
 
   if (!result.ok) {
-    if (result.status === 404) notFound();
-    if (result.status === 401 || result.status === 403) {
+    const kind = classifyHttpAccess(result.status);
+    if (kind === "not_found") notFound();
+    if (kind === "unauthorized") {
       redirectToLogin(`/learn/lessons/${lessonId}`);
+    }
+    // Forbidden = locked lesson — keep session, explain next steps
+    if (kind === "forbidden") {
+      return (
+        <LockedContentNotice
+          title="This lesson is locked"
+          message={
+            result.message ||
+            "Finish the earlier lessons in order to unlock this one. Your progress is saved."
+          }
+        />
+      );
     }
     return (
       <div className="rounded-2xl border border-apricot/40 bg-apricot-soft p-6 text-apricot-fg">

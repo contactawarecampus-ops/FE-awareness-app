@@ -1,5 +1,7 @@
 import "server-only";
 
+import { defaultMessageForStatus } from "@/lib/security/access-policy";
+
 /**
  * Server-only Nest base URL. Never import this into client components.
  */
@@ -107,9 +109,5 @@ function extractSafeMessage(payload: unknown, status: number): string {
     if (parts[0]) return parts[0];
   }
 
-  if (status === 401 || status === 403) return "Please sign in to continue.";
-  if (status === 404) return "Not found.";
-  if (status === 429) return "Too many requests. Please wait and try again.";
-  if (status >= 500) return "Something went wrong. Please try again.";
-  return "Request could not be completed.";
+  return defaultMessageForStatus(status);
 }
