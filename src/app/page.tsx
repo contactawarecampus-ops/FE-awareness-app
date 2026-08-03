@@ -413,7 +413,21 @@ function PilotCta() {
         </div>
         <div className="flex flex-wrap gap-3">
           <Button size="lg" className="h-14 rounded-xl px-6" render={<Link href="/contact" />} nativeButton={false}>Book a 20-minute walkthrough</Button>
-          <Button variant="outline" size="lg" className="h-14 rounded-xl bg-card px-6" render={<Link href="/college" />} nativeButton={false}>See a sample report</Button>
+          <Button
+            variant="outline"
+            size="lg"
+            className="h-14 rounded-xl bg-card px-6"
+            render={
+              <a
+                href="/assets/awarecampus-sample-report.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+            nativeButton={false}
+          >
+            See a sample report
+          </Button>
         </div>
       </div>
       <div className="hidden">
