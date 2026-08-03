@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/auth-provider";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
@@ -211,6 +212,21 @@ export default function ProfilePage() {
           {pending ? "Saving…" : "Save changes"}
         </Button>
       </form>
+
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-[15px] font-semibold text-ink">Certificate</h2>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-subtle">
+          After you pass the final assessment, your verifiable certificate lives
+          here.
+        </p>
+        <Button
+          className="mt-4 h-12 w-full rounded-xl text-[15px]"
+          render={<Link href="/certificate" />}
+          nativeButton={false}
+        >
+          View certificate
+        </Button>
+      </section>
 
       <section className="rounded-2xl border border-privacy/25 bg-privacy-soft p-5">
         <h2 className="mb-3 text-sm font-semibold text-privacy-fg">

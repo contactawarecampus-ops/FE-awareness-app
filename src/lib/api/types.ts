@@ -303,6 +303,10 @@ export type DashboardResponse = {
     message: string;
     detail: string;
   };
+  certificate?: {
+    earned: boolean;
+    code: string | null;
+  };
   progress: {
     overallPercent: number;
     lessonsDone: number;

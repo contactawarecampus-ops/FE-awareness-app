@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProgressBar } from "@/components/brand/badges";
 import type { DashboardResponse } from "@/lib/api/types";
+import { resolveDashboardCertificate } from "@/lib/dashboard-certificate";
 import { redirectToLogin } from "@/lib/server/auth-redirect";
 import { backendFetch } from "@/lib/server/backend";
 import { getSessionToken } from "@/lib/server/session";
@@ -30,7 +31,10 @@ export default async function DashboardPage() {
   }
 
   const { progress, resume, modules, assessment, course, college } = result.data;
+  const certificate = resolveDashboardCertificate(result.data.certificate);
   const estMinutes = course.estimatedMinutes ?? 50;
+  const certified = certificate.earned;
+  const modulesComplete = modules.filter((m) => m.status === "complete").length;
 
   return (
     <div className="flex flex-col gap-7">
@@ -44,10 +48,10 @@ export default async function DashboardPage() {
           </p>
         </div>
         <Link
-          href="/learn"
-          className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-deep px-5 text-[14px] font-semibold text-white sm:mt-0"
+          href={certified ? "/certificate" : "/learn"}
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-deep px-5 text-[14px] font-semibold text-white sm:mt-0 sm:w-auto"
         >
-          Continue learning
+          {certified ? "View certificate" : "Continue learning"}
           <ArrowRight className="size-4" />
         </Link>
       </header>
@@ -67,30 +71,50 @@ export default async function DashboardPage() {
               / {progress.lessonsTotal}
             </span>
           </p>
-          <p className="mt-2 text-[13px] font-medium text-verdant">On track</p>
+          <p className="mt-2 text-[13px] font-medium text-verdant">
+            {progress.lessonsDone >= progress.lessonsTotal
+              ? "Complete"
+              : "On track"}
+          </p>
         </MetricCard>
 
         <MetricCard label="Modules done">
           <p className="font-display text-[28px] leading-none text-ink">
-            {modules.filter((m) => m.status === "complete").length}{" "}
+            {modulesComplete}{" "}
             <span className="text-[18px] text-subtle">/ {modules.length}</span>
           </p>
           <p className="mt-2 text-[13px] text-subtle">
-            Then final assessment
+            {certified
+              ? "Certificate earned"
+              : assessment.locked
+                ? "Then final assessment"
+                : "Assessment unlocked"}
           </p>
         </MetricCard>
 
-        <MetricCard label="Certificate">
-          <p
-            className={cn(
-              "font-display text-[28px] leading-none",
-              assessment.locked ? "text-subtle" : "text-ink",
-            )}
+        {certified ? (
+          <Link
+            href="/certificate"
+            className="rounded-[16px] border border-verdant/30 bg-mint p-4 transition-colors hover:border-verdant/50 sm:p-5"
           >
-            Not yet
-          </p>
-          <p className="mt-2 text-[13px] text-subtle">After final assessment</p>
-        </MetricCard>
+            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-verdant">
+              Certificate
+            </p>
+            <p className="font-display text-[28px] leading-none text-ink">
+              Earned
+            </p>
+            <p className="mt-2 text-[13px] font-medium text-verdant">
+              View certificate →
+            </p>
+          </Link>
+        ) : (
+          <MetricCard label="Certificate">
+            <p className="font-display text-[28px] leading-none text-subtle">
+              Not yet
+            </p>
+            <p className="mt-2 text-[13px] text-subtle">After final assessment</p>
+          </MetricCard>
+        )}
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -109,10 +133,44 @@ export default async function DashboardPage() {
             </div>
             <Link
               href="/learn"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-deep transition-transform hover:scale-[1.01]"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-deep transition-transform hover:scale-[1.01]"
             >
               Resume · {resume.minutesRemaining} min
             </Link>
+          </div>
+        ) : certified ? (
+          <div className="flex h-full flex-col justify-between gap-4 rounded-[18px] bg-deep p-5 text-white sm:p-6">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8FCDB8]">
+                Completed
+              </p>
+              <p className="mt-2 text-[17px] font-semibold leading-snug">
+                You&apos;re certified
+              </p>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-white/75">
+                Your verifiable certificate is ready to view, share, or print.
+                You can retake the assessment anytime.
+              </p>
+              {certificate.code ? (
+                <p className="mt-3 font-mono text-[12.5px] text-[#8FCDB8]">
+                  {certificate.code}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-2.5">
+              <Link
+                href="/certificate"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-deep"
+              >
+                View certificate
+              </Link>
+              <Link
+                href="/learn/assessment"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/35 bg-transparent px-5 text-[15px] font-semibold text-white hover:bg-white/10"
+              >
+                Retake assessment
+              </Link>
+            </div>
           </div>
         ) : !assessment.locked ? (
           <div className="flex h-full flex-col justify-between gap-4 rounded-[18px] bg-deep p-5 text-white sm:p-6">
@@ -125,47 +183,61 @@ export default async function DashboardPage() {
               </p>
               <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-white/75">
                 <li className="flex gap-2">
-                  <span className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]" aria-hidden />
+                  <span
+                    className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]"
+                    aria-hidden
+                  />
                   No rush - Go at your own pace
                 </li>
                 <li className="flex gap-2">
-                  <span className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]" aria-hidden />
+                  <span
+                    className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]"
+                    aria-hidden
+                  />
                   Learn it, don&apos;t guess it
                 </li>
                 <li className="flex gap-2">
-                  <span className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]" aria-hidden />
+                  <span
+                    className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]"
+                    aria-hidden
+                  />
                   Revisit lessons anytime
                 </li>
                 <li className="flex gap-2">
-                  <span className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]" aria-hidden />
+                  <span
+                    className="mt-[0.45em] size-1 shrink-0 rounded-full bg-[#8FCDB8]"
+                    aria-hidden
+                  />
                   80%+ = Certificate unlocked
                 </li>
               </ul>
             </div>
             <Link
               href="/learn/assessment"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-deep"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-deep"
             >
               Take assessment
             </Link>
           </div>
         ) : (
           <div className="rounded-[18px] border border-border bg-card p-5 sm:p-6">
-            <p className="text-[15px] font-semibold text-ink">Ready when you are</p>
+            <p className="text-[15px] font-semibold text-ink">
+              Ready when you are
+            </p>
             <p className="mt-2 text-[13.5px] text-subtle">
               Open Awareness Hub to pick a program, or continue learning in your
               current course.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Link
                 href="/hub"
-                className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-[13.5px] font-semibold text-ink"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border px-4 text-[13.5px] font-semibold text-ink sm:w-auto"
               >
                 Awareness Hub
               </Link>
               <Link
                 href="/learn"
-                className="inline-flex min-h-11 items-center rounded-xl bg-deep px-4 text-[13.5px] font-semibold text-white"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-deep px-4 text-[13.5px] font-semibold text-white sm:w-auto"
               >
                 Open learning
               </Link>
@@ -192,7 +264,9 @@ export default async function DashboardPage() {
                       : "text-apricot-fg",
                   )}
                 >
-                  {mod.reviewState === "reviewed" ? "Reviewed" : "Pending review"}
+                  {mod.reviewState === "reviewed"
+                    ? "Reviewed"
+                    : "Pending review"}
                 </span>
               </li>
             ))}
