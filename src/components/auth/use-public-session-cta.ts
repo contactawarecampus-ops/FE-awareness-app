@@ -19,18 +19,31 @@ export type PublicSessionCta =
 /**
  * Resolves public-site CTAs from whichever portal session is active.
  * Student session wins if both cookies somehow exist.
+ *
+ * When the server reports no session cookies, guest CTAs render immediately
+ * (no client round-trips / skeletons).
  */
 export function usePublicSessionCta(): PublicSessionCta {
-  const { student, loading: studentLoading } = useAuth();
+  const {
+    student,
+    loading: studentLoading,
+    hasCollegeCookie,
+  } = useAuth();
   const [collegeStaff, setCollegeStaff] = useState<PublicCollegeStaff | null>(
     null,
   );
-  const [collegeLoading, setCollegeLoading] = useState(true);
+  const [collegeLoading, setCollegeLoading] = useState(hasCollegeCookie);
 
   useEffect(() => {
     if (studentLoading) return;
 
     if (student) {
+      setCollegeStaff(null);
+      setCollegeLoading(false);
+      return;
+    }
+
+    if (!hasCollegeCookie) {
       setCollegeStaff(null);
       setCollegeLoading(false);
       return;
@@ -55,7 +68,7 @@ export function usePublicSessionCta(): PublicSessionCta {
     return () => {
       cancelled = true;
     };
-  }, [student, studentLoading]);
+  }, [student, studentLoading, hasCollegeCookie]);
 
   if (studentLoading || (!student && collegeLoading)) {
     return { loading: true, kind: null, href: null, label: null };

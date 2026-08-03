@@ -15,6 +15,8 @@ import type { PublicStudent } from "@/lib/api/types";
 type AuthState = {
   student: PublicStudent | null;
   loading: boolean;
+  /** Server-read: college session cookie was present on this request. */
+  hasCollegeCookie: boolean;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
   setStudent: (student: PublicStudent | null) => void;
@@ -22,9 +24,20 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({
+  children,
+  hasStudentCookie = false,
+  hasCollegeCookie = false,
+}: {
+  children: ReactNode;
+  /** Server-read: student session cookie was present on this request. */
+  hasStudentCookie?: boolean;
+  /** Server-read: college session cookie was present on this request. */
+  hasCollegeCookie?: boolean;
+}) {
   const [student, setStudent] = useState<PublicStudent | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Skip the loading gate when the server already knows there is no student cookie.
+  const [loading, setLoading] = useState(hasStudentCookie);
 
   const refresh = useCallback(async () => {
     try {
@@ -46,12 +59,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!hasStudentCookie) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     void refresh();
-  }, [refresh]);
+  }, [hasStudentCookie, refresh]);
 
   const value = useMemo(
-    () => ({ student, loading, refresh, logout, setStudent }),
-    [student, loading, refresh, logout],
+    () => ({
+      student,
+      loading,
+      hasCollegeCookie,
+      refresh,
+      logout,
+      setStudent,
+    }),
+    [student, loading, hasCollegeCookie, refresh, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
