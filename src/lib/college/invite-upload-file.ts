@@ -17,8 +17,8 @@ export type InviteUploadRow = {
   email: string;
   department: string;
   year: string;
-  /** Optional — from CSV fullName or name column */
-  fullName?: string;
+  /** Required — from CSV fullName or name column */
+  fullName: string;
 };
 
 export type ParseInviteCsvResult =
@@ -80,8 +80,7 @@ function nameColumnIndex(header: string[]): number {
 }
 
 /**
- * Parse invite CSV. Requires: email, department, year.
- * Optional: fullName or name (student display name).
+ * Parse invite CSV. Requires: email, department, year, and fullName (or name).
  * Dedupes by email (keeps first). Skips incomplete rows.
  */
 export function parseInviteCsv(text: string): ParseInviteCsvResult {
@@ -100,11 +99,11 @@ export function parseInviteCsv(text: string): ParseInviteCsvResult {
   const yearIdx = header.indexOf("year");
   const nameIdx = nameColumnIndex(header);
 
-  if (emailIdx < 0 || deptIdx < 0 || yearIdx < 0) {
+  if (emailIdx < 0 || deptIdx < 0 || yearIdx < 0 || nameIdx < 0) {
     return {
       ok: false,
       error:
-        "CSV must include columns: email, department, year (optional: fullName or name).",
+        "CSV must include columns: email, department, year, fullName (or name).",
     };
   }
 
@@ -118,9 +117,8 @@ export function parseInviteCsv(text: string): ParseInviteCsvResult {
     const email = cols[emailIdx]?.toLowerCase();
     const department = cols[deptIdx];
     const year = cols[yearIdx];
-    const fullName =
-      nameIdx >= 0 ? cols[nameIdx]?.trim().slice(0, 120) : undefined;
-    if (!email || !department || !year) {
+    const fullName = cols[nameIdx]?.trim().slice(0, 120);
+    if (!email || !department || !year || !fullName || fullName.length < 2) {
       incomplete += 1;
       continue;
     }
@@ -129,12 +127,7 @@ export function parseInviteCsv(text: string): ParseInviteCsvResult {
       continue;
     }
     seen.add(email);
-    rows.push({
-      email,
-      department,
-      year,
-      ...(fullName && fullName.length >= 2 ? { fullName } : {}),
-    });
+    rows.push({ email, department, year, fullName });
   }
 
   if (rows.length === 0) {
@@ -142,7 +135,7 @@ export function parseInviteCsv(text: string): ParseInviteCsvResult {
       ok: false,
       error:
         incomplete > 0
-          ? "Every row needs email, department, and year. Fix empty cells and try again."
+          ? "Every row needs email, department, year, and fullName. Fix empty cells and try again."
           : "No student rows found under the header.",
     };
   }

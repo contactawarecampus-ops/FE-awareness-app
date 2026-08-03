@@ -3,12 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/auth-provider";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api/client";
 import type { AuthSessionResponse } from "@/lib/api/types";
@@ -52,6 +51,12 @@ type InvitePreview = {
   collegeName: string;
 };
 
+type PreviewState =
+  | { status: "loading" }
+  | { status: "ready"; preview: InvitePreview }
+  | { status: "missing_name"; preview: InvitePreview }
+  | { status: "error"; message: string };
+
 export function AcceptInviteForm({
   initialToken = "",
 }: {
@@ -63,9 +68,10 @@ export function AcceptInviteForm({
   const [accepted, setAccepted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [preview, setPreview] = useState<InvitePreview | null>(null);
-  const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
+  const [previewState, setPreviewState] = useState<PreviewState>({
+    status: "loading",
+  });
 
   const strength = useMemo(() => passwordStrength(password), [password]);
 
@@ -78,12 +84,21 @@ export function AcceptInviteForm({
           `/api/invite/preview?token=${encodeURIComponent(token)}`,
         );
         if (cancelled) return;
-        setPreview(data);
-        if (data.fullName?.trim()) {
-          setFullName(data.fullName.trim());
+        const name = data.fullName?.trim() ?? "";
+        if (name.length < 2) {
+          setPreviewState({ status: "missing_name", preview: data });
+        } else {
+          setPreviewState({ status: "ready", preview: data });
         }
-      } catch {
-        // Preview is optional — accept still validates the token
+      } catch (err) {
+        if (cancelled) return;
+        setPreviewState({
+          status: "error",
+          message:
+            err instanceof ApiError
+              ? err.message
+              : "This invite link is invalid or expired.",
+        });
       }
     })();
     return () => {
@@ -95,9 +110,13 @@ export function AcceptInviteForm({
     e.preventDefault();
     setError(null);
 
+    if (previewState.status !== "ready") {
+      setError("Invite name is missing. Ask your college to re-invite you.");
+      return;
+    }
+
     const parsed = acceptInviteSchema.safeParse({
       token,
-      fullName,
       password,
       privacyAccepted: accepted ? true : false,
     });
@@ -141,9 +160,43 @@ export function AcceptInviteForm({
     );
   }
 
+  if (previewState.status === "loading") {
+    return <p className="text-[14px] text-subtle">Loading your invite…</p>;
+  }
+
+  if (previewState.status === "error") {
+    return (
+      <p className="text-[14px] text-body" role="alert">
+        {previewState.message} Ask your college to resend the invite, or{" "}
+        <Link href="/register" className="font-medium text-verdant hover:underline">
+          register
+        </Link>
+        .
+      </p>
+    );
+  }
+
+  if (previewState.status === "missing_name") {
+    return (
+      <div className="flex flex-col gap-3" role="alert">
+        <p className="text-[14px] text-body">
+          Your invite is missing a name from the college spreadsheet. Ask your
+          college to upload again with a <span className="font-medium">fullName</span>{" "}
+          column, then use the new invite link.
+        </p>
+        {previewState.preview.email ? (
+          <p className="text-[13px] text-subtle">{previewState.preview.email}</p>
+        ) : null}
+      </div>
+    );
+  }
+
+  const { preview } = previewState;
+  const lockedName = preview.fullName!.trim();
+
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-      {preview?.collegeName ? (
+      {preview.collegeName ? (
         <p className="text-[14px] text-body">
           Invited by{" "}
           <span className="font-medium text-ink">{preview.collegeName}</span>
@@ -157,19 +210,24 @@ export function AcceptInviteForm({
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="name" className="text-[14px] text-ink">
-          Full name
-        </Label>
-        <Input
-          id="name"
-          name="name"
-          required
-          autoComplete="name"
-          className={fieldClass}
-          disabled={pending}
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-        />
+        <Label className="text-[14px] text-ink">Full name</Label>
+        <div
+          className={cn(
+            fieldClass,
+            "flex items-center justify-between gap-3 bg-muted/60 text-ink",
+          )}
+          aria-readonly="true"
+        >
+          <span className="truncate font-medium">{lockedName}</span>
+          <span className="inline-flex items-center gap-1 text-[12px] text-subtle">
+            <Lock className="size-3.5" aria-hidden />
+            From your college
+          </span>
+        </div>
+        <p className="text-[13px] text-subtle">
+          Name comes from your college&apos;s student list and can&apos;t be
+          changed here.
+        </p>
       </div>
 
       <div className="flex flex-col gap-2">

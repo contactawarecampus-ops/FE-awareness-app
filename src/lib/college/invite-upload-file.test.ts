@@ -43,23 +43,27 @@ describe("splitCsvLine", () => {
 });
 
 describe("parseInviteCsv", () => {
-  it("requires all three columns", () => {
-    const result = parseInviteCsv("email\na@x.com\n");
+  it("requires email, department, year, and fullName columns", () => {
+    const result = parseInviteCsv("email,department,year\na@x.com,CS,2\n");
     expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/fullName/i);
+    }
   });
 
   it("strips BOM and dedupes emails", () => {
     const result = parseInviteCsv(
-      "\uFEFFemail,department,year\na@x.com,CS,2\na@x.com,Math,1\nb@y.com,Math,1\n",
+      "\uFEFFemail,department,year,fullName\na@x.com,CS,2,Ada\na@x.com,Math,1,Ada\nb@y.com,Math,1,Bob\n",
     );
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.rows).toHaveLength(2);
       expect(result.duplicateCount).toBe(1);
+      expect(result.rows[0]?.fullName).toBe("Ada");
     }
   });
 
-  it("parses optional fullName column", () => {
+  it("parses required fullName column", () => {
     const result = parseInviteCsv(
       "email,department,year,fullName\na@x.com,CS,2,Ada Lovelace\n",
     );
@@ -74,7 +78,7 @@ describe("parseInviteCsv", () => {
     }
   });
 
-  it("accepts optional name column alias", () => {
+  it("accepts name column alias", () => {
     const result = parseInviteCsv(
       "email,department,year,name\nc@z.com,Nursing,1,Priya\n",
     );
@@ -84,11 +88,22 @@ describe("parseInviteCsv", () => {
     }
   });
 
+  it("skips rows with empty names", () => {
+    const result = parseInviteCsv(
+      "email,department,year,fullName\na@x.com,CS,2,\nb@y.com,Math,1,Bob\n",
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.rows).toHaveLength(1);
+      expect(result.rows[0]?.email).toBe("b@y.com");
+    }
+  });
+
   it(`rejects more than ${INVITE_UPLOAD_MAX_ROWS} rows`, () => {
     const body = Array.from({ length: INVITE_UPLOAD_MAX_ROWS + 1 }, (_, i) =>
-      `u${i}@x.com,CS,1`,
+      `u${i}@x.com,CS,1,Name ${i}`,
     ).join("\n");
-    const result = parseInviteCsv(`email,department,year\n${body}`);
+    const result = parseInviteCsv(`email,department,year,fullName\n${body}`);
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error).toMatch(/1000/);

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptInviteSchema,
   askSchema,
   loginSchema,
   profileSchema,
   registerSchema,
+  uploadInvitesSchema,
 } from "@/lib/security/validation";
 
 describe("loginSchema", () => {
@@ -50,6 +52,54 @@ describe("registerSchema", () => {
         email: "ada@college.edu",
         password: "Strong@Pass1",
         privacyAccepted: true,
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("acceptInviteSchema", () => {
+  it("does not accept a client-supplied fullName", () => {
+    const result = acceptInviteSchema.safeParse({
+      token: "a".repeat(64),
+      password: "Strong@Pass1",
+      privacyAccepted: true,
+      fullName: "Attacker Name",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).not.toHaveProperty("fullName");
+    }
+  });
+
+  it("requires strong password and privacy", () => {
+    expect(
+      acceptInviteSchema.safeParse({
+        token: "a".repeat(64),
+        password: "weak",
+        privacyAccepted: true,
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("uploadInvitesSchema", () => {
+  it("requires fullName on each row", () => {
+    expect(
+      uploadInvitesSchema.safeParse({
+        students: [{ email: "a@x.com", department: "CS", year: "1" }],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      uploadInvitesSchema.safeParse({
+        students: [
+          {
+            email: "a@x.com",
+            department: "CS",
+            year: "1",
+            fullName: "Ada Lovelace",
+          },
+        ],
       }).success,
     ).toBe(true);
   });

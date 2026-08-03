@@ -4,7 +4,7 @@ import { backendFetch } from "@/lib/server/backend";
 export const runtime = "nodejs";
 
 /**
- * Public invite preview — email + optional CSV fullName for accept form prefill.
+ * Public invite preview — email + CSV fullName (shown locked on accept form).
  */
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token")?.trim() ?? "";
