@@ -22,6 +22,8 @@ function looksLikeIdentifier(text: string) {
   return IDENTIFIER_PATTERNS.some((p) => p.test(text));
 }
 
+const COMING_SOON = true;
+
 export function AskComposer() {
   const [question, setQuestion] = useState("");
   const [category, setCategory] = useState<string | null>(null);
@@ -34,12 +36,19 @@ export function AskComposer() {
   );
 
   const canSubmit =
+    !COMING_SOON &&
     question.trim().length >= 12 &&
     category !== null &&
     !identifierWarning &&
     !pending;
 
   async function onSubmit() {
+    if (COMING_SOON) {
+      toast.message("Coming soon", {
+        description: "Anonymous ask isn’t open yet — you can still try the form.",
+      });
+      return;
+    }
     if (!category) return;
     const parsed = askSchema.safeParse({ question, category });
     if (!parsed.success) {
@@ -153,10 +162,15 @@ export function AskComposer() {
       <Button
         size="lg"
         className="h-12 rounded-xl text-[15px]"
-        disabled={!canSubmit}
+        disabled={COMING_SOON || !canSubmit}
         onClick={onSubmit}
+        aria-disabled={COMING_SOON}
       >
-        {pending ? "Sending…" : "Send anonymously"}
+        {COMING_SOON
+          ? "Send anonymously (Coming soon)"
+          : pending
+            ? "Sending…"
+            : "Send anonymously"}
         <Send data-icon="inline-end" />
       </Button>
     </div>

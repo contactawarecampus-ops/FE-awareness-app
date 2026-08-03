@@ -248,28 +248,29 @@ export default async function DashboardPage() {
         <div className="rounded-[18px] border border-border bg-card p-5 sm:p-6">
           <h2 className="text-[15px] font-semibold text-ink">Content status</h2>
           <ul className="mt-4 flex flex-col gap-3">
-            {modules.map((mod) => (
-              <li
-                key={mod.id}
-                className="flex items-center justify-between gap-3 text-[13.5px]"
-              >
-                <span className="text-body">
-                  Module {mod.number} · {mod.title}
-                </span>
-                <span
-                  className={cn(
-                    "shrink-0 font-medium",
-                    mod.reviewState === "reviewed"
-                      ? "text-verdant"
-                      : "text-apricot-fg",
-                  )}
+            {modules.map((mod) => {
+              const reviewed = mod.reviewState === "reviewed";
+              return (
+                <li
+                  key={mod.id}
+                  className="flex items-center justify-between gap-3 text-[13.5px]"
                 >
-                  {mod.reviewState === "reviewed"
-                    ? "Reviewed"
-                    : "Pending review"}
-                </span>
-              </li>
-            ))}
+                  <span className="text-body">
+                    Module {mod.number} · {mod.title}
+                  </span>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold",
+                      reviewed
+                        ? "bg-verdant text-white"
+                        : "bg-apricot-soft text-apricot-fg",
+                    )}
+                  >
+                    {reviewed ? "Reviewed" : "Pending review"}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
           <p className="mt-4 text-[12px] leading-relaxed text-subtle">
             Reviewer of record shown at the foot of every lesson.
