@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -18,6 +18,12 @@ import { acceptInviteSchema } from "@/lib/security/validation";
 const fieldClass =
   "h-12 min-h-12 rounded-xl border-border bg-card px-4 text-[15px]";
 
+type InvitePreview = {
+  email: string;
+  fullName: string | null;
+  collegeName: string;
+};
+
 export function AcceptInviteForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -29,6 +35,30 @@ export function AcceptInviteForm() {
   const [accepted, setAccepted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<InvitePreview | null>(null);
+  const [fullName, setFullName] = useState("");
+
+  useEffect(() => {
+    if (!token || token.length < 32) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await api.get<InvitePreview>(
+          `/api/invite/preview?token=${encodeURIComponent(token)}`,
+        );
+        if (cancelled) return;
+        setPreview(data);
+        if (data.fullName?.trim()) {
+          setFullName(data.fullName.trim());
+        }
+      } catch {
+        // Accept submit still validates the token
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -83,6 +113,18 @@ export function AcceptInviteForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+      {preview?.collegeName ? (
+        <p className="text-[14px] text-body">
+          Invited by <span className="font-medium text-ink">{preview.collegeName}</span>
+          {preview.email ? (
+            <>
+              {" "}
+              · <span className="text-subtle">{preview.email}</span>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+
       <div className="flex flex-col gap-2">
         <Label htmlFor="name" className="text-[14px] text-ink">
           Full name
@@ -94,6 +136,8 @@ export function AcceptInviteForm() {
           autoComplete="name"
           className={fieldClass}
           disabled={pending}
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
         />
       </div>
 

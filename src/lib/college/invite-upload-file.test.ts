@@ -59,6 +59,31 @@ describe("parseInviteCsv", () => {
     }
   });
 
+  it("parses optional fullName column", () => {
+    const result = parseInviteCsv(
+      "email,department,year,fullName\na@x.com,CS,2,Ada Lovelace\n",
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.rows[0]).toEqual({
+        email: "a@x.com",
+        department: "CS",
+        year: "2",
+        fullName: "Ada Lovelace",
+      });
+    }
+  });
+
+  it("accepts optional name column alias", () => {
+    const result = parseInviteCsv(
+      "email,department,year,name\nc@z.com,Nursing,1,Priya\n",
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.rows[0]?.fullName).toBe("Priya");
+    }
+  });
+
   it(`rejects more than ${INVITE_UPLOAD_MAX_ROWS} rows`, () => {
     const body = Array.from({ length: INVITE_UPLOAD_MAX_ROWS + 1 }, (_, i) =>
       `u${i}@x.com,CS,1`,

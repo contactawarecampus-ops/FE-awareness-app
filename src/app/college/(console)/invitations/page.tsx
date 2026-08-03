@@ -313,9 +313,9 @@ export default function CollegeInvitationsPage() {
           Invitations
         </h1>
         <p className="mt-1 text-[14px] text-body">
-          Upload a CSV of student emails. Any email provider is allowed — Gmail,
-          college mail, etc. Existing independent learners are linked to your
-          college automatically.
+          Upload a CSV of students. Include email, department, year — and
+          optionally fullName (or name). Any email provider is allowed. Existing
+          independent learners are linked to your college automatically.
         </p>
       </header>
 
@@ -402,9 +402,9 @@ export default function CollegeInvitationsPage() {
             Sample format (opens in Excel)
           </p>
           <pre className="overflow-x-auto font-mono text-[11.5px] leading-relaxed text-body">
-            {`email,department,year
-student1@gmail.com,B.Sc Nursing,2
-student2@democollege.edu,B.E,3`}
+            {`email,department,year,fullName
+student1@gmail.com,B.Sc Nursing,2,Priya Sharma
+student2@democollege.edu,B.E,3,Rohan Mehta`}
           </pre>
         </div>
       </section>
