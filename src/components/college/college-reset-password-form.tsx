@@ -123,8 +123,8 @@ function CollegeResetPasswordFormInner() {
           Set your password
         </h1>
         <p className="text-[15px] leading-relaxed text-body">
-          Use at least 8 characters with upper and lowercase letters, a number,
-          and a symbol.
+          Use at least 8 characters with upper and lowercase letters and a
+          number.
         </p>
       </div>
 

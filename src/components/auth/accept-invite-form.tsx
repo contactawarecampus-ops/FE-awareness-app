@@ -34,11 +34,6 @@ const passwordRules = [
     label: "At least one number",
     test: (p: string) => /\d/.test(p),
   },
-  {
-    id: "symbol",
-    label: "At least one symbol (!@#$%…)",
-    test: (p: string) => /[^A-Za-z0-9]/.test(p),
-  },
 ] as const;
 
 function passwordStrength(password: string) {
@@ -247,7 +242,7 @@ export function AcceptInviteForm({
           disabled={pending}
         />
         <div className="flex gap-1.5 pt-1">
-          {[0, 1, 2, 3].map((i) => (
+          {[0, 1, 2].map((i) => (
             <div
               key={i}
               className={cn(
@@ -255,7 +250,7 @@ export function AcceptInviteForm({
                 password.length === 0
                   ? "bg-border"
                   : i < strength
-                    ? strength < 4
+                    ? strength < 3
                       ? "bg-apricot"
                       : "bg-verdant"
                     : "bg-border",
@@ -341,7 +336,7 @@ export function AcceptInviteForm({
       <Button
         type="submit"
         className="h-12 min-h-12 rounded-xl text-[15px]"
-        disabled={pending || !accepted || strength < 4}
+        disabled={pending || !accepted || strength < 3}
       >
         {pending ? "Creating account…" : "Accept invite & continue"}
       </Button>
