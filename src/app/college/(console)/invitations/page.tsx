@@ -62,6 +62,28 @@ function formatExpiry(iso: string) {
   }
 }
 
+function SummaryStat({
+  label,
+  value,
+  tip,
+}: {
+  label: string;
+  value: number;
+  tip: string;
+}) {
+  return (
+    <li>
+      <span
+        className="cursor-help underline decoration-dotted decoration-subtle/70 underline-offset-2"
+        title={tip}
+      >
+        {label}
+      </span>
+      : {value}
+    </li>
+  );
+}
+
 function JobProgressCard({ job }: { job: InviteUploadJob }) {
   const pct =
     job.total > 0 ? Math.min(100, Math.round((job.processed / job.total) * 100)) : 0;
@@ -101,12 +123,36 @@ function JobProgressCard({ job }: { job: InviteUploadJob }) {
       </div>
 
       <ul className="mt-4 grid grid-cols-2 gap-2 text-[13px] text-body sm:grid-cols-3">
-        <li>Invited: {job.summary.invited}</li>
-        <li>Linked: {job.summary.linked}</li>
-        <li>Already members: {job.summary.alreadyMember}</li>
-        <li>Conflicts: {job.summary.conflict}</li>
-        <li>Resent: {job.summary.resent}</li>
-        <li>Invalid: {job.summary.invalid}</li>
+        <SummaryStat
+          label="Invited"
+          value={job.summary.invited}
+          tip="New invite emails created for students who do not have an AwareCampus account yet."
+        />
+        <SummaryStat
+          label="Linked"
+          value={job.summary.linked}
+          tip="Students who already had an independent AwareCampus account were moved onto your college roster. No new invite email was needed."
+        />
+        <SummaryStat
+          label="Already members"
+          value={job.summary.alreadyMember}
+          tip="These emails were already registered students at your college. Department/year were updated if provided; no invite was sent."
+        />
+        <SummaryStat
+          label="Conflicts"
+          value={job.summary.conflict}
+          tip="These emails already belong to another college on AwareCampus, so they could not be invited or linked here."
+        />
+        <SummaryStat
+          label="Resent"
+          value={job.summary.resent}
+          tip="A pending invite already existed for this email, so the invite link was refreshed and sent again."
+        />
+        <SummaryStat
+          label="Invalid"
+          value={job.summary.invalid}
+          tip="Rows that failed validation (for example a bad email address) and were skipped."
+        />
       </ul>
 
       {job.errorMessage ? (

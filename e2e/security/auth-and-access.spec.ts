@@ -114,6 +114,16 @@ test.describe("expired / invalid JWT", () => {
   });
 });
 
+test.describe("forbidden vs unauthorized (session must survive 403)", () => {
+  test("BFF without session returns 401 JSON (not HTML login redirect)", async ({
+    request,
+  }) => {
+    const res = await request.get("/api/bff/student/lessons/m2-l1");
+    expect(res.status()).toBe(401);
+    expect(res.headers()["content-type"] ?? "").toMatch(/json/i);
+  });
+});
+
 test.describe("unauthorized API responses", () => {
   test("student BFF without session returns 401", async ({ request }) => {
     const res = await request.get("/api/bff/student/dashboard");

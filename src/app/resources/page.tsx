@@ -31,12 +31,8 @@ export default async function ResourcesPage() {
     backendFetch<FaqResponse>("/student/faq", { token: token! }),
   ]);
 
-  if (
-    resourcesResult.status === 401 ||
-    faqResult.status === 401 ||
-    (!resourcesResult.ok && resourcesResult.status === 403) ||
-    (!faqResult.ok && faqResult.status === 403)
-  ) {
+  // Only Unauthorized clears the session — Forbidden must not log the student out
+  if (resourcesResult.status === 401 || faqResult.status === 401) {
     redirectToLogin("/resources");
   }
 
