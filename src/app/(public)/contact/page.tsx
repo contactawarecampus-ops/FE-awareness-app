@@ -83,10 +83,10 @@ export default function ContactPage() {
           days to activate your pilot. Once activated, you&apos;ll receive an
           email to set your password. For urgent questions, email{" "}
           <a
-            href="mailto:campus@awarecampus.in"
+            href="mailto:contact.awarecampus@gmail.com"
             className="font-medium text-verdant hover:underline"
           >
-            campus@awarecampus.in
+            contact.awarecampus@gmail.com
           </a>
           .
         </p>
@@ -240,10 +240,10 @@ export default function ContactPage() {
         {" · "}
         Need help? Email us on{" "}
         <a
-          href="mailto:campus@awarecampus.in"
+          href="mailto:contact.awarecampus@gmail.com"
           className="font-medium text-verdant hover:underline"
         >
-          campus@awarecampus.in
+          contact.awarecampus@gmail.com
         </a>
       </p>
     </div>
