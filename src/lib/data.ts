@@ -357,27 +357,28 @@ export const COLLEGE_STATS = {
 
 export const PRIVACY_COLLECT = [
   {
-    title: "Your name and email",
+    title: "Account information",
     detail:
-      "To put your name on a certificate and confirm you belong to the institution.",
+      "Name, email, and college — to create your account and issue certificates.",
   },
   {
-    title: "Department, year, preferred language",
+    title: "Learning information",
     detail:
-      "Optional. Used only to group results as aggregates, never to identify you in them.",
+      "Course progress, assessment scores, and certificate status — so you can resume and institutions can see aggregate completion.",
   },
   {
-    title: "Your lesson progress and quiz scores",
+    title: "Optional profile information",
     detail:
-      "So you can resume where you left off and we can tell whether the course teaches.",
+      "Department, year of study, and preferred language — used only for aggregates and improving your experience.",
   },
 ];
 
 export const PRIVACY_NEVER = [
   "HIV status",
+  "Medical records",
   "Test results",
   "Sexual history",
-  "Medical records",
-  "Contacts or photos",
-  "Location",
+  "Contact lists",
+  "Photos",
+  "Live location",
 ];
