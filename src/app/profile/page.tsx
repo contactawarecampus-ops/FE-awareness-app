@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/auth-provider";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
+import { PrivacyDataControls } from "@/components/privacy/privacy-data-controls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -242,6 +243,18 @@ export default function ProfilePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section
+        id="data-controls"
+        className="rounded-2xl border border-border bg-mint p-5"
+      >
+        <h2 className="text-[15px] font-semibold text-ink">Your data, your call</h2>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-subtle">
+          Export everything we hold about you, or permanently delete your
+          account and learning history.
+        </p>
+        <PrivacyDataControls className="mt-4" variant="section" />
       </section>
 
       <Button
