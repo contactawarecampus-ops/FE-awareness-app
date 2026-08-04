@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, XCircle } from "lucide-react";
+import { VerifyCertificateForm } from "@/components/certificate/verify-certificate-form";
 import { Button } from "@/components/ui/button";
 import { CERT_CODE_PATTERN } from "@/lib/security/constants";
 import { backendFetch } from "@/lib/server/backend";
@@ -112,6 +113,9 @@ function NotFound({ code }: { code: string }) {
         <span className="font-mono font-medium text-ink">{code}</span>. Check
         the code on the certificate and try again.
       </p>
+      <div className="w-full rounded-[20px] border border-border bg-card p-5 text-left sm:p-6">
+        <VerifyCertificateForm initialCode="" />
+      </div>
       <Button
         variant="outline"
         className="h-12 min-h-12 rounded-xl"
