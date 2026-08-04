@@ -59,7 +59,7 @@ export function ResultView() {
             nativeButton={false}
           >
             <Award data-icon="inline-start" />
-            View certificate
+            View certificates
           </Button>
           <Button
             variant="outline"

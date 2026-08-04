@@ -105,7 +105,7 @@ export default async function DashboardPage() {
               Earned
             </p>
             <p className="mt-2 text-[13px] font-medium text-verdant">
-              View certificate →
+              Open certificates →
             </p>
           </Link>
         ) : (
@@ -163,7 +163,7 @@ export default async function DashboardPage() {
                 href="/certificate"
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-deep"
               >
-                View certificate
+                View certificates
               </Link>
               <Link
                 href="/learn/assessment"

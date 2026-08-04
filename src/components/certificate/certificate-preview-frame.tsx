@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import {
   CERTIFICATE_DESIGN_HEIGHT,
   CERTIFICATE_DESIGN_WIDTH,
@@ -10,7 +11,13 @@ import {
  * Scales the fixed-size certificate to fit the container width.
  * Transform is on the wrapper only — the canvas node stays full-size for PDF capture.
  */
-export function CertificatePreviewFrame({ children }: { children: ReactNode }) {
+export function CertificatePreviewFrame({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
@@ -33,9 +40,12 @@ export function CertificatePreviewFrame({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className={cn("w-full", className)}>
       <div
-        className="relative w-full overflow-hidden rounded-[4px] shadow-[0_12px_48px_rgba(16,21,28,0.12)]"
+        className={cn(
+          "relative w-full overflow-hidden shadow-[0_12px_48px_rgba(16,21,28,0.12)]",
+          className ? "rounded-[inherit]" : "rounded-[4px]",
+        )}
         style={{ height: CERTIFICATE_DESIGN_HEIGHT * scale }}
       >
         <div
