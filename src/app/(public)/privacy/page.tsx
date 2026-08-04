@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Lock, ShieldCheck } from "lucide-react";
 import { PrivacyChip } from "@/components/brand/privacy-chip";
-import { Button } from "@/components/ui/button";
+import { PrivacyDataControls } from "@/components/privacy/privacy-data-controls";
 import { PRIVACY_COLLECT, PRIVACY_NEVER } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -106,7 +105,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-4 rounded-[20px] border border-border bg-mint p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <section className="flex flex-col gap-4 rounded-[20px] border border-border bg-mint p-6 sm:p-8">
           <div className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold text-ink">Your data, your call</h2>
             <p className="max-w-md text-[15px] leading-relaxed text-body">
@@ -114,10 +113,7 @@ export default function PrivacyPage() {
               No ticket queue, no phone tree.
             </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button variant="outline" className="h-12 min-h-12 rounded-xl bg-card px-5 text-[15px]" render={<Link href="/profile" />} nativeButton={false}>Export my data</Button>
-            <Button variant="outline" className="h-12 min-h-12 rounded-xl border-destructive/30 bg-card px-5 text-[15px] text-destructive hover:bg-destructive/5" render={<Link href="/profile" />} nativeButton={false}>Delete my account</Button>
-          </div>
+          <PrivacyDataControls variant="card" />
         </section>
       </div>
     </div>
