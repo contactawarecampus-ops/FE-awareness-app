@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Montserrat, Geist_Mono, Noto_Sans_Kannada } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { getCollegeSessionToken } from "@/lib/server/college-session";
+import { getSessionToken } from "@/lib/server/session";
 import "./globals.css";
 
 const inter = Inter({
@@ -36,18 +38,26 @@ export const metadata: Metadata = {
     "Privacy-first student health education for Indian campuses. A 50-minute course on HIV, sexual health, consent and stigma.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [studentToken, collegeToken] = await Promise.all([
+    getSessionToken(),
+    getCollegeSessionToken(),
+  ]);
+
   return (
     <html
       lang="en"
       className={`${inter.variable} ${montserrat.variable} ${geistMono.variable} ${notoKannada.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-canvas text-ink">
-        <AuthProvider>
+        <AuthProvider
+          hasStudentCookie={Boolean(studentToken)}
+          hasCollegeCookie={Boolean(collegeToken)}
+        >
           {children}
           <Toaster />
         </AuthProvider>

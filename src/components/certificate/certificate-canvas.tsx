@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { certificateCanvasDomId } from "./dom-id";
 import { generateCertificateQrDataUrl } from "./qr";
 import {
+  CERTIFICATE_DESIGN_HEIGHT,
+  CERTIFICATE_DESIGN_WIDTH,
   CERTIFICATE_DISCLAIMER,
   CERTIFICATE_TAGLINE,
   type CertificateData,
@@ -28,6 +30,10 @@ type CertificateCanvasProps = {
   onReady?: () => void;
 };
 
+/**
+ * Fixed 1100×700 print surface. Do not use viewport breakpoints here —
+ * mobile preview scales the whole node via CertificatePreviewFrame.
+ */
 export function CertificateCanvas({
   data,
   className,
@@ -59,11 +65,15 @@ export function CertificateCanvas({
       id={certificateCanvasDomId(data.code)}
       className={cn(
         certificateSerif.variable,
-        "relative aspect-[1100/700] w-full overflow-hidden bg-white text-ink shadow-[0_12px_48px_rgba(16,21,28,0.12)]",
+        "relative overflow-hidden bg-white text-ink",
         "font-sans",
         className,
       )}
-      style={{ fontFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif" }}
+      style={{
+        width: CERTIFICATE_DESIGN_WIDTH,
+        height: CERTIFICATE_DESIGN_HEIGHT,
+        fontFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
+      }}
     >
       {/* Top gradient rule */}
       <div
@@ -100,39 +110,38 @@ export function CertificateCanvas({
             alt="AwareCampus"
             width={420}
             height={100}
-            className="h-9 w-auto object-contain object-left sm:h-10"
+            className="h-10 w-auto object-contain object-left"
           />
-          <p className="pt-1 text-right text-[10px] font-medium tracking-[0.18em] text-[#9AA3AD] uppercase sm:text-[11px]">
+          <p className="pt-1 text-right text-[11px] font-medium tracking-[0.18em] text-[#9AA3AD] uppercase">
             Certificate of completion
           </p>
         </header>
 
         {/* Body */}
         <div className="relative z-10 mt-[5.5%] max-w-[68%] flex-1">
-          <p className="text-[13px] text-[#8A939C] sm:text-[14px]">
-            This certifies that
-          </p>
+          <p className="text-[14px] text-[#8A939C]">This certifies that</p>
           <h1
-            className="mt-2 text-[clamp(1.75rem,4.2vw,2.75rem)] leading-[1.15] font-normal text-[#10151C]"
-            style={{ fontFamily: "var(--font-certificate-serif), Georgia, serif" }}
+            className="mt-2 text-[2.75rem] leading-[1.15] font-normal text-[#10151C]"
+            style={{
+              fontFamily: "var(--font-certificate-serif), Georgia, serif",
+            }}
           >
             {data.studentName}
           </h1>
-          <p className="mt-3 max-w-[36rem] text-[13px] leading-relaxed text-[#5C6570] sm:text-[14.5px]">
+          <p className="mt-3 max-w-[36rem] text-[14.5px] leading-relaxed text-[#5C6570]">
             has completed the{" "}
-            <span className="font-semibold text-[#10151C]">{data.courseTitle}</span>{" "}
+            <span className="font-semibold text-[#10151C]">
+              {data.courseTitle}
+            </span>{" "}
             and passed the final assessment.
           </p>
 
           {/* Meta grid */}
-          <dl className="mt-[7%] grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 sm:gap-x-4">
+          <dl className="mt-[7%] grid grid-cols-4 gap-x-4 gap-y-5">
             <MetaItem label="Institution" value={data.college} />
             <MetaItem label="Completed" value={data.completedOn} />
             <MetaItem label="Certificate ID" value={data.code} mono />
-            <MetaItem
-              label="Score"
-              value={`${data.scorePercent}% · pass at ${data.passThresholdPercent}%`}
-            />
+            <MetaItem label="Result" value="Pass" />
           </dl>
         </div>
 
@@ -147,10 +156,10 @@ export function CertificateCanvas({
                 alt=""
                 width={88}
                 height={88}
-                className="size-[72px] sm:size-[88px]"
+                className="size-[88px]"
               />
             ) : (
-              <div className="size-[72px] animate-pulse bg-[#F0F2F4] sm:size-[88px]" />
+              <div className="size-[88px] animate-pulse bg-[#F0F2F4]" />
             )}
           </div>
           <p className="text-[10px] tracking-wide text-[#9AA3AD]">
@@ -159,13 +168,15 @@ export function CertificateCanvas({
         </div>
 
         {/* Footer bar */}
-        <footer className="relative z-10 -mx-[4.2%] mt-auto flex items-end justify-between gap-6 bg-[#F3F1EC] px-[4.2%] py-3.5 sm:py-4">
-          <p className="max-w-[58%] text-[9px] leading-relaxed text-[#8A939C] sm:text-[10px]">
+        <footer className="relative z-10 -mx-[4.2%] mt-auto flex items-end justify-between gap-6 bg-[#F3F1EC] px-[4.2%] py-4">
+          <p className="max-w-[58%] text-[10px] leading-relaxed text-[#8A939C]">
             {CERTIFICATE_DISCLAIMER}
           </p>
           <p
-            className="shrink-0 pb-0.5 text-right text-[12px] text-[#1B6B57] italic sm:text-[13.5px]"
-            style={{ fontFamily: "var(--font-certificate-serif), Georgia, serif" }}
+            className="shrink-0 pb-0.5 text-right text-[13.5px] text-[#1B6B57] italic"
+            style={{
+              fontFamily: "var(--font-certificate-serif), Georgia, serif",
+            }}
           >
             {CERTIFICATE_TAGLINE}
           </p>
@@ -186,13 +197,13 @@ function MetaItem({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[9px] font-medium tracking-[0.14em] text-[#9AA3AD] uppercase sm:text-[10px]">
+      <dt className="text-[10px] font-medium tracking-[0.14em] text-[#9AA3AD] uppercase">
         {label}
       </dt>
       <dd
         className={cn(
-          "mt-1 text-[12px] leading-snug font-semibold text-[#10151C] sm:text-[13px]",
-          mono && "font-mono text-[11px] sm:text-[12px]",
+          "mt-1 text-[13px] leading-snug font-semibold text-[#10151C]",
+          mono && "font-mono text-[12px]",
         )}
       >
         {value}

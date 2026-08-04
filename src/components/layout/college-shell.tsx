@@ -146,7 +146,7 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
   const initials = staff?.initials ?? "CA";
 
   return (
-    <div className="flex min-h-dvh bg-canvas">
+    <div className="flex min-h-dvh bg-canvas max-md:h-dvh max-md:overflow-hidden">
       <aside className="sticky top-0 hidden h-dvh w-[220px] shrink-0 flex-col gap-5 bg-ink p-4 text-white md:flex">
         <div>
           <div className="rounded-xl bg-white px-2.5 py-2">
@@ -191,8 +191,8 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col max-md:overflow-y-auto max-md:overscroll-y-contain">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
             <BrandLockup size="sm" />
             <span className="text-[10px] font-medium uppercase tracking-wider text-subtle">
@@ -249,7 +249,9 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </div>
-        <main className="px-4 py-5 sm:px-6 lg:px-8">{children}</main>
+        <main className="px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8 md:pb-5">
+          {children}
+        </main>
       </div>
 
       <Dialog
