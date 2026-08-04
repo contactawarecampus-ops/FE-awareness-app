@@ -34,6 +34,11 @@ export function normalizeProgrammeReport(raw: LooseReport): {
   const certificatesIssued =
     raw.reportMetrics?.certificatesIssued ?? summary.passedCount;
 
+  const estimatedHoursFromCourse =
+    raw.course.estimatedMinutes != null && raw.course.estimatedMinutes > 0
+      ? Math.round((raw.course.estimatedMinutes / 60) * 10) / 10
+      : null;
+
   const largestDropOff =
     raw.reportMetrics?.largestDropOff ?? deriveLargestDropOff(funnel);
 
@@ -53,15 +58,12 @@ export function normalizeProgrammeReport(raw: LooseReport): {
       certificatesIssued,
       departmentsParticipated:
         raw.reportMetrics?.departmentsParticipated ?? byDepartment.length,
-      avgLearningHours: raw.reportMetrics?.avgLearningHours ?? null,
+      avgLearningHours:
+        raw.reportMetrics?.avgLearningHours ?? estimatedHoursFromCourse,
       avgScore: raw.reportMetrics?.avgScore ?? null,
-      assessmentAttempted:
-        raw.reportMetrics?.assessmentAttempted ?? summary.passedCount,
-      assessmentPassed:
-        raw.reportMetrics?.assessmentPassed ?? summary.passedCount,
-      assessmentPassRate:
-        raw.reportMetrics?.assessmentPassRate ??
-        (summary.passedCount > 0 ? 100 : 0),
+      assessmentAttempted: raw.reportMetrics?.assessmentAttempted ?? 0,
+      assessmentPassed: raw.reportMetrics?.assessmentPassed ?? 0,
+      assessmentPassRate: raw.reportMetrics?.assessmentPassRate ?? 0,
       largestDropOff,
     },
     meta: {
@@ -70,7 +72,8 @@ export function normalizeProgrammeReport(raw: LooseReport): {
         buildClientReportId(raw.college.id, raw.course.slug, generatedAt),
       generatedAt,
       academicYear: raw.meta?.academicYear ?? academicYearLabel(generatedAt),
-      programme: raw.meta?.programme ?? "Student Health & Wellbeing",
+      programme:
+        raw.meta?.programme?.trim() || "Student Health & Wellbeing",
       collegeName: raw.meta?.collegeName ?? raw.college.name,
     },
   };
@@ -78,7 +81,9 @@ export function normalizeProgrammeReport(raw: LooseReport): {
 
 function deriveLargestDropOff(
   funnel: Array<{ label: string; value: number; warn?: boolean }>,
-): CollegeProgrammeReportResponse["reportMetrics"]["largestDropOff"] {
+): NonNullable<
+  CollegeProgrammeReportResponse["reportMetrics"]
+>["largestDropOff"] {
   const warned = funnel.findIndex((s) => s.warn);
   if (warned > 0) {
     return {

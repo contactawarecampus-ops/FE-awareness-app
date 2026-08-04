@@ -9,8 +9,8 @@ export default function CollegeAuthLayout({
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 py-10 sm:px-6">
-        <Link href="/" className="mb-10 inline-flex w-fit">
-          <BrandLockup size="lg" />
+        <Link href="/" className="mb-10 inline-flex w-fit" aria-label="AwareCampus home">
+          <BrandLockup size="lg" href={false} />
         </Link>
         <p className="mb-6 text-[10px] font-medium uppercase tracking-[0.14em] text-subtle">
           College staff

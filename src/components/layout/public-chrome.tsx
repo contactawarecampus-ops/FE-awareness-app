@@ -83,9 +83,7 @@ export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0">
-          <BrandLockup size="md" />
-        </Link>
+        <BrandLockup size="md" />
 
         <nav className="hidden items-center gap-7 md:flex">
           {nav.map((item) => (
