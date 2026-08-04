@@ -84,7 +84,7 @@ export default function CollegeProgrammeReportPage() {
 
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [generatedQr, setGeneratedQr] = useState<string | null>(null);
 
   const summary = data?.summary;
   const funnel = data?.funnel ?? [];
@@ -102,19 +102,17 @@ export default function CollegeProgrammeReportPage() {
   const verifyUrl = data
     ? `${appUrl}/v/${encodeURIComponent(data.meta.reportId)}/${encodeURIComponent(data.course.slug)}`
     : "";
+  const qrDataUrl = verifyUrl ? generatedQr : null;
 
   useEffect(() => {
-    if (!verifyUrl) {
-      setQrDataUrl(null);
-      return;
-    }
+    if (!verifyUrl) return;
     let cancelled = false;
     void generateCertificateQrDataUrl(verifyUrl, { dark: "#0D2B4D" })
       .then((url) => {
-        if (!cancelled) setQrDataUrl(url);
+        if (!cancelled) setGeneratedQr(url);
       })
       .catch(() => {
-        if (!cancelled) setQrDataUrl(null);
+        if (!cancelled) setGeneratedQr(null);
       });
     return () => {
       cancelled = true;

@@ -32,25 +32,14 @@ export function usePublicSessionCta(): PublicSessionCta {
   const [collegeStaff, setCollegeStaff] = useState<PublicCollegeStaff | null>(
     null,
   );
-  const [collegeLoading, setCollegeLoading] = useState(hasCollegeCookie);
+  const [collegeFetchLoading, setCollegeFetchLoading] = useState(
+    hasCollegeCookie && !student,
+  );
 
   useEffect(() => {
-    if (studentLoading) return;
-
-    if (student) {
-      setCollegeStaff(null);
-      setCollegeLoading(false);
-      return;
-    }
-
-    if (!hasCollegeCookie) {
-      setCollegeStaff(null);
-      setCollegeLoading(false);
-      return;
-    }
+    if (studentLoading || student || !hasCollegeCookie) return;
 
     let cancelled = false;
-    setCollegeLoading(true);
 
     void (async () => {
       try {
@@ -61,7 +50,7 @@ export function usePublicSessionCta(): PublicSessionCta {
       } catch {
         if (!cancelled) setCollegeStaff(null);
       } finally {
-        if (!cancelled) setCollegeLoading(false);
+        if (!cancelled) setCollegeFetchLoading(false);
       }
     })();
 
@@ -69,6 +58,11 @@ export function usePublicSessionCta(): PublicSessionCta {
       cancelled = true;
     };
   }, [student, studentLoading, hasCollegeCookie]);
+
+  const collegeLoading =
+    !student && hasCollegeCookie ? collegeFetchLoading : false;
+  const resolvedCollegeStaff =
+    student || !hasCollegeCookie ? null : collegeStaff;
 
   if (studentLoading || (!student && collegeLoading)) {
     return { loading: true, kind: null, href: null, label: null };
@@ -83,7 +77,7 @@ export function usePublicSessionCta(): PublicSessionCta {
     };
   }
 
-  if (collegeStaff) {
+  if (resolvedCollegeStaff) {
     return {
       loading: false,
       kind: "college",
