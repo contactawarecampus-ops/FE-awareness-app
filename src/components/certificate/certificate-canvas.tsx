@@ -40,16 +40,14 @@ export function CertificateCanvas({
   qrDataUrl: qrProp,
   onReady,
 }: CertificateCanvasProps) {
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(qrProp ?? null);
+  const [generatedQr, setGeneratedQr] = useState<string | null>(null);
+  const qrDataUrl = qrProp ?? generatedQr;
 
   useEffect(() => {
-    if (qrProp) {
-      setQrDataUrl(qrProp);
-      return;
-    }
+    if (qrProp) return;
     let cancelled = false;
     void generateCertificateQrDataUrl(data.verifyUrl).then((url) => {
-      if (!cancelled) setQrDataUrl(url);
+      if (!cancelled) setGeneratedQr(url);
     });
     return () => {
       cancelled = true;

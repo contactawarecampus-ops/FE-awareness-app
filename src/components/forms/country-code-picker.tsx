@@ -45,10 +45,7 @@ export function CountryCodePicker({
   }, [query]);
 
   useEffect(() => {
-    if (!open) {
-      setQuery("");
-      return;
-    }
+    if (!open) return;
     const t = window.setTimeout(() => searchRef.current?.focus(), 0);
     return () => window.clearTimeout(t);
   }, [open]);
@@ -59,6 +56,7 @@ export function CountryCodePicker({
       onOpenChange={(next) => {
         if (disabled) return;
         setOpen(next);
+        if (!next) setQuery("");
       }}
     >
       <Popover.Trigger

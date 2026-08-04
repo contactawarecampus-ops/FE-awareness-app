@@ -75,8 +75,6 @@ export function BrandWordmark({
 export function BrandLockup({
   className,
   size = "md",
-  markVariant: _markVariant,
-  light: _light = false,
   theme = "default",
   href = "/",
 }: {

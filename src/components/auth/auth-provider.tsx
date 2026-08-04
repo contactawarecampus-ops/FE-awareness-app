@@ -37,7 +37,8 @@ export function AuthProvider({
 }) {
   const [student, setStudent] = useState<PublicStudent | null>(null);
   // Skip the loading gate when the server already knows there is no student cookie.
-  const [loading, setLoading] = useState(hasStudentCookie);
+  const [sessionLoading, setSessionLoading] = useState(hasStudentCookie);
+  const loading = hasStudentCookie ? sessionLoading : false;
 
   const refresh = useCallback(async () => {
     try {
@@ -46,7 +47,7 @@ export function AuthProvider({
     } catch {
       setStudent(null);
     } finally {
-      setLoading(false);
+      setSessionLoading(false);
     }
   }, []);
 
@@ -59,13 +60,24 @@ export function AuthProvider({
   }, []);
 
   useEffect(() => {
-    if (!hasStudentCookie) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    void refresh();
-  }, [hasStudentCookie, refresh]);
+    if (!hasStudentCookie) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await api.get<{ student: PublicStudent }>(
+          "/api/auth/session",
+        );
+        if (!cancelled) setStudent(data.student);
+      } catch {
+        if (!cancelled) setStudent(null);
+      } finally {
+        if (!cancelled) setSessionLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hasStudentCookie]);
 
   const value = useMemo(
     () => ({

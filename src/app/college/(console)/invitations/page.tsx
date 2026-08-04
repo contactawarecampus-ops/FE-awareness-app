@@ -205,7 +205,10 @@ export default function CollegeInvitationsPage() {
   const { data, error, isPending, isFetching } =
     useCollegeInvitations(queryString);
   const { data: activeData } = useActiveInviteUploadJob();
-  const { data: trackedData } = useInviteUploadJob(trackedJobId);
+  const pollJobId =
+    trackedJobId ??
+    (activeData?.job && isJobActive(activeData.job) ? activeData.job.id : null);
+  const { data: trackedData } = useInviteUploadJob(pollJobId);
   const startJob = useStartInviteUploadJob();
   const resendMutation = useResendCollegeInvite();
 
@@ -218,30 +221,21 @@ export default function CollegeInvitationsPage() {
     startJob.isPending || isJobActive(liveJob) || isJobActive(activeData?.job);
 
   useEffect(() => {
-    const active = activeData?.job;
-    if (active && isJobActive(active)) {
-      setTrackedJobId(active.id);
-    }
-  }, [activeData?.job]);
-
-  useEffect(() => {
     const job = trackedData?.job ?? activeData?.job;
-    if (!job) return;
-
-    if (isJobActive(job)) {
-      setCompletedJob(job);
-      return;
-    }
+    if (!job || isJobActive(job)) return;
 
     if (
       (job.status === "completed" || job.status === "failed") &&
       notifiedJobId.current !== job.id
     ) {
       notifiedJobId.current = job.id;
-      setCompletedJob(job);
-      setTrackedJobId(null);
+      // Defer state updates so this effect only observes external job status.
+      queueMicrotask(() => {
+        setCompletedJob(job);
+        setTrackedJobId(null);
+        setPage(1);
+      });
       void queryClient.invalidateQueries({ queryKey: ["college"] });
-      setPage(1);
       if (job.status === "completed") {
         toast.success(
           `Upload complete — ${job.summary.invited} invited, ${job.summary.linked} linked`,
