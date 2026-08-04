@@ -136,8 +136,12 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh bg-canvas max-md:h-dvh max-md:overflow-hidden">
       <aside className="sticky top-0 hidden h-dvh w-[220px] shrink-0 flex-col gap-5 bg-ink p-4 text-white md:flex">
         <div>
-          <div className="rounded-xl bg-white px-2.5 py-2">
-            <BrandLockup size="sm" />
+          <div className="flex w-full items-center overflow-hidden rounded-xl bg-white px-2.5 py-2">
+            <BrandLockup
+              size="md"
+              theme="college"
+              className="min-w-0 max-w-full"
+            />
           </div>
           <p className="mt-2 text-[9px] font-medium uppercase tracking-[0.13em] text-[#8FCDB8]">
             College
@@ -181,7 +185,7 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col max-md:overflow-y-auto max-md:overscroll-y-contain">
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
-            <BrandLockup size="sm" />
+            <BrandLockup size="md" theme="college" />
             <span className="text-[10px] font-medium uppercase tracking-wider text-subtle">
               College
             </span>
@@ -195,8 +199,8 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
               <SheetContent side="right" className="w-[300px] bg-ink p-0 text-white">
                 <SheetHeader className="border-b border-white/10 px-4 py-4 text-left">
                   <SheetTitle className="text-white">
-                    <span className="inline-block rounded-lg bg-white px-2 py-1.5">
-                      <BrandLockup size="sm" />
+                    <span className="inline-flex max-w-full items-center overflow-hidden rounded-lg bg-white px-2.5 py-2">
+                      <BrandLockup size="md" theme="college" />
                     </span>
                   </SheetTitle>
                   {staff?.college?.name ? (

@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Navbar language menu — display only. Does not change locale yet.
+ * Same dropdown on mobile and desktop.
  */
 export function LanguageMenu({ className }: { className?: string }) {
   return (
@@ -30,13 +31,13 @@ export function LanguageMenu({ className }: { className?: string }) {
         <span>EN</span>
         <ChevronDown className="size-3.5 opacity-60" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-[70vh] min-w-[12.5rem] overflow-y-auto">
+      <DropdownMenuContent
+        align="end"
+        className="max-h-[min(70vh,28rem)] w-[min(calc(100vw-2rem),16.5rem)] min-w-[16.5rem] overflow-y-auto p-1.5"
+      >
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex items-center justify-between gap-2">
-            <span>Language</span>
-            <span className="rounded-full bg-privacy-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-privacy-fg">
-              Soon
-            </span>
+          <DropdownMenuLabel className="px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-subtle">
+            Language · Coming soon
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -45,21 +46,22 @@ export function LanguageMenu({ className }: { className?: string }) {
             <DropdownMenuItem
               key={lang.code}
               disabled
-              className="justify-between gap-3 opacity-100 data-disabled:opacity-100"
+              className="justify-between gap-3 px-2.5 py-2 opacity-100 data-disabled:opacity-100"
             >
-              <span className="flex flex-col gap-0.5">
-                <span className="text-[13px] text-ink">{lang.label}</span>
-                <span className="text-[11px] text-subtle">{lang.native}</span>
+              <span className="min-w-0 truncate text-[13px] text-ink">
+                {lang.label}
+                {lang.native !== lang.label ? (
+                  <span className="ml-1.5 text-subtle">{lang.native}</span>
+                ) : null}
               </span>
-              {lang.current ? (
-                <span className="text-[10px] font-medium text-verdant">
-                  Current
-                </span>
-              ) : (
-                <span className="text-[10px] font-medium text-subtle">
-                  Coming soon
-                </span>
-              )}
+              <span
+                className={cn(
+                  "shrink-0 text-[11px] font-medium",
+                  lang.current ? "text-verdant" : "text-subtle",
+                )}
+              >
+                {lang.current ? "Current" : "Soon"}
+              </span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
@@ -68,21 +70,31 @@ export function LanguageMenu({ className }: { className?: string }) {
   );
 }
 
+/** Inline list matching the dropdown rows (sheet / secondary surfaces). */
 export function LanguageMenuList({ className }: { className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-0.5", className)}>
+    <div className={cn("flex flex-col", className)}>
+      <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-subtle">
+        Language · Coming soon
+      </p>
+      <div className="mx-1 border-t border-border" />
       {DISPLAY_LANGUAGES.map((lang) => (
         <div
           key={lang.code}
-          className="flex items-center justify-between rounded-xl px-3 py-2.5 text-[14px] text-ink/70"
+          className="flex items-center justify-between gap-3 px-3 py-2"
         >
-          <span>
+          <span className="min-w-0 truncate text-[13px] text-ink">
             {lang.label}
             {lang.native !== lang.label ? (
-              <span className="ml-1.5 text-[12px] text-subtle">{lang.native}</span>
+              <span className="ml-1.5 text-subtle">{lang.native}</span>
             ) : null}
           </span>
-          <span className="text-[11px] text-subtle">
+          <span
+            className={cn(
+              "shrink-0 text-[11px] font-medium",
+              lang.current ? "text-verdant" : "text-subtle",
+            )}
+          >
             {lang.current ? "Current" : "Soon"}
           </span>
         </div>

@@ -29,54 +29,52 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative isolate -mt-[4.75rem] h-[100vh] w-[100vw] max-w-[100vw] overflow-hidden bg-[#F6E8E0]">
-      {/* Mobile & tablet — soft pink wash background */}
+    <section className="relative isolate -mt-[4.75rem] h-[100vh] w-[100vw] max-w-[100vw] overflow-hidden bg-[#5B8BC4] lg:bg-[#EAF2FB]">
+      {/* Mobile & tablet */}
       <div className="pointer-events-none absolute inset-0 lg:hidden" aria-hidden>
         <Image
-          src="/hero-mobile.png"
+          src="/hero-mobile-v2.jpg"
           alt=""
           fill
           priority
           sizes="100vw"
           className="object-cover object-[center_top]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F8EEE8]/70 via-[#F8EEE8]/35 to-transparent to-[55%]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/35 to-transparent to-[58%]" />
       </div>
 
       {/* Desktop — landscape art, figure on the right */}
       <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden>
         <Image
-          src="/hero-desktop.png"
+          src="/hero-desktop-v2.jpg"
           alt=""
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[74%_top] xl:object-[70%_top] 2xl:object-[68%_top]"
+          className="object-cover object-[center_center] xl:object-[68%_center] 2xl:object-[66%_center]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F7EDE6] via-[#F7EDE6]/72 to-transparent to-[62%]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/25 to-transparent to-[58%]" />
       </div>
 
-      <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col justify-center px-4 pb-8 pt-[5.75rem] sm:px-6 sm:pb-10 sm:pt-28 lg:px-8 lg:pb-12 lg:pt-32">
-        <div className="flex w-full max-w-xl flex-col gap-5 sm:gap-6">
-          <div className="inline-flex max-w-full w-fit items-center gap-1.5 rounded-full bg-privacy-soft/95 px-3 py-2 text-[12px] font-medium text-privacy-fg backdrop-blur-sm sm:px-3.5 sm:text-[12.5px]">
+      <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col justify-start px-4 pb-8 pt-[8rem] sm:justify-center sm:px-6 sm:pb-10 sm:pt-28 lg:px-8 lg:pb-12 lg:pt-32">
+        <div className="flex w-full max-w-xl flex-col gap-4 sm:gap-6">
+          <div className="hidden max-w-full w-fit items-center gap-1.5 rounded-full bg-privacy-soft/95 px-3 py-2 text-[12px] font-medium text-privacy-fg backdrop-blur-sm sm:inline-flex sm:px-3.5 sm:text-[12.5px]">
             <Lock className="size-3.5 shrink-0" />
             <span className="leading-snug">
               Your college sees that you finished. Never what you asked.
             </span>
           </div>
           <h1 className="font-display text-[34px] leading-[1.08] tracking-[-0.015em] text-ink sm:text-[48px] md:text-[52px] lg:text-[44px] xl:text-[44px]">
-            Everything you were
-            <br className="hidden sm:block" /> never told, explained
-            <br className="hidden sm:block" />{" "}
-            <em className="text-[#E53B37] not-italic sm:italic">without judgement.</em>
+            Never told.
+            <br className="hidden sm:block" /> Explained{" "}
+            <em className="text-verdant not-italic sm:italic">without judgement.</em>
           </h1>
           <p className="max-w-md text-[15.5px] leading-relaxed text-body sm:text-[17px] lg:text-[17.5px]">
-            A 50-minute course on HIV, sexual health, consent and stigma —
-            medically reviewed, free through your college, and completely private.
-            Finish it and you earn a verifiable certificate.
+            A private 50-minute HIV and sexual health course — free through
+            your college, with a verifiable certificate.
           </p>
           <HeroAuthCtas />
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-0.5 sm:gap-6">
+          <div className="flex flex-col items-start gap-3 pt-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
             <Stat value="50 min" label="Four modules, bite-sized" />
             <div className="hidden h-8 w-px bg-border/80 sm:block" />
             <Stat value="0" label="Health questions asked of you" />
@@ -93,7 +91,7 @@ function Stat({ value, label }: { value: string; label: string }) {
       <span className="font-display text-[22px] leading-none text-ink sm:text-[26px]">
         {value}
       </span>
-      <span className="text-[11px] text-[#8A939C] sm:text-xs">{label}</span>
+      <span className="text-[11px] text-ink sm:text-xs">{label}</span>
     </div>
   );
 }

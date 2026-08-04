@@ -106,7 +106,7 @@ export function CertificateCanvas({
           {/* Plain img — next/image breaks html-to-image PDF capture */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/awarecampus-logo.png"
+            src="/awarecampus-logo-v2.png"
             alt="AwareCampus"
             width={420}
             height={100}
