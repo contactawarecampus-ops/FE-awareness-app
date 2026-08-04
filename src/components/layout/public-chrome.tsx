@@ -214,7 +214,7 @@ export function PublicFooter() {
               title="Trust"
               links={[
                 ["Privacy", "/privacy"],
-                ["Terms", "/privacy"],
+                ["Terms", "/terms"],
                 ["Medical disclaimer", "/about"],
               ]}
             />
