@@ -96,7 +96,7 @@ export default function AboutPage() {
         </p>
         <div className="flex flex-col gap-3">
           <ContactRow
-            email="campus@awarecampus.in"
+            email="contact.awarecampus@gmail.com"
             label="Campus partnerships & pilots"
           />
           <ContactRow
