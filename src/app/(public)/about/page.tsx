@@ -55,7 +55,7 @@ export default function AboutPage() {
         <h2 className="text-lg font-semibold text-ink">The course</h2>
         <p className="text-[15px] leading-relaxed text-body">
           <strong className="font-semibold text-ink">{COURSE_TITLE}</strong> is
-          a four-module programme (~50 minutes) offered through partner
+          a four-module programme (~45 minutes) offered through partner
           institutions like {COLLEGE_NAME}. Students who complete it receive a
           verifiable certificate.
         </p>

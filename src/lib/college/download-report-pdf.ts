@@ -1,6 +1,6 @@
 /**
- * Build an institutional outcome PDF matching the AwareCampus sample report.
- * Text-based (not a DOM screenshot) so the file is searchable and accreditation-ready.
+ * Institutional outcome PDF — layout & palette match Outcome Report.dc.html
+ * (navy #0D2B4D + red #E6322F). Text-based for searchable institutional exports.
  */
 import type { CollegeProgrammeReportResponse } from "@/lib/api/types";
 import { buildReportRecommendations } from "@/lib/college/report-recommendations";
@@ -12,20 +12,25 @@ type ReportData = ReturnType<typeof normalizeProgrammeReport>;
 
 const PAGE_W = 595.28;
 const PAGE_H = 841.89;
-const MARGIN_X = 42;
+/** ~0.55in margins from the design doc */
+const MARGIN_X = 40;
 const MARGIN_Y = 40;
 const CONTENT_W = PAGE_W - MARGIN_X * 2;
 
-const INK = "#0e1c2c";
-const BODY = "#3d4a57";
-const SUBTLE = "#6b7785";
-const VERDANT = "#1b6b57";
-const DEEP = "#12483b";
-const MINT = "#e8f2ee";
-const BORDER = "#d5dde5";
-const PRIVACY_SOFT = "#efedfb";
-const PRIVACY_FG = "#5b4fb0";
+/** Outcome Report.dc.html palette */
+const NAVY = "#0D2B4D";
+const RED = "#E6322F";
+const INK = "#0D2B4D";
+const BODY = "#33475C";
+const SUBTLE = "#7086A0";
+const MUTED = "#5B7189";
+const BORDER = "#D3DCE5";
+const TRACK = "#EDF1F5";
+const SOFT = "#F3F6F9";
+const BAR_SOFT = "#E1E7ED";
 const WHITE = "#ffffff";
+const NAVY_MUTED = "#8FA6BE";
+const NAVY_SOFT = "#B5C4D4";
 
 type JsPdf = import("jspdf").jsPDF;
 
@@ -44,10 +49,12 @@ export async function downloadProgrammeReportPdf(
   const appUrl = (
     process.env.NEXT_PUBLIC_APP_URL || "https://www.awarecampus.com"
   ).replace(/\/$/, "");
-  const verifyUrl = `${appUrl}/college/reports/${encodeURIComponent(data.course.slug)}`;
+  const verifyUrl = `${appUrl}/v/${encodeURIComponent(data.meta.reportId)}/${encodeURIComponent(data.course.slug)}`;
   let qrDataUrl: string | null = null;
   try {
-    qrDataUrl = await generateCertificateQrDataUrl(verifyUrl);
+    qrDataUrl = await generateCertificateQrDataUrl(verifyUrl, {
+      dark: "#0D2B4D",
+    });
   } catch {
     qrDataUrl = null;
   }
@@ -86,132 +93,193 @@ function drawCoverAndSummary(
 ) {
   let y = MARGIN_Y;
 
-  // Logo placeholder
+  // Institution header — logo + college | Prepared by
+  const logoSize = 48;
   pdf.setDrawColor(BORDER);
-  pdf.setFillColor(MINT);
-  pdf.roundedRect(MARGIN_X, y, 72, 72, 4, 4, "FD");
+  pdf.setLineDashPattern([2, 2], 0);
+  pdf.roundedRect(MARGIN_X, y, logoSize, logoSize, 2, 2, "S");
+  pdf.setLineDashPattern([], 0);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(6);
+  pdf.setTextColor("#9AABBD");
+  pdf.text("COLLEGE", MARGIN_X + logoSize / 2, y + 20, { align: "center" });
+  pdf.text("LOGO", MARGIN_X + logoSize / 2, y + 30, { align: "center" });
+
+  const textX = MARGIN_X + logoSize + 14;
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(8);
-  pdf.setTextColor(VERDANT);
-  pdf.text("COLLEGE", MARGIN_X + 36, y + 32, { align: "center" });
-  pdf.text("LOGO", MARGIN_X + 36, y + 44, { align: "center" });
-
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9);
-  pdf.setTextColor(SUBTLE);
-  pdf.text("OUTCOME REPORT", MARGIN_X + 90, y + 18);
+  pdf.setTextColor(RED);
+  pdf.text("OUTCOME REPORT", textX, y + 10);
 
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(18);
+  pdf.setFontSize(16);
   pdf.setTextColor(INK);
-  const collegeLines = pdf.splitTextToSize(data.college.name, CONTENT_W - 100);
-  pdf.text(collegeLines, MARGIN_X + 90, y + 40);
-  y += Math.max(72, 28 + collegeLines.length * 20) + 18;
+  const collegeLines = pdf.splitTextToSize(
+    data.college.name,
+    CONTENT_W - logoSize - 150,
+  );
+  pdf.text(collegeLines, textX, y + 28);
 
-  // Meta grid
+  // Prepared by (right)
+  const prepX = PAGE_W - MARGIN_X;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(7);
+  pdf.setTextColor(SUBTLE);
+  pdf.text("PREPARED BY", prepX, y + 10, { align: "right" });
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(12);
+  pdf.setTextColor(INK);
+  pdf.text("AwareCampus", prepX, y + 26, { align: "right" });
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8);
+  pdf.setTextColor(SUBTLE);
+  pdf.text("Institutional Student Awareness", prepX, y + 40, {
+    align: "right",
+  });
+  pdf.text("Programme Platform", prepX, y + 50, { align: "right" });
+
+  y += Math.max(logoSize, 52) + 14;
+  pdf.setDrawColor(NAVY);
+  pdf.setLineWidth(2.5);
+  pdf.line(MARGIN_X, y, PAGE_W - MARGIN_X, y);
+  pdf.setLineWidth(0.5);
+  y += 14;
+
+  // Meta strip — only fields we have
   const metaItems: Array<[string, string]> = [
-    ["PREPARED BY", "AwareCampus\nInstitutional Student Awareness\nProgramme Platform"],
     ["ACADEMIC YEAR", data.meta.academicYear],
-    ["PROGRAMME", data.meta.programme],
+  ];
+  if (data.meta.programme) {
+    metaItems.push(["PROGRAMME", data.meta.programme]);
+  }
+  metaItems.push(
     ["COURSE", data.course.title],
     ["REPORT GENERATED", formatLongDate(data.meta.generatedAt)],
-  ];
+  );
 
-  const colW = CONTENT_W / 3;
+  const metaCols = metaItems.length;
+  const metaColW = CONTENT_W / metaCols;
+  pdf.setDrawColor(BORDER);
+  pdf.line(MARGIN_X, y + 44, PAGE_W - MARGIN_X, y + 44);
   metaItems.forEach((item, i) => {
-    const col = i % 3;
-    const row = Math.floor(i / 3);
-    const x = MARGIN_X + col * colW;
-    const yy = y + row * 58;
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(SUBTLE);
-    pdf.text(item[0], x, yy);
+    const x = MARGIN_X + i * metaColW;
+    if (i > 0) {
+      pdf.setDrawColor(BORDER);
+      pdf.line(x, y, x, y + 44);
+    }
+    const pad = i === 0 ? 0 : 12;
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(10);
+    pdf.setFontSize(6.5);
+    pdf.setTextColor(SUBTLE);
+    pdf.text(item[0], x + pad, y + 12);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(11);
     pdf.setTextColor(INK);
-    const lines = pdf.splitTextToSize(item[1], colW - 12);
-    pdf.text(lines, x, yy + 14);
+    const lines = pdf.splitTextToSize(item[1], metaColW - pad - 8);
+    pdf.text(lines, x + pad, y + 28);
   });
-  y += 58 * 2 + 8;
+  y += 56;
 
   // Trust badges
-  const badges = [
-    "PRIVACY FIRST",
-    "AGGREGATE DATA ONLY",
-    "AUTO GENERATED",
-    "ACCREDITATION READY",
+  const badges: Array<{ label: string; solid?: boolean }> = [
+    { label: "PRIVACY FIRST" },
+    { label: "AGGREGATE DATA ONLY" },
+    { label: "AUTO GENERATED" },
+    { label: "ACCREDITATION SUPPORT", solid: true },
   ];
   let bx = MARGIN_X;
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(7);
   for (const badge of badges) {
-    const tw = pdf.getTextWidth(badge) + 14;
-    pdf.setFillColor(MINT);
-    pdf.roundedRect(bx, y, tw, 16, 2, 2, "F");
-    pdf.setTextColor(DEEP);
-    pdf.text(badge, bx + 7, y + 11);
+    const tw = pdf.getTextWidth(badge.label) + 16;
+    if (badge.solid) {
+      pdf.setFillColor(NAVY);
+      pdf.setDrawColor(NAVY);
+      pdf.roundedRect(bx, y, tw, 18, 1, 1, "FD");
+      pdf.setTextColor(WHITE);
+    } else {
+      pdf.setFillColor(SOFT);
+      pdf.setDrawColor(BORDER);
+      pdf.roundedRect(bx, y, tw, 18, 1, 1, "FD");
+      pdf.setTextColor(INK);
+    }
+    pdf.text(badge.label, bx + 8, y + 12);
     bx += tw + 6;
   }
   y += 36;
 
   // Executive summary
-  sectionLabel(pdf, "EXECUTIVE SUMMARY", y);
-  y += 18;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8);
+  pdf.setTextColor(RED);
+  pdf.text("EXECUTIVE SUMMARY", MARGIN_X, y);
+  y += 16;
+
+  const leftW = CONTENT_W * 0.62;
+  const boxW = CONTENT_W * 0.36;
+  const boxX = MARGIN_X + CONTENT_W - boxW;
 
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(16);
+  pdf.setFontSize(18);
   pdf.setTextColor(INK);
-  const headline = `${completionPct}% of invited students successfully completed the ${data.course.title} Programme.`;
-  const headlineLines = pdf.splitTextToSize(headline, CONTENT_W * 0.58);
+  const headline = `${completionPct}% of invited students successfully completed the ${data.course.title}.`;
+  const headlineLines = pdf.splitTextToSize(headline, leftW - 16);
   pdf.text(headlineLines, MARGIN_X, y + 14);
 
   pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
+  pdf.setFontSize(10);
   pdf.setTextColor(BODY);
   const blurb =
-    "This report provides institution-level learning outcomes suitable for accreditation, compliance and annual reporting. All figures are drawn directly from platform records and are presented in aggregate only.";
+    "This report provides institution-level learning outcomes that can support accreditation documentation, compliance files, and annual reporting. All figures are drawn from platform records and are presented in aggregate only.";
   pdf.text(
-    pdf.splitTextToSize(blurb, CONTENT_W * 0.58),
+    pdf.splitTextToSize(blurb, leftW - 16),
     MARGIN_X,
-    y + 14 + headlineLines.length * 18 + 8,
+    y + 14 + headlineLines.length * 20 + 10,
   );
 
-  // Completion rate callout
-  const boxX = MARGIN_X + CONTENT_W * 0.62;
-  const boxW = CONTENT_W * 0.38;
-  pdf.setFillColor(DEEP);
-  pdf.roundedRect(boxX, y, boxW, 110, 4, 4, "F");
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(8);
-  pdf.setTextColor("#a8cfc3");
-  pdf.text("COMPLETION RATE", boxX + 14, y + 22);
+  // Completion rate callout — navy box, red %
+  const boxH = 118;
+  pdf.setFillColor(NAVY);
+  pdf.rect(boxX, y, boxW, boxH, "F");
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(36);
+  pdf.setFontSize(7);
+  pdf.setTextColor(NAVY_MUTED);
+  pdf.text("COMPLETION RATE", boxX + 16, y + 20);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(42);
   pdf.setTextColor(WHITE);
-  pdf.text(`${completionPct}%`, boxX + 14, y + 58);
+  pdf.text(String(completionPct), boxX + 16, y + 62);
+  const pctW = pdf.getTextWidth(String(completionPct));
+  pdf.setFontSize(18);
+  pdf.setTextColor(RED);
+  pdf.text("%", boxX + 16 + pctW + 2, y + 58);
+  pdf.setDrawColor("#2a4566");
+  pdf.line(boxX + 16, y + 74, boxX + boxW - 16, y + 74);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(8.5);
-  pdf.setTextColor("#d5ebe3");
+  pdf.setTextColor(NAVY_SOFT);
   const callout = `${fmt(data.summary.completedCount)} of ${fmt(invitedBase)} invited students completed all modules and the final assessment.`;
-  pdf.text(pdf.splitTextToSize(callout, boxW - 28), boxX + 14, y + 74);
+  pdf.text(pdf.splitTextToSize(callout, boxW - 32), boxX + 16, y + 88);
 
-  y += 130;
+  y += boxH + 28;
 
-  // Section 01 overview
+  // Section 01 — Institution Overview
   sectionHeading(pdf, "Institution Overview", "SECTION 01", y);
-  y += 28;
+  y += 26;
 
-  const overview = [
+  const overview: Array<{ label: string; value: string; detail: string }> = [
     {
       label: "STUDENTS INVITED",
       value: fmt(data.invited),
-      detail: `Across ${data.reportMetrics.departmentsParticipated} departments`,
+      detail:
+        data.reportMetrics.departmentsParticipated > 0
+          ? `Across ${data.reportMetrics.departmentsParticipated} departments`
+          : "Invitation records",
     },
     {
       label: "STUDENTS STARTED",
       value: fmt(data.summary.startedCount),
-      detail: `${data.summary.startedPct}% of those enrolled`,
+      detail: `${pct(data.summary.startedCount, invitedBase)}% of those invited`,
     },
     {
       label: "STUDENTS COMPLETED",
@@ -231,41 +299,18 @@ function drawCoverAndSummary(
           ? "With enrolled students"
           : "None yet",
     },
-    {
-      label: "AVERAGE LEARNING HOURS",
-      value:
-        data.reportMetrics.avgLearningHours != null
-          ? String(data.reportMetrics.avgLearningHours)
-          : "—",
-      detail: "Per completing student",
-    },
   ];
+  if (data.reportMetrics.avgLearningHours != null) {
+    overview.push({
+      label: "EST. LEARNING HOURS",
+      value: String(data.reportMetrics.avgLearningHours),
+      detail: "Designed programme length",
+    });
+  }
 
-  const cardW = (CONTENT_W - 16) / 3;
-  const cardH = 68;
-  overview.forEach((item, i) => {
-    const col = i % 3;
-    const row = Math.floor(i / 3);
-    const x = MARGIN_X + col * (cardW + 8);
-    const yy = y + row * (cardH + 8);
-    pdf.setDrawColor(BORDER);
-    pdf.setFillColor(WHITE);
-    pdf.roundedRect(x, yy, cardW, cardH, 3, 3, "FD");
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7);
-    pdf.setTextColor(SUBTLE);
-    pdf.text(item.label, x + 10, yy + 16);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(20);
-    pdf.setTextColor(INK);
-    pdf.text(item.value, x + 10, yy + 40);
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(8);
-    pdf.setTextColor(BODY);
-    pdf.text(item.detail, x + 10, yy + 56);
-  });
+  drawMetricGrid(pdf, overview, MARGIN_X, y, 3, 70);
 
-  drawFooter(pdf, data, 1);
+  drawFooter(pdf, data);
 }
 
 function drawJourneyAndDepartments(
@@ -277,7 +322,7 @@ function drawJourneyAndDepartments(
   sectionHeading(pdf, "Learning Journey", "SECTION 02", y);
   y += 22;
   pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
+  pdf.setFontSize(10);
   pdf.setTextColor(BODY);
   pdf.text(
     pdf.splitTextToSize(
@@ -287,82 +332,115 @@ function drawJourneyAndDepartments(
     MARGIN_X,
     y,
   );
-  y += 28;
+  y += 26;
 
   const journeyBase = Math.max(invitedBase, data.summary.enrolled, 1);
-  for (const step of data.funnel) {
+  const labelW = 150;
+  const valueW = 90;
+  const barMax = CONTENT_W - labelW - valueW - 16;
+
+  data.funnel.forEach((step, i) => {
     const stepPct = pct(step.value, journeyBase);
-    const barMax = CONTENT_W - 160;
-    const barW = Math.max(4, (stepPct / 100) * barMax);
+    const barW = Math.max(2, (stepPct / 100) * barMax);
+    const isLast = i === data.funnel.length - 1;
+    const rowH = 28;
 
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9.5);
-    pdf.setTextColor(step.warn ? "#b45309" : INK);
-    const label = truncate(pdf, step.label, 200);
-    pdf.text(label, MARGIN_X, y + 10);
+    if (isLast) {
+      pdf.setFillColor(SOFT);
+      pdf.rect(MARGIN_X, y, CONTENT_W, rowH, "F");
+    }
+    pdf.setDrawColor(BORDER);
+    pdf.rect(MARGIN_X, y, CONTENT_W, rowH, "S");
 
-    pdf.setFillColor(MINT);
-    pdf.roundedRect(MARGIN_X + 210, y, barMax, 12, 2, 2, "F");
-    pdf.setFillColor(step.warn ? "#d97706" : VERDANT);
-    pdf.roundedRect(MARGIN_X + 210, y, barW, 12, 2, 2, "F");
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(9);
+    pdf.setFont("helvetica", isLast ? "bold" : "bold");
+    pdf.setFontSize(10);
     pdf.setTextColor(INK);
-    pdf.text(`${fmt(step.value)} · ${stepPct}%`, PAGE_W - MARGIN_X, y + 10, {
-      align: "right",
-    });
-    y += 22;
-  }
+    pdf.text(truncate(pdf, step.label, labelW - 8), MARGIN_X + 12, y + 18);
 
-  y += 8;
+    const barX = MARGIN_X + labelW;
+    pdf.setFillColor(isLast ? BAR_SOFT : TRACK);
+    pdf.rect(barX, y + 8, barMax, 12, "F");
+    pdf.setFillColor(isLast ? RED : NAVY);
+    pdf.rect(barX, y + 8, barW, 12, "F");
+
+    pdf.setFont("helvetica", isLast ? "bold" : "bold");
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(isLast ? RED : INK);
+    pdf.text(
+      `${fmt(step.value)} · ${stepPct}%`,
+      PAGE_W - MARGIN_X - 10,
+      y + 18,
+      { align: "right" },
+    );
+    y += rowH;
+  });
+
+  y += 12;
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(8.5);
-  pdf.setTextColor(BODY);
+  pdf.setTextColor(SUBTLE);
   const drop = data.reportMetrics.largestDropOff;
-  const passNote =
-    data.reportMetrics.assessmentAttempted > 0
-      ? ` Assessment pass rate among those attempting: ${data.reportMetrics.assessmentPassRate}%.`
-      : "";
-  const dropNote = drop
-    ? `Largest single drop-off: ${drop.fromLabel} to ${drop.toLabel} (${fmt(drop.drop)} students).`
-    : "No material drop-off between consecutive stages.";
-  pdf.text(
-    pdf.splitTextToSize(`${dropNote}${passNote}`, CONTENT_W),
-    MARGIN_X,
-    y,
-  );
-  y += 36;
+  const notes: string[] = [];
+  if (drop && drop.drop > 0) {
+    notes.push(
+      `Largest single drop-off: ${drop.fromLabel} to ${drop.toLabel} (${fmt(drop.drop)} students).`,
+    );
+  }
+  if (data.reportMetrics.assessmentAttempted > 0) {
+    notes.push(
+      `Assessment pass rate among those attempting: ${data.reportMetrics.assessmentPassRate}%.`,
+    );
+  }
+  if (notes.length > 0) {
+    pdf.text(pdf.splitTextToSize(notes.join("  "), CONTENT_W), MARGIN_X, y);
+    y += 28;
+  } else {
+    y += 12;
+  }
 
   sectionHeading(pdf, "Department Performance", "SECTION 03", y);
   y += 24;
 
-  // Table header
-  const cols = [
-    { label: "RANK", w: 36 },
-    { label: "DEPARTMENT", w: 190 },
-    { label: "COMPLETION", w: 78 },
-    { label: "CERTIFIED", w: 78 },
-    { label: "AVG SCORE", w: 70 },
-  ];
-  pdf.setFillColor(MINT);
-  pdf.rect(MARGIN_X, y, CONTENT_W, 20, "F");
-  let hx = MARGIN_X + 8;
+  const hasScores = data.byDepartment.some((d) => d.avgScore != null);
+  const cols = hasScores
+    ? [
+        { label: "RANK", w: 36 },
+        { label: "DEPARTMENT", w: 170 },
+        { label: "COMPLETION", w: 160 },
+        { label: "CERTIFIED", w: 70 },
+        { label: "AVG SCORE", w: 70 },
+      ]
+    : [
+        { label: "RANK", w: 36 },
+        { label: "DEPARTMENT", w: 200 },
+        { label: "COMPLETION", w: 180 },
+        { label: "CERTIFIED", w: 90 },
+      ];
+
+  // Navy table header
+  pdf.setFillColor(NAVY);
+  pdf.rect(MARGIN_X, y, CONTENT_W, 22, "F");
+  let hx = MARGIN_X + 10;
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(7.5);
-  pdf.setTextColor(SUBTLE);
+  pdf.setFontSize(7);
+  pdf.setTextColor(WHITE);
   for (const col of cols) {
-    pdf.text(col.label, hx, y + 13);
+    if (col.label === "CERTIFIED" || col.label === "AVG SCORE") {
+      pdf.text(col.label, hx + col.w - 8, y + 14, { align: "right" });
+    } else {
+      pdf.text(col.label, hx, y + 14);
+    }
     hx += col.w;
   }
-  y += 24;
+  y += 22;
 
-  const depts = data.byDepartment;
+  const depts = [...data.byDepartment].sort((a, b) => b.pct - a.pct);
   const avgCompletion = completionOf(depts);
   const avgCertified =
     depts.length > 0
       ? Math.round(
-          depts.reduce((s, d) => s + (d.certifiedPct ?? 0), 0) / depts.length,
+          depts.reduce((s, d) => s + (d.certifiedPct ?? d.pct), 0) /
+            depts.length,
         )
       : 0;
   const scoreValues = depts
@@ -374,62 +452,108 @@ function drawJourneyAndDepartments(
       : data.reportMetrics.avgScore;
 
   depts.forEach((dept, i) => {
-    if (y > PAGE_H - 80) {
-      drawFooter(pdf, data, 2);
+    if (y > PAGE_H - 90) {
+      drawFooter(pdf, data);
       pdf.addPage();
       y = MARGIN_Y;
     }
     const rank = String(i + 1).padStart(2, "0");
-    if (i % 2 === 1) {
-      pdf.setFillColor("#f7faf8");
-      pdf.rect(MARGIN_X, y - 4, CONTENT_W, 22, "F");
+    const rowH = i === 0 ? 28 : 24;
+    const isTop = i === 0 && depts.length > 0;
+
+    if (isTop) {
+      pdf.setFillColor(SOFT);
+      pdf.rect(MARGIN_X, y, CONTENT_W, rowH, "F");
     }
-    let x = MARGIN_X + 8;
+    pdf.setDrawColor(BORDER);
+    pdf.line(MARGIN_X, y + rowH, PAGE_W - MARGIN_X, y + rowH);
+
+    let x = MARGIN_X + 10;
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(9);
-    pdf.setTextColor(INK);
-    pdf.text(rank, x, y + 10);
+    pdf.setFontSize(10);
+    pdf.setTextColor(isTop ? RED : SUBTLE);
+    pdf.text(rank, x, y + (isTop ? 16 : 15));
     x += cols[0].w;
 
-    pdf.setFont("helvetica", i === 0 ? "bold" : "normal");
-    pdf.text(truncate(pdf, dept.name, cols[1].w - 8), x, y + 10);
-    if (i === 0 && depts.length > 0) {
+    pdf.setFont("helvetica", isTop ? "bold" : "normal");
+    pdf.setFontSize(10);
+    pdf.setTextColor(INK);
+    const nameMax = cols[1].w - (isTop ? 70 : 8);
+    pdf.text(truncate(pdf, dept.name, nameMax), x, y + (isTop ? 16 : 15));
+    if (isTop) {
+      const badge = "TOP PERFORMING";
       pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(6.5);
-      pdf.setTextColor(VERDANT);
-      pdf.text("TOP PERFORMING", x, y + 18);
+      pdf.setFontSize(6);
+      const bw = pdf.getTextWidth(badge) + 10;
+      const bx = x + pdf.getTextWidth(truncate(pdf, dept.name, nameMax)) + 8;
+      pdf.setFillColor(RED);
+      pdf.roundedRect(bx, y + 8, bw, 12, 1, 1, "F");
+      pdf.setTextColor(WHITE);
+      pdf.text(badge, bx + 5, y + 16);
     }
     x += cols[1].w;
 
-    pdf.setFont("helvetica", "normal");
+    // Completion bar + %
+    const barTrackW = cols[2].w - 40;
+    pdf.setFillColor(isTop ? BAR_SOFT : TRACK);
+    pdf.rect(x, y + 8, barTrackW, 10, "F");
+    pdf.setFillColor(isTop ? RED : NAVY);
+    pdf.rect(x, y + 8, Math.max(2, (dept.pct / 100) * barTrackW), 10, "F");
+    pdf.setFont("helvetica", "bold");
     pdf.setFontSize(9);
     pdf.setTextColor(INK);
-    pdf.text(`${dept.pct}%`, x, y + 10);
+    pdf.text(`${dept.pct}%`, x + barTrackW + 6, y + 16);
     x += cols[2].w;
-    pdf.text(`${dept.certifiedPct ?? 0}%`, x, y + 10);
+
+    pdf.setFont("helvetica", isTop ? "bold" : "normal");
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(isTop ? INK : BODY);
+    pdf.text(`${dept.certifiedPct ?? dept.pct}%`, x + cols[3].w - 8, y + 16, {
+      align: "right",
+    });
     x += cols[3].w;
-    pdf.text(dept.avgScore != null ? String(dept.avgScore) : "—", x, y + 10);
-    y += i === 0 ? 26 : 20;
+
+    if (hasScores && cols[4]) {
+      pdf.text(
+        dept.avgScore != null ? String(dept.avgScore) : "—",
+        x + cols[4].w - 8,
+        y + 16,
+        { align: "right" },
+      );
+    }
+    y += rowH;
   });
 
-  // Institution average row
-  y += 4;
+  // Institution average
+  pdf.setFillColor(SOFT);
+  pdf.rect(MARGIN_X, y, CONTENT_W, 26, "F");
   pdf.setDrawColor(BORDER);
-  pdf.line(MARGIN_X, y, PAGE_W - MARGIN_X, y);
-  y += 14;
+  pdf.line(MARGIN_X, y + 26, PAGE_W - MARGIN_X, y + 26);
+  let ax = MARGIN_X + 10 + cols[0].w;
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(9);
+  pdf.setFontSize(10);
   pdf.setTextColor(INK);
-  let x = MARGIN_X + 8 + cols[0].w;
-  pdf.text("Institution average", x, y);
-  x += cols[1].w;
-  pdf.text(`${avgCompletion}%`, x, y);
-  x += cols[2].w;
-  pdf.text(`${avgCertified}%`, x, y);
-  x += cols[3].w;
-  pdf.text(avgScoreInst != null ? String(avgScoreInst) : "—", x, y);
+  pdf.text("Institution average", ax, y + 16);
+  ax += cols[1].w;
+  const barTrackW = cols[2].w - 40;
+  pdf.setFillColor(BAR_SOFT);
+  pdf.rect(ax, y + 8, barTrackW, 10, "F");
+  pdf.setFillColor(NAVY);
+  pdf.rect(ax, y + 8, Math.max(2, (avgCompletion / 100) * barTrackW), 10, "F");
+  pdf.text(`${avgCompletion}%`, ax + barTrackW + 6, y + 16);
+  ax += cols[2].w;
+  pdf.text(`${avgCertified}%`, ax + cols[3].w - 8, y + 16, { align: "right" });
+  ax += cols[3].w;
+  if (hasScores && cols[4]) {
+    pdf.text(
+      avgScoreInst != null ? String(avgScoreInst) : "—",
+      ax + cols[4].w - 8,
+      y + 16,
+      { align: "right" },
+    );
+  }
 
-  drawFooter(pdf, data, 2);
+  drawFooter(pdf, data);
 }
 
 function drawImpactAndRecommendations(
@@ -440,9 +564,9 @@ function drawImpactAndRecommendations(
 ) {
   let y = MARGIN_Y;
   sectionHeading(pdf, "Institution Impact", "SECTION 04", y);
-  y += 28;
+  y += 26;
 
-  const impact = [
+  const impact: Array<{ value: string; label: string; privacy?: boolean }> = [
     {
       value: fmt(data.reportMetrics.certificatesIssued),
       label: "CERTIFICATES ISSUED",
@@ -456,78 +580,100 @@ function drawImpactAndRecommendations(
       label: "DEPARTMENTS COVERED",
     },
     { value: `${completionPct}%`, label: "COMPLETION RATE" },
-    {
-      value:
-        data.reportMetrics.avgLearningHours != null
-          ? String(data.reportMetrics.avgLearningHours)
-          : "—",
-      label: "AVG LEARNING HOURS",
-    },
   ];
-
-  const iw = (CONTENT_W - 24) / 3;
-  impact.forEach((item, i) => {
-    const col = i % 3;
-    const row = Math.floor(i / 3);
-    const x = MARGIN_X + col * (iw + 12);
-    const yy = y + row * 72;
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(26);
-    pdf.setTextColor(DEEP);
-    pdf.text(item.value, x, yy + 24);
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(SUBTLE);
-    pdf.text(item.label, x, yy + 42);
+  if (data.reportMetrics.avgLearningHours != null) {
+    impact.push({
+      value: String(data.reportMetrics.avgLearningHours),
+      label: "EST. LEARNING HOURS",
+    });
+  }
+  impact.push({
+    value: "Privacy\nProtected",
+    label: "This report shows aggregate metrics only — no named student rows.",
+    privacy: true,
   });
-  y += 160;
 
-  // Privacy callout
-  pdf.setFillColor(PRIVACY_SOFT);
-  pdf.roundedRect(MARGIN_X, y, CONTENT_W, 52, 4, 4, "F");
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(10);
-  pdf.setTextColor(PRIVACY_FG);
-  pdf.text("Privacy Protected", MARGIN_X + 14, y + 20);
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9);
-  pdf.setTextColor(BODY);
-  pdf.text(
-    "No individual record is retrievable by the institution.",
-    MARGIN_X + 14,
-    y + 36,
-  );
-  y += 72;
+  const cols = 3;
+  const gap = 1;
+  const cellW = (CONTENT_W - gap * (cols - 1)) / cols;
+  const cellH = 88;
+  pdf.setFillColor(BORDER);
+  const rows = Math.ceil(impact.length / cols);
+  pdf.rect(MARGIN_X, y, CONTENT_W, rows * cellH + gap * (rows - 1), "F");
+
+  impact.forEach((item, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = MARGIN_X + col * (cellW + gap);
+    const yy = y + row * (cellH + gap);
+    if (item.privacy) {
+      pdf.setFillColor(NAVY);
+      pdf.rect(x, yy, cellW, cellH, "F");
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(16);
+      pdf.setTextColor(WHITE);
+      const lines = pdf.splitTextToSize(item.value, cellW - 28);
+      pdf.text(lines, x + 14, yy + 28);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(NAVY_SOFT);
+      pdf.text(
+        pdf.splitTextToSize(item.label, cellW - 28),
+        x + 14,
+        yy + 28 + lines.length * 18 + 8,
+      );
+    } else {
+      pdf.setFillColor(WHITE);
+      pdf.rect(x, yy, cellW, cellH, "F");
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(26);
+      pdf.setTextColor(INK);
+      pdf.text(item.value, x + 14, yy + 40);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(8);
+      pdf.setTextColor(MUTED);
+      pdf.text(item.label, x + 14, yy + 62);
+    }
+  });
+  y += rows * cellH + gap * (rows - 1) + 28;
 
   sectionHeading(pdf, "Recommendations", "SECTION 05", y);
-  y += 24;
+  y += 22;
 
   recommendations.forEach((rec, i) => {
+    if (y > PAGE_H - 100) {
+      drawFooter(pdf, data);
+      pdf.addPage();
+      y = MARGIN_Y;
+    }
     const num = String(i + 1).padStart(2, "0");
+    pdf.setDrawColor(BORDER);
+    pdf.line(MARGIN_X, y + 40, PAGE_W - MARGIN_X, y + 40);
+
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(11);
-    pdf.setTextColor(VERDANT);
-    pdf.text(num, MARGIN_X, y + 10);
+    pdf.setFontSize(13);
+    pdf.setTextColor(RED);
+    pdf.text(num, MARGIN_X, y + 16);
 
     const parts = splitTitleBody(rec);
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(10.5);
+    pdf.setFontSize(11);
     pdf.setTextColor(INK);
-    const titleLines = pdf.splitTextToSize(parts.title, CONTENT_W - 36);
-    pdf.text(titleLines, MARGIN_X + 28, y + 10);
-    let yy = y + 10 + titleLines.length * 13;
+    const titleLines = pdf.splitTextToSize(parts.title, CONTENT_W - 40);
+    pdf.text(titleLines, MARGIN_X + 32, y + 16);
+    let yy = y + 16 + titleLines.length * 13;
     if (parts.body) {
       pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(9);
+      pdf.setFontSize(9.5);
       pdf.setTextColor(BODY);
-      const bodyLines = pdf.splitTextToSize(parts.body, CONTENT_W - 36);
-      pdf.text(bodyLines, MARGIN_X + 28, yy + 4);
+      const bodyLines = pdf.splitTextToSize(parts.body, CONTENT_W - 40);
+      pdf.text(bodyLines, MARGIN_X + 32, yy + 4);
       yy += bodyLines.length * 12 + 4;
     }
-    y = yy + 16;
+    y = Math.max(yy + 14, y + 48);
   });
 
-  drawFooter(pdf, data, 3);
+  drawFooter(pdf, data);
 }
 
 function drawComplianceAndAuth(
@@ -538,19 +684,19 @@ function drawComplianceAndAuth(
 ) {
   let y = MARGIN_Y;
   sectionHeading(pdf, "Compliance & Submission Suitability", "SECTION 06", y);
-  y += 22;
+  y += 20;
   pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
+  pdf.setFontSize(10);
   pdf.setTextColor(BODY);
   pdf.text(
     pdf.splitTextToSize(
-      "This report is structured for direct inclusion in the following institutional submissions without further formatting or redaction.",
+      "This report is structured to support institutional submissions such as IQAC records, annual reports, and related quality documentation. Institutions should review figures alongside their own policies before filing.",
       CONTENT_W,
     ),
     MARGIN_X,
     y,
   );
-  y += 28;
+  y += 26;
 
   const tags = [
     "NAAC Documentation",
@@ -561,58 +707,85 @@ function drawComplianceAndAuth(
     "Academic Council Review",
     "Evidence-Based Reporting",
   ];
-  let tx = MARGIN_X;
-  let ty = y;
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(8);
-  for (const tag of tags) {
-    const tw = pdf.getTextWidth(tag) + 16;
-    if (tx + tw > PAGE_W - MARGIN_X) {
-      tx = MARGIN_X;
-      ty += 24;
-    }
-    pdf.setFillColor(MINT);
-    pdf.roundedRect(tx, ty, tw, 18, 2, 2, "F");
-    pdf.setTextColor(DEEP);
-    pdf.text(tag, tx + 8, ty + 12);
-    tx += tw + 8;
-  }
-  y = ty + 36;
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(8);
-  pdf.setTextColor(SUBTLE);
-  pdf.text("DATA RESIDENCY", MARGIN_X, y);
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
-  pdf.setTextColor(INK);
-  pdf.text("Stored and processed in India", MARGIN_X, y + 14);
-  y += 36;
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(8);
-  pdf.setTextColor(SUBTLE);
-  pdf.text("PRIVACY STATEMENT", MARGIN_X, y);
-  y += 14;
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9);
-  pdf.setTextColor(BODY);
-  const privacy = [
-    "This report contains aggregate institutional metrics only. No individual student identities, assessment responses or personal information are included.",
-    "The platform does not record HIV status, test results, sexual history or medical records. Questions submitted by students within the programme are stored without any link to the student who asked them, and cannot be attributed to an individual by the institution or by AwareCampus.",
+  const tagCols = 4;
+  const tagGap = 1;
+  const tagW = (CONTENT_W - tagGap * (tagCols - 1)) / tagCols;
+  const tagH = 48;
+  const allCells = [
+    ...tags.map((t) => ({ type: "tag" as const, label: t })),
+    {
+      type: "residency" as const,
+      label: "DATA RESIDENCY",
+      value: "Primary database hosted in India",
+    },
   ];
-  for (const p of privacy) {
-    const lines = pdf.splitTextToSize(p, CONTENT_W);
-    pdf.text(lines, MARGIN_X, y);
-    y += lines.length * 12 + 8;
-  }
-  y += 12;
+  pdf.setFillColor(BORDER);
+  const tagRows = Math.ceil(allCells.length / tagCols);
+  pdf.rect(
+    MARGIN_X,
+    y,
+    CONTENT_W,
+    tagRows * tagH + tagGap * (tagRows - 1),
+    "F",
+  );
+  allCells.forEach((cell, i) => {
+    const col = i % tagCols;
+    const row = Math.floor(i / tagCols);
+    const x = MARGIN_X + col * (tagW + tagGap);
+    const yy = y + row * (tagH + tagGap);
+    if (cell.type === "residency") {
+      pdf.setFillColor(SOFT);
+      pdf.rect(x, yy, tagW, tagH, "F");
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(6.5);
+      pdf.setTextColor(SUBTLE);
+      pdf.text(cell.label, x + 12, yy + 16);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(INK);
+      pdf.text(
+        pdf.splitTextToSize(cell.value, tagW - 24),
+        x + 12,
+        yy + 30,
+      );
+    } else {
+      pdf.setFillColor(WHITE);
+      pdf.rect(x, yy, tagW, tagH, "F");
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(INK);
+      pdf.text(pdf.splitTextToSize(cell.label, tagW - 24), x + 12, yy + 22);
+    }
+  });
+  y += tagRows * tagH + tagGap * (tagRows - 1) + 24;
+
+  // Privacy statement box
+  pdf.setDrawColor(NAVY);
+  pdf.setLineWidth(1);
+  pdf.rect(MARGIN_X, y, CONTENT_W, 98, "S");
+  pdf.setLineWidth(0.5);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8);
+  pdf.setTextColor(RED);
+  pdf.text("PRIVACY STATEMENT", MARGIN_X + 16, y + 18);
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(10);
+  pdf.setTextColor(INK);
+  const privacy1 =
+    "This report contains aggregate institutional metrics only. No individual student identities, assessment responses or personal information are included.";
+  pdf.text(pdf.splitTextToSize(privacy1, CONTENT_W - 32), MARGIN_X + 16, y + 34);
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(MUTED);
+  const privacy2 =
+    "The platform does not record HIV status, test results, sexual history or medical records. Questions submitted through the anonymous ask channel are stored without a student account link and are not designed to be attributed to an individual by the institution or by AwareCampus.";
+  const privacy2Lines = pdf.splitTextToSize(privacy2, CONTENT_W - 32);
+  pdf.text(privacy2Lines, MARGIN_X + 16, y + 58);
+  y += 118;
 
   sectionHeading(pdf, "Authorisation & Verification", "SECTION 07", y);
   y += 28;
 
-  // Signature blocks
-  const sigW = (CONTENT_W - 24) / 2;
+  const sigW = (CONTENT_W - 160 - 40) / 2;
   drawSignatureBlock(pdf, MARGIN_X, y, sigW, "Principal", data.college.name);
   drawSignatureBlock(
     pdf,
@@ -622,45 +795,57 @@ function drawComplianceAndAuth(
     "IQAC Coordinator",
     "Internal Quality Assurance Cell",
   );
-  y += 90;
 
-  // Verify panel
-  pdf.setDrawColor(BORDER);
-  pdf.setFillColor("#f8faf9");
-  pdf.roundedRect(MARGIN_X, y, CONTENT_W, 120, 4, 4, "FD");
-
+  // QR on the right
+  const qx = PAGE_W - MARGIN_X - 74;
   if (qrDataUrl) {
-    pdf.addImage(qrDataUrl, "PNG", MARGIN_X + 16, y + 16, 72, 72);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(SUBTLE);
-    pdf.text("SCAN TO VERIFY", MARGIN_X + 52, y + 100, { align: "center" });
-    pdf.text("THIS REPORT", MARGIN_X + 52, y + 110, { align: "center" });
+    pdf.setDrawColor(BORDER);
+    pdf.rect(qx, y, 74, 74, "S");
+    pdf.addImage(qrDataUrl, "PNG", qx + 5, y + 5, 64, 64);
+  } else {
+    pdf.setDrawColor(BORDER);
+    pdf.rect(qx, y, 74, 74, "S");
   }
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(7);
+  pdf.setTextColor(SUBTLE);
+  pdf.text("SCAN TO VERIFY", qx + 37, y + 88, { align: "center" });
+  pdf.text("THIS REPORT", qx + 37, y + 98, { align: "center" });
+  y += 110;
 
-  const vx = MARGIN_X + 110;
+  // Meta grid under signatures
   const verifyMeta: Array<[string, string]> = [
     ["REPORT ID", data.meta.reportId],
     ["GENERATED", formatDateTimeIst(data.meta.generatedAt)],
     ["VERSION", "1.0 · Final"],
     ["VERIFY AT", shortenUrl(verifyUrl)],
   ];
+  const vmCols = 4;
+  const vmW = CONTENT_W / vmCols;
+  pdf.setDrawColor(BORDER);
+  pdf.setFillColor(BORDER);
+  pdf.rect(MARGIN_X, y, CONTENT_W, 42, "F");
   verifyMeta.forEach((row, i) => {
-    const yy = y + 22 + i * 22;
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(SUBTLE);
-    pdf.text(row[0], vx, yy);
+    const x = MARGIN_X + i * vmW;
+    pdf.setFillColor(WHITE);
+    pdf.rect(x + (i === 0 ? 0 : 1), y, vmW - (i === 0 ? 0 : 1), 42, "F");
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(10);
+    pdf.setFontSize(6.5);
+    pdf.setTextColor(SUBTLE);
+    pdf.text(row[0], x + 10, y + 14);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(9.5);
     pdf.setTextColor(INK);
-    pdf.text(row[1], vx + 90, yy);
+    pdf.text(truncate(pdf, row[1], vmW - 18), x + 10, y + 30);
   });
+  y += 56;
 
-  y += 140;
+  pdf.setDrawColor(BORDER);
+  pdf.line(MARGIN_X, y, PAGE_W - MARGIN_X, y);
+  y += 16;
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(7.5);
-  pdf.setTextColor(SUBTLE);
+  pdf.setTextColor(INK);
   pdf.text(
     "GENERATED BY AWARECAMPUS — STUDENT AWARENESS PROGRAMME PLATFORM",
     MARGIN_X,
@@ -668,19 +853,55 @@ function drawComplianceAndAuth(
   );
   y += 14;
   pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(7.5);
-  pdf.setTextColor(BODY);
+  pdf.setFontSize(8);
+  pdf.setTextColor(MUTED);
   const disclaimer = [
-    "This report is generated from programme participation and learning analytics. It is intended to support institutional reporting and should be reviewed alongside the institution's own policies and documentation.",
-    "AwareCampus is an independent education technology platform that helps educational institutions deliver structured student awareness programmes. It is not affiliated with or endorsed by any government authority, university, or regulatory body unless explicitly stated.",
+    "This report is generated from programme participation and learning analytics. It is a point-in-time export intended to support institutional reporting and should be reviewed alongside the institution's own policies and documentation. AwareCampus does not certify NAAC grades, government approvals, or regulatory compliance.",
+    "AwareCampus is an independent education technology platform that helps educational institutions deliver structured student awareness programmes. It is not affiliated with or endorsed by any government authority, university, accreditation body, or regulatory agency unless explicitly stated in a separate written agreement.",
   ];
   for (const line of disclaimer) {
     const lines = pdf.splitTextToSize(line, CONTENT_W);
     pdf.text(lines, MARGIN_X, y);
-    y += lines.length * 10 + 6;
+    y += lines.length * 11 + 6;
   }
 
-  drawFooter(pdf, data, 4);
+  drawFooter(pdf, data);
+}
+
+function drawMetricGrid(
+  pdf: JsPdf,
+  items: Array<{ label: string; value: string; detail: string }>,
+  x0: number,
+  y0: number,
+  cols: number,
+  cellH: number,
+) {
+  const gap = 1;
+  const cellW = (CONTENT_W - gap * (cols - 1)) / cols;
+  const rows = Math.ceil(items.length / cols);
+  pdf.setFillColor(BORDER);
+  pdf.rect(x0, y0, CONTENT_W, rows * cellH + gap * (rows - 1), "F");
+
+  items.forEach((item, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = x0 + col * (cellW + gap);
+    const y = y0 + row * (cellH + gap);
+    pdf.setFillColor(WHITE);
+    pdf.rect(x, y, cellW, cellH, "F");
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(7);
+    pdf.setTextColor(SUBTLE);
+    pdf.text(item.label, x + 12, y + 16);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(22);
+    pdf.setTextColor(INK);
+    pdf.text(item.value, x + 12, y + 42);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.setTextColor(SUBTLE);
+    pdf.text(truncate(pdf, item.detail, cellW - 24), x + 12, y + 58);
+  });
 }
 
 function drawSignatureBlock(
@@ -691,26 +912,17 @@ function drawSignatureBlock(
   title: string,
   subtitle: string,
 ) {
+  pdf.setDrawColor(NAVY);
+  pdf.line(x, y + 36, x + w - 10, y + 36);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(10);
   pdf.setTextColor(INK);
-  pdf.text(title, x, y);
+  pdf.text(title, x, y + 50);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(8.5);
-  pdf.setTextColor(BODY);
-  pdf.text(subtitle, x, y + 14);
-  pdf.setDrawColor(BORDER);
-  pdf.line(x, y + 48, x + w - 10, y + 48);
-  pdf.setFontSize(8);
   pdf.setTextColor(SUBTLE);
-  pdf.text("Date: ___________________", x, y + 64);
-}
-
-function sectionLabel(pdf: JsPdf, label: string, y: number) {
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(8);
-  pdf.setTextColor(VERDANT);
-  pdf.text(label, MARGIN_X, y);
+  pdf.text(subtitle, x, y + 64);
+  pdf.text("Date: ___________________", x, y + 78);
 }
 
 function sectionHeading(
@@ -720,30 +932,32 @@ function sectionHeading(
   y: number,
 ) {
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(14);
+  pdf.setFontSize(13);
   pdf.setTextColor(INK);
   pdf.text(title, MARGIN_X, y + 12);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(8);
   pdf.setTextColor(SUBTLE);
   pdf.text(section, PAGE_W - MARGIN_X, y + 12, { align: "right" });
-  pdf.setDrawColor(BORDER);
+  pdf.setDrawColor(NAVY);
+  pdf.setLineWidth(1.5);
   pdf.line(MARGIN_X, y + 18, PAGE_W - MARGIN_X, y + 18);
+  pdf.setLineWidth(0.5);
 }
 
-function drawFooter(pdf: JsPdf, data: ReportData, page: number) {
-  const y = PAGE_H - 24;
-  pdf.setFont("helvetica", "normal");
+function drawFooter(pdf: JsPdf, data: ReportData) {
+  const y = PAGE_H - 22;
+  pdf.setDrawColor(BORDER);
+  pdf.line(MARGIN_X, y - 10, PAGE_W - MARGIN_X, y - 10);
+  pdf.setFont("helvetica", "bold");
   pdf.setFontSize(7);
   pdf.setTextColor(SUBTLE);
-  const left = `${data.college.name.toUpperCase()} · ACADEMIC YEAR ${data.meta.academicYear}`;
-  const right = `REPORT ${data.meta.reportId} · GENERATED ${formatLongDate(data.meta.generatedAt).toUpperCase()}`;
+  const left = `${data.college.name} · Academic Year ${data.meta.academicYear}`;
+  const right = `Report ${data.meta.reportId} · Generated ${formatLongDate(data.meta.generatedAt)}`;
   pdf.text(truncate(pdf, left, CONTENT_W * 0.48), MARGIN_X, y);
   pdf.text(truncate(pdf, right, CONTENT_W * 0.48), PAGE_W - MARGIN_X, y, {
     align: "right",
   });
-  // page hint unused visually but kept for future — silence unused
-  void page;
 }
 
 function pct(part: number, whole: number): number {

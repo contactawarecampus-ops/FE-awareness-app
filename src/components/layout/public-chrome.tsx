@@ -8,10 +8,7 @@ import { usePublicSessionCta } from "@/components/auth/use-public-session-cta";
 import { BrandLockup } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { scrollToHash } from "@/components/layout/hash-scroll";
-import {
-  LanguageMenu,
-  LanguageMenuList,
-} from "@/components/layout/language-menu";
+import { LanguageMenu } from "@/components/layout/language-menu";
 import {
   Sheet,
   SheetClose,
@@ -83,9 +80,7 @@ export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0">
-          <BrandLockup size="md" />
-        </Link>
+        <BrandLockup size="md" />
 
         <nav className="hidden items-center gap-7 md:flex">
           {nav.map((item) => (
@@ -100,9 +95,7 @@ export function PublicHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden sm:block">
-            <LanguageMenu />
-          </div>
+          <LanguageMenu />
           {session.loading ? (
             <div className="hidden h-9 w-28 animate-pulse rounded-lg bg-muted/60 sm:block" />
           ) : signedIn ? (
@@ -155,12 +148,6 @@ export function PublicHeader() {
                     {item.label}
                   </SmoothNavLink>
                 ))}
-                <div className="mt-2 border-t border-border px-1 pt-3">
-                  <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">
-                    Language · Coming soon
-                  </p>
-                  <LanguageMenuList />
-                </div>
                 {session.loading ? (
                   <div className="mt-3 h-11 animate-pulse rounded-xl bg-muted/60" />
                 ) : signedIn ? (

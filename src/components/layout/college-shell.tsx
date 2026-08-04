@@ -17,14 +17,6 @@ import {
 import { BrandLockup } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   Sheet,
   SheetContent,
   SheetHeader,
@@ -42,8 +34,6 @@ const links = [
   { href: "/college/reports", label: "Reports", icon: FileText },
   { href: "/college/invitations", label: "Invitations", icon: Mail },
 ];
-
-const DESKTOP_PREF_KEY = "college-desktop-pref-seen";
 
 function NavLinks({
   pathname,
@@ -111,22 +101,19 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const narrow = window.matchMedia("(max-width: 767px)").matches;
-    if (!narrow) return;
-    try {
-      if (sessionStorage.getItem(DESKTOP_PREF_KEY)) return;
-    } catch {
-      /* private mode */
-    }
-    setDesktopPrefOpen(true);
+    const mq = window.matchMedia("(max-width: 767px)");
+
+    const sync = () => {
+      // Show on every phone-sized open — no session/local remember.
+      setDesktopPrefOpen(mq.matches);
+    };
+
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
   function dismissDesktopPref() {
-    try {
-      sessionStorage.setItem(DESKTOP_PREF_KEY, "1");
-    } catch {
-      /* ignore */
-    }
     setDesktopPrefOpen(false);
   }
 
@@ -149,8 +136,12 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh bg-canvas max-md:h-dvh max-md:overflow-hidden">
       <aside className="sticky top-0 hidden h-dvh w-[220px] shrink-0 flex-col gap-5 bg-ink p-4 text-white md:flex">
         <div>
-          <div className="rounded-xl bg-white px-2.5 py-2">
-            <BrandLockup size="sm" />
+          <div className="flex w-full items-center overflow-hidden rounded-xl bg-white px-2.5 py-2">
+            <BrandLockup
+              size="md"
+              theme="college"
+              className="min-w-0 max-w-full"
+            />
           </div>
           <p className="mt-2 text-[9px] font-medium uppercase tracking-[0.13em] text-[#8FCDB8]">
             College
@@ -194,7 +185,7 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col max-md:overflow-y-auto max-md:overscroll-y-contain">
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
-            <BrandLockup size="sm" />
+            <BrandLockup size="md" theme="college" />
             <span className="text-[10px] font-medium uppercase tracking-wider text-subtle">
               College
             </span>
@@ -208,8 +199,8 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
               <SheetContent side="right" className="w-[300px] bg-ink p-0 text-white">
                 <SheetHeader className="border-b border-white/10 px-4 py-4 text-left">
                   <SheetTitle className="text-white">
-                    <span className="inline-block rounded-lg bg-white px-2 py-1.5">
-                      <BrandLockup size="sm" />
+                    <span className="inline-flex max-w-full items-center overflow-hidden rounded-lg bg-white px-2.5 py-2">
+                      <BrandLockup size="md" theme="college" />
                     </span>
                   </SheetTitle>
                   {staff?.college?.name ? (
@@ -254,36 +245,35 @@ export function CollegeShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      <Dialog
-        open={desktopPrefOpen}
-        onOpenChange={(open) => {
-          if (!open) dismissDesktopPref();
-          else setDesktopPrefOpen(true);
-        }}
-      >
-        <DialogContent className="sm:max-w-md" showCloseButton={false}>
-          <DialogHeader>
-            <div className="mb-1 grid size-10 place-items-center rounded-full bg-mint text-verdant">
+      {desktopPrefOpen ? (
+        <div
+          className="fixed inset-0 z-[200] flex items-end justify-center bg-black/55 p-4 sm:items-center md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="college-desktop-pref-title"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl ring-1 ring-black/10">
+            <div className="mb-3 grid size-11 place-items-center rounded-full bg-mint text-verdant">
               <Monitor className="size-5" />
             </div>
-            <DialogTitle className="font-display text-[20px] text-ink">
-              Best viewed on desktop
-            </DialogTitle>
-            <DialogDescription className="text-[14px] leading-relaxed text-body">
-              Tables, filters, and programme reports are easier to review on a
-              larger screen. You can keep using your phone if you prefer.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:justify-stretch">
-            <Button
-              className="w-full sm:flex-1"
-              onClick={dismissDesktopPref}
+            <h2
+              id="college-desktop-pref-title"
+              className="font-display text-[20px] text-ink"
             >
+              Best viewed on desktop
+            </h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-body">
+              Please use a desktop or laptop for the best college portal
+              experience. Tables, filters, and programme reports are easier to
+              review on a larger screen. You can keep using your phone if you
+              prefer.
+            </p>
+            <Button className="mt-5 w-full" onClick={dismissDesktopPref}>
               Continue on phone
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

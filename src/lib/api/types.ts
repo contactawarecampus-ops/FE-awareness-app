@@ -257,7 +257,8 @@ export type CollegeProgrammeReportResponse = {
     reportId: string;
     generatedAt: string;
     academicYear: string;
-    programme: string;
+    /** Omitted from PDF when empty — not invented client-side. */
+    programme?: string;
     collegeName: string;
   };
 };
