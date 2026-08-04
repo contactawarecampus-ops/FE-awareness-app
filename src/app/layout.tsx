@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { Inter, Montserrat, Geist_Mono, Noto_Sans_Kannada } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -69,6 +70,7 @@ export default async function RootLayout({
           <Toaster />
         </AuthProvider>
       </body>
+      <GoogleAnalytics gaId="G-MXM9MGWJ23" />
     </html>
   );
 }
