@@ -97,11 +97,7 @@ export default function AboutPage() {
         <div className="flex flex-col gap-3">
           <ContactRow
             email="contact.awarecampus@gmail.com"
-            label="Campus partnerships & pilots"
-          />
-          <ContactRow
-            email="review@awarecampus.in"
-            label="Content review board & medical accuracy"
+            label="Campus partnerships, content & general questions"
           />
         </div>
         <Button className="mt-1 h-12 min-h-12 w-fit rounded-xl px-6 text-[15px]" render={<Link href="/contact" />} nativeButton={false}>Contact form</Button>
