@@ -1,6 +1,12 @@
 import { expect, test, type Page, type Request, type Response } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  isExpectedHttpFailure,
+  isIgnorableConsoleError,
+  isIgnorableRequestFailure,
+  isNotableSlowApi,
+} from "./qa-noise";
 
 /**
  * Full production student journey QA against AwareCampus.
@@ -71,12 +77,17 @@ async function attachMonitors(page: Page) {
 
   page.on("console", (msg) => {
     const text = `[${msg.type()}] ${msg.text()}`;
-    if (msg.type() === "error") consoleErrors.push(text);
+    if (msg.type() === "error") {
+      if (isIgnorableConsoleError(text)) return;
+      consoleErrors.push(text);
+    }
     if (msg.type() === "warning") consoleWarnings.push(text);
   });
 
   page.on("pageerror", (err) => {
-    consoleErrors.push(`[pageerror] ${err.message}`);
+    const text = `[pageerror] ${err.message}`;
+    if (isIgnorableConsoleError(text)) return;
+    consoleErrors.push(text);
   });
 
   page.on("request", (req) => {
@@ -91,25 +102,17 @@ async function attachMonitors(page: Page) {
     const status = res.status();
     const method = req.method();
 
-    // Unauthenticated session probes are expected on public pages
-    const expectedUnauth =
-      status === 401 &&
-      (url.includes("/api/auth/session") ||
-        url.includes("/api/college/auth/session"));
-    const expectedNotFoundProbe =
-      status === 404 && url.includes("this-route-should-not-exist-qa");
-    if (status >= 400 && !expectedUnauth && !expectedNotFoundProbe) {
+    if (status >= 400 && !isExpectedHttpFailure(url, status)) {
       networkFails.push({ url, method, status, durationMs });
     }
-    if (durationMs !== undefined && durationMs > 2000 && url.includes("/api/")) {
+    if (isNotableSlowApi(url, durationMs)) {
       slowRequests.push({ url, method, status, durationMs });
     }
   });
 
   page.on("requestfailed", (req) => {
     const failure = req.failure()?.errorText ?? "";
-    // Next.js RSC prefetch aborts are noise during navigations
-    if (failure.includes("ERR_ABORTED") && req.url().includes("_rsc=")) return;
+    if (isIgnorableRequestFailure(req.url(), failure)) return;
     networkFails.push({
       url: req.url(),
       method: req.method(),
@@ -334,31 +337,29 @@ async function takeAssessment(page: Page) {
 }
 
 async function verifyCertificate(page: Page) {
-  const viewCert = page.getByRole("link", { name: /view certificate/i });
-  if (await viewCert.isVisible().catch(() => false)) {
-    await viewCert.click();
-  } else {
-    await page.goto("/certificate");
-  }
+  // Detail view hosts Download PDF; hub list alone does not.
+  await page.goto("/certificate/hiv-sexual-health");
+  await expect(page).toHaveURL(/\/certificate\/hiv-sexual-health/, {
+    timeout: 20_000,
+  });
 
-  await expect(page).toHaveURL(/\/certificate/, { timeout: 20_000 });
   const body = await page.locator("body").innerText();
   if (/not ready/i.test(body)) {
     fail("Certificate: not ready after pass", body.slice(0, 200));
     return;
   }
-  await expect(page.getByText(/you earned it|certificate/i).first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /you earned it|this one is yours/i }),
+  ).toBeVisible({ timeout: 15_000 });
   pass("Certificate: page loads");
 
-  const download = page.getByRole("button", { name: /download/i });
-  if (await download.isVisible().catch(() => false)) {
-    pass("Certificate: download control present");
-  } else {
-    note("minor", "certificate", "Download button missing", page.url());
-  }
+  const download = page.getByRole("button", { name: /download pdf/i }).first();
+  await expect(download).toBeVisible({ timeout: 20_000 });
+  await expect(download).toBeEnabled({ timeout: 20_000 });
+  pass("Certificate: download control present");
 
   const share = page.getByRole("button", { name: /copy verify|share/i });
-  if (await share.isVisible().catch(() => false)) {
+  if (await share.first().isVisible().catch(() => false)) {
     pass("Certificate: share/copy control present");
   }
 }
@@ -481,8 +482,10 @@ test("prod E2E: full student journey QA", async ({ page, context }) => {
     note("blocker", "runner", "Screenshot saved", shot);
     throw err;
   } finally {
-    // Dedupe noisy console
-    const uniqueConsole = [...new Set(consoleErrors)];
+    // Dedupe noisy console (filters already applied in monitors)
+    const uniqueConsole = [...new Set(consoleErrors)].filter(
+      (err) => !isIgnorableConsoleError(err),
+    );
     const uniqueWarn = [...new Set(consoleWarnings)].slice(0, 40);
     const uniqueNet = networkFails.slice(0, 50);
     const uniqueSlow = slowRequests

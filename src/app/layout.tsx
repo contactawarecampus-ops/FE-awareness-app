@@ -36,6 +36,13 @@ export const metadata: Metadata = {
   },
   description:
     "Privacy-first student health education for Indian campuses. A 45-minute course on HIV, sexual health, consent and stigma.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default async function RootLayout({

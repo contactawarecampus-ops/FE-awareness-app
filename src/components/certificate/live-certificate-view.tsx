@@ -101,11 +101,9 @@ export function LiveCertificateView({
     }
   }
 
-  const downloadLabel = pending
-    ? "Generating…"
-    : ready
-      ? "Download PDF"
-      : "Preparing…";
+  // Keep "Download" in the accessible name even while the canvas/QR is
+  // warming up so the control is discoverable (and E2E-stable).
+  const downloadLabel = pending ? "Generating PDF…" : "Download PDF";
 
   const preview = (
     <CertificatePreviewFrame className="rounded-xl sm:rounded-[4px]">
@@ -205,7 +203,7 @@ export function LiveCertificateView({
               onClick={() => void onDownload()}
             >
               <Download data-icon="inline-start" className="size-4" />
-              {downloadLabel === "Download PDF" ? "Download PDF" : downloadLabel}
+              {downloadLabel}
             </Button>
             <Button
               type="button"

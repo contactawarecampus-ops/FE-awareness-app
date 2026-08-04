@@ -1,6 +1,12 @@
 import { expect, type Page, type Request, type Response } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  isExpectedHttpFailure,
+  isIgnorableConsoleError,
+  isIgnorableRequestFailure,
+  isNotableSlowApi,
+} from "./qa-noise";
 
 export type Issue = {
   severity: "blocker" | "major" | "minor" | "info";
@@ -69,12 +75,17 @@ export function createQaCollector(): QaCollector {
 
     page.on("console", (msg) => {
       const text = `[${msg.type()}] ${msg.text()}`;
-      if (msg.type() === "error") consoleErrors.push(text);
+      if (msg.type() === "error") {
+        if (isIgnorableConsoleError(text)) return;
+        consoleErrors.push(text);
+      }
       if (msg.type() === "warning") consoleWarnings.push(text);
     });
 
     page.on("pageerror", (err) => {
-      consoleErrors.push(`[pageerror] ${err.message}`);
+      const text = `[pageerror] ${err.message}`;
+      if (isIgnorableConsoleError(text)) return;
+      consoleErrors.push(text);
     });
 
     page.on("request", (req) => {
@@ -89,30 +100,17 @@ export function createQaCollector(): QaCollector {
       const status = res.status();
       const method = req.method();
 
-      const expectedUnauth =
-        status === 401 &&
-        (url.includes("/api/auth/session") ||
-          url.includes("/api/college/auth/session"));
-      const expectedProbe =
-        status === 404 &&
-        (url.includes("this-route-should-not-exist") ||
-          url.includes("qa-probe-missing"));
-
-      if (status >= 400 && !expectedUnauth && !expectedProbe) {
+      if (status >= 400 && !isExpectedHttpFailure(url, status)) {
         networkFails.push({ url, method, status, durationMs });
       }
-      if (
-        durationMs !== undefined &&
-        durationMs > 2000 &&
-        url.includes("/api/")
-      ) {
+      if (isNotableSlowApi(url, durationMs)) {
         slowRequests.push({ url, method, status, durationMs });
       }
     });
 
     page.on("requestfailed", (req) => {
       const failure = req.failure()?.errorText ?? "";
-      if (failure.includes("ERR_ABORTED") && req.url().includes("_rsc=")) return;
+      if (isIgnorableRequestFailure(req.url(), failure)) return;
       networkFails.push({
         url: req.url(),
         method: req.method(),
