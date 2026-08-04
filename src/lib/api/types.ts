@@ -167,6 +167,7 @@ export type CollegeAnalyticsResponse = {
     id: string;
     slug: string;
     title: string;
+    estimatedMinutes?: number | null;
   };
   enrolled: number;
   summary: {
@@ -189,6 +190,9 @@ export type CollegeAnalyticsResponse = {
     completed: number;
     pct: number;
     warn: boolean;
+    certified?: number;
+    certifiedPct?: number;
+    avgScore?: number | null;
   }>;
   filters: {
     courses: Array<{ id: string; slug: string; title: string }>;
@@ -230,9 +234,32 @@ export type CollegeProgrammeReportResponse = {
     emailDomain: string;
   };
   course: CollegeAnalyticsResponse["course"];
+  /** Present when backend is updated; otherwise derived from enrolled. */
+  invited?: number;
   summary: CollegeAnalyticsResponse["summary"];
   funnel: CollegeAnalyticsResponse["funnel"];
   byDepartment: CollegeAnalyticsResponse["byDepartment"];
+  reportMetrics?: {
+    certificatesIssued: number;
+    departmentsParticipated: number;
+    avgLearningHours: number | null;
+    avgScore: number | null;
+    assessmentAttempted: number;
+    assessmentPassed: number;
+    assessmentPassRate: number;
+    largestDropOff: {
+      fromLabel: string;
+      toLabel: string;
+      drop: number;
+    } | null;
+  };
+  meta?: {
+    reportId: string;
+    generatedAt: string;
+    academicYear: string;
+    programme: string;
+    collegeName: string;
+  };
 };
 
 export type CoursesCatalogueResponse = {

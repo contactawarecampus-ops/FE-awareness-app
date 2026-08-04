@@ -1,25 +1,26 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Download, FileText, Lock } from "lucide-react";
 import { ProgressBar, ProgressRing } from "@/components/brand/badges";
 import { Button } from "@/components/ui/button";
-import { downloadReportPdfFromElement } from "@/lib/college/download-report-pdf";
+import { downloadProgrammeReportPdf } from "@/lib/college/download-report-pdf";
+import { normalizeProgrammeReport } from "@/lib/college/normalize-programme-report";
 import { errorMessage, useCollegeReport } from "@/lib/college/queries";
 import { buildReportRecommendations } from "@/lib/college/report-recommendations";
 
 export default function CollegeProgrammeReportPage() {
   const params = useParams<{ slug: string }>();
   const slug = typeof params.slug === "string" ? params.slug : "";
-  const { data, error, isPending, isFetching } = useCollegeReport(slug);
+  const { data: raw, error, isPending, isFetching } = useCollegeReport(slug);
+  const data = raw ? normalizeProgrammeReport(raw) : undefined;
   const loading = isPending || (isFetching && !data);
   const errorText = error
     ? errorMessage(error, "Could not load report")
     : null;
 
-  const articleRef = useRef<HTMLElement>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
@@ -27,28 +28,40 @@ export default function CollegeProgrammeReportPage() {
   const funnel = data?.funnel ?? [];
   const byDepartment = data?.byDepartment ?? [];
   const funnelMax = Math.max(1, funnel[0]?.value ?? 0);
+  const invitedBase = Math.max(data?.invited ?? 0, summary?.enrolled ?? 0, 1);
+  const completionOfInvited = summary
+    ? Math.round((summary.completedCount / invitedBase) * 100)
+    : 0;
+
   const recommendations = data
     ? buildReportRecommendations({
         enrolled: summary!.enrolled,
-        passedCount: summary!.passedCount,
+        invited: data.invited,
+        completedCount: summary!.completedCount,
+        completedPct: completionOfInvited,
+        passedCount: data.reportMetrics.certificatesIssued,
+        avgScore: data.reportMetrics.avgScore,
+        institutionAvgPct: completionOfInvited,
         byDepartment,
+        largestDropOff: data.reportMetrics.largestDropOff,
+        assessmentPassRate: data.reportMetrics.assessmentPassRate,
       })
     : [];
 
   const summaryCopy = data
-    ? `${summary!.completedPct}% of enrolled students completed the course. Module and department completion rates are shown below for ${data.course.title}.`
+    ? `${completionOfInvited}% of enrolled students completed the programme. Module and department outcomes below are ready for export.`
     : loading
       ? "Loading outcome report…"
       : "Outcome report unavailable.";
 
   async function handleDownloadPdf() {
-    if (!articleRef.current || !data) return;
+    if (!raw) return;
     setPdfBusy(true);
     setPdfError(null);
     try {
-      await downloadReportPdfFromElement(
-        articleRef.current,
-        `awarecampus-${data.course.slug}-report.pdf`,
+      await downloadProgrammeReportPdf(
+        raw,
+        `awarecampus-${raw.course.slug}-report.pdf`,
       );
     } catch {
       setPdfError("Could not generate PDF. Try again.");
@@ -59,7 +72,7 @@ export default function CollegeProgrammeReportPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div data-pdf-ignore>
+      <div>
         <Link
           href="/college/reports"
           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-verdant hover:underline"
@@ -79,13 +92,15 @@ export default function CollegeProgrammeReportPage() {
           </h1>
           <p className="mt-1 text-[14px] text-body">
             {data ? data.college.name : loading ? "…" : "Your college"}
+            {data?.meta.reportId ? (
+              <span className="text-subtle"> · {data.meta.reportId}</span>
+            ) : null}
           </p>
         </div>
         <Button
           className="h-9 shrink-0 rounded-[10px] px-4"
           disabled={!data || pdfBusy}
           onClick={() => void handleDownloadPdf()}
-          data-pdf-ignore
         >
           <Download data-icon="inline-start" />
           {pdfBusy ? "Preparing…" : "Download PDF"}
@@ -103,10 +118,7 @@ export default function CollegeProgrammeReportPage() {
         </div>
       ) : null}
 
-      <article
-        ref={articleRef}
-        className="overflow-hidden rounded-[18px] border border-border bg-card shadow-[0_8px_30px_rgba(16,21,28,0.06)]"
-      >
+      <article className="overflow-hidden rounded-[18px] border border-border bg-card shadow-[0_8px_30px_rgba(16,21,28,0.06)]">
         <div className="border-b border-border bg-mint/50 px-6 py-5">
           <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-verdant">
             <FileText className="size-3.5" />
@@ -114,6 +126,11 @@ export default function CollegeProgrammeReportPage() {
           </div>
           <p className="font-display text-[19px] leading-snug text-ink">
             {summaryCopy}
+          </p>
+          <p className="mt-2 text-[13px] text-body">
+            Download the PDF for the full accreditation-ready outcome report
+            (overview, learning journey, department table, compliance &amp;
+            signatures).
           </p>
         </div>
 
@@ -129,17 +146,17 @@ export default function CollegeProgrammeReportPage() {
           </h2>
           <div className="flex flex-col gap-3.5">
             {funnel.map((step) => {
-              const pct = Math.round((step.value / funnelMax) * 100);
+              const stepPct = Math.round((step.value / funnelMax) * 100);
               return (
                 <div key={step.label}>
                   <div className="mb-1.5 flex items-center justify-between text-[13px]">
                     <span className="text-body">{step.label}</span>
                     <span className="font-mono text-[12px] text-subtle">
-                      {step.value.toLocaleString()} ({pct}%)
+                      {step.value.toLocaleString()} ({stepPct}%)
                     </span>
                   </div>
                   <ProgressBar
-                    value={pct}
+                    value={stepPct}
                     barClassName={step.warn ? "bg-apricot" : undefined}
                   />
                 </div>
@@ -204,7 +221,7 @@ export default function CollegeProgrammeReportPage() {
         </div>
       </article>
 
-      <p className="text-center text-[13px] text-subtle" data-pdf-ignore>
+      <p className="text-center text-[13px] text-subtle">
         Need a custom format?{" "}
         <Link href="/contact" className="font-medium text-verdant hover:underline">
           Contact us
