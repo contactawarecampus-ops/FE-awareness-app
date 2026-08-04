@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: "%s · AwareCampus",
   },
   description:
-    "Privacy-first student health education for Indian campuses. A 50-minute course on HIV, sexual health, consent and stigma.",
+    "Privacy-first student health education for Indian campuses. A 45-minute course on HIV, sexual health, consent and stigma.",
 };
 
 export default async function RootLayout({

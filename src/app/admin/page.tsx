@@ -25,7 +25,7 @@ export default function AdminCoursesPage() {
             >
               Draft · not public
             </Badge>
-            <span className="text-[13px] text-subtle">4 modules · 16 lessons · 50 min</span>
+            <span className="text-[13px] text-subtle">4 modules · 16 lessons · 45 min</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">

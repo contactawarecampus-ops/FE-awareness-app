@@ -70,12 +70,12 @@ function Hero() {
             <em className="text-verdant not-italic sm:italic">without judgement.</em>
           </h1>
           <p className="max-w-md text-[15.5px] leading-relaxed text-body sm:text-[17px] lg:text-[17.5px]">
-            A private 50-minute HIV and sexual health course — free through
+            A private 45-minute HIV and sexual health course — free through
             your college, with a verifiable certificate.
           </p>
           <HeroAuthCtas />
           <div className="flex flex-col items-start gap-3 pt-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
-            <Stat value="50 min" label="Four modules, bite-sized" />
+            <Stat value="45 min" label="Four modules, bite-sized" />
             <div className="hidden h-8 w-px bg-border/80 sm:block" />
             <Stat value="0" label="Health questions asked of you" />
           </div>

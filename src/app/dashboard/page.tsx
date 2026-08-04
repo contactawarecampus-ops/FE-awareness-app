@@ -32,7 +32,7 @@ export default async function DashboardPage() {
 
   const { progress, resume, modules, assessment, course, college } = result.data;
   const certificate = resolveDashboardCertificate(result.data.certificate);
-  const estMinutes = course.estimatedMinutes ?? 50;
+  const estMinutes = course.estimatedMinutes ?? 45;
   const certified = certificate.earned;
   const modulesComplete = modules.filter((m) => m.status === "complete").length;
   const hasStarted = progress.lessonsDone > 0;
