@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { ProgressBar } from "@/components/brand/badges";
 import type { DashboardResponse } from "@/lib/api/types";
 import { resolveDashboardCertificate } from "@/lib/dashboard-certificate";
@@ -7,6 +7,20 @@ import { redirectToLogin } from "@/lib/server/auth-redirect";
 import { backendFetch } from "@/lib/server/backend";
 import { getSessionToken } from "@/lib/server/session";
 import { cn } from "@/lib/utils";
+
+/** Medical panel shown on the dashboard Content status card only. */
+const MEDICAL_PANEL = [
+  { name: "Dr Niveditha", initial: "N", qualification: "MD" },
+  { name: "Dr Karthik M", initial: "K", qualification: "MBBS" },
+] as const;
+
+/** Reviewer of record per module number (HIV course). */
+const MODULE_REVIEWERS: Record<number, string> = {
+  1: "Dr Niveditha",
+  2: "Dr Niveditha",
+  3: "Dr Karthik M",
+  4: "Dr Karthik M",
+};
 
 export default async function DashboardPage() {
   const token = await getSessionToken();
@@ -248,22 +262,65 @@ export default async function DashboardPage() {
 
         <div className="rounded-[18px] border border-border bg-card p-5 sm:p-6">
           <h2 className="text-[15px] font-semibold text-ink">Content status</h2>
+
+          <div className="mt-4 rounded-2xl bg-[#F3F1EC] px-3.5 py-3.5 sm:px-4">
+            <p className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
+              <ShieldCheck
+                className="size-4 shrink-0 text-verdant"
+                aria-hidden
+              />
+              Designed and verified by our medical panel
+            </p>
+            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {MEDICAL_PANEL.map((doc) => (
+                <li
+                  key={doc.name}
+                  className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5"
+                >
+                  <span
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-mint text-[13px] font-semibold text-verdant"
+                    aria-hidden
+                  >
+                    {doc.initial}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold leading-tight text-ink">
+                      {doc.name}
+                    </span>
+                    {doc.qualification ? (
+                      <span className="block text-[11.5px] text-subtle">
+                        {doc.qualification}
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <ul className="mt-4 flex flex-col gap-3">
             {modules.map((mod) => {
               const reviewed = mod.reviewState === "reviewed";
+              const reviewer =
+                MODULE_REVIEWERS[mod.number] ?? MEDICAL_PANEL[0].name;
               return (
                 <li
                   key={mod.id}
                   className="flex items-center justify-between gap-3 text-[13.5px]"
                 >
-                  <span className="text-body">
-                    Module {mod.number} · {mod.title}
+                  <span className="min-w-0">
+                    <span className="block text-body">
+                      Module {mod.number} · {mod.title}
+                    </span>
+                    <span className="mt-0.5 block text-[12px] text-subtle">
+                      {reviewer}
+                    </span>
                   </span>
                   <span
                     className={cn(
                       "shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold",
                       reviewed
-                        ? "bg-[#FAE0DF] text-deep"
+                        ? "bg-verdant text-white"
                         : "bg-apricot-soft text-apricot-fg",
                     )}
                   >
