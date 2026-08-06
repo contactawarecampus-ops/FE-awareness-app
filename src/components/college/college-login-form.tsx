@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { LoginSuccessOverlay } from "@/components/auth/login-success-overlay";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,10 @@ export function CollegeLoginForm() {
   const searchParams = useSearchParams();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<{
+    firstName: string;
+    next: string;
+  } | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,13 +44,12 @@ export function CollegeLoginForm() {
 
     setPending(true);
     try {
-      await api.post<CollegeAuthSessionResponse>(
+      const data = await api.post<CollegeAuthSessionResponse>(
         "/api/college/auth/session",
         parsed.data,
       );
       const next = safeCollegeNextPath(searchParams.get("next")) ?? "/college";
-      router.replace(next);
-      router.refresh();
+      setSuccess({ firstName: data.staff.firstName, next });
     } catch (err) {
       const message =
         err instanceof ApiError
@@ -53,64 +57,78 @@ export function CollegeLoginForm() {
           : "Unable to sign in. Please try again.";
       setError(message);
       toast.error(message);
-    } finally {
       setPending(false);
     }
   }
 
+  function finishLogin() {
+    if (!success) return;
+    router.replace(success.next);
+    router.refresh();
+  }
+
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="email" className="text-[14px] text-ink">
-          Work email
-        </Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="dean@democollege.edu"
-          className={fieldClass}
-          disabled={pending}
-        />
-      </div>
+    <>
+      <LoginSuccessOverlay
+        open={Boolean(success)}
+        firstName={success?.firstName}
+        message="Opening your dashboard…"
+        onComplete={finishLogin}
+      />
 
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="password" className="text-[14px] text-ink">
-            Password
+      <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="email" className="text-[14px] text-ink">
+            Work email
           </Label>
-          <Link
-            href="/college/forgot-password"
-            className="text-[13px] font-medium text-verdant hover:underline"
-          >
-            Forgot password?
-          </Link>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="dean@democollege.edu"
+            className={fieldClass}
+            disabled={pending || Boolean(success)}
+          />
         </div>
-        <PasswordInput
-          id="password"
-          name="password"
-          required
-          autoComplete="current-password"
-          className={fieldClass}
-          disabled={pending}
-        />
-      </div>
 
-      {error ? (
-        <p className="text-[13px] text-destructive" role="alert">
-          {error}
-        </p>
-      ) : null}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="password" className="text-[14px] text-ink">
+              Password
+            </Label>
+            <Link
+              href="/college/forgot-password"
+              className="text-[13px] font-medium text-verdant hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <PasswordInput
+            id="password"
+            name="password"
+            required
+            autoComplete="current-password"
+            className={fieldClass}
+            disabled={pending || Boolean(success)}
+          />
+        </div>
 
-      <Button
-        type="submit"
-        className="h-12 min-h-12 rounded-xl text-[15px]"
-        disabled={pending}
-      >
-        {pending ? "Signing in…" : "Sign in to dashboard"}
-      </Button>
-    </form>
+        {error ? (
+          <p className="text-[13px] text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <Button
+          type="submit"
+          className="h-12 min-h-12 rounded-xl text-[15px]"
+          disabled={pending || Boolean(success)}
+        >
+          {pending || success ? "Signing in…" : "Sign in to dashboard"}
+        </Button>
+      </form>
+    </>
   );
 }
