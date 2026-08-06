@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/auth-provider";
+import { LoginSuccessOverlay } from "@/components/auth/login-success-overlay";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,10 @@ export function LoginForm() {
   const { setStudent } = useAuth();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<{
+    firstName: string;
+    next: string;
+  } | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,8 +55,7 @@ export function LoginForm() {
       const next =
         safeNextPath(searchParams.get("next")) ??
         postAuthDestination(data.student);
-      router.replace(next);
-      router.refresh();
+      setSuccess({ firstName: data.student.firstName, next });
     } catch (err) {
       const message =
         err instanceof ApiError
@@ -59,73 +63,90 @@ export function LoginForm() {
           : "Unable to sign in. Please try again.";
       setError(message);
       toast.error(message);
-    } finally {
       setPending(false);
     }
   }
 
+  function finishLogin() {
+    if (!success) return;
+    router.replace(success.next);
+    router.refresh();
+  }
+
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="email" className="text-[14px] text-ink">
-          Email
-        </Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="you@email.com"
-          className={fieldClass}
-          disabled={pending}
-        />
-      </div>
+    <>
+      <LoginSuccessOverlay
+        open={Boolean(success)}
+        firstName={success?.firstName}
+        message="Opening your course…"
+        onComplete={finishLogin}
+      />
 
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="password" className="text-[14px] text-ink">
-            Password
+      <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="email" className="text-[14px] text-ink">
+            Email
           </Label>
-          <Link
-            href="/forgot-password"
-            className="text-[13px] font-medium text-verdant hover:underline"
-          >
-            Forgot password?
-          </Link>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@email.com"
+            className={fieldClass}
+            disabled={pending || Boolean(success)}
+          />
         </div>
-        <PasswordInput
-          id="password"
-          name="password"
-          required
-          autoComplete="current-password"
-          placeholder="••••••••"
-          className={fieldClass}
-          disabled={pending}
-        />
-      </div>
 
-      {error ? (
-        <p className="rounded-xl border border-apricot/40 bg-apricot-soft px-4 py-3 text-[13.5px] text-apricot-fg" role="alert">
-          {error}
-        </p>
-      ) : null}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="password" className="text-[14px] text-ink">
+              Password
+            </Label>
+            <Link
+              href="/forgot-password"
+              className="text-[13px] font-medium text-verdant hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <PasswordInput
+            id="password"
+            name="password"
+            required
+            autoComplete="current-password"
+            placeholder="••••••••"
+            className={fieldClass}
+            disabled={pending || Boolean(success)}
+          />
+        </div>
 
-      <div className="flex items-start gap-3 rounded-xl bg-privacy-soft p-4">
-        <Lock className="mt-0.5 size-4 shrink-0 text-privacy-fg" />
-        <p className="text-[13.5px] leading-relaxed text-privacy-fg">
-          This is a private session. Sign out on shared devices when you&apos;re
-          done.
-        </p>
-      </div>
+        {error ? (
+          <p
+            className="rounded-xl border border-apricot/40 bg-apricot-soft px-4 py-3 text-[13.5px] text-apricot-fg"
+            role="alert"
+          >
+            {error}
+          </p>
+        ) : null}
 
-      <Button
-        type="submit"
-        disabled={pending}
-        className="h-12 min-h-12 rounded-xl text-[15px] shadow-[0_4px_16px_rgba(27,107,87,0.26)]"
-      >
-        {pending ? "Signing in…" : "Log in"}
-      </Button>
-    </form>
+        <div className="flex items-start gap-3 rounded-xl bg-privacy-soft p-4">
+          <Lock className="mt-0.5 size-4 shrink-0 text-privacy-fg" />
+          <p className="text-[13.5px] leading-relaxed text-privacy-fg">
+            This is a private session. Sign out on shared devices when
+            you&apos;re done.
+          </p>
+        </div>
+
+        <Button
+          type="submit"
+          disabled={pending || Boolean(success)}
+          className="h-12 min-h-12 rounded-xl text-[15px] shadow-[0_4px_16px_rgba(27,107,87,0.26)]"
+        >
+          {pending || success ? "Signing in…" : "Log in"}
+        </Button>
+      </form>
+    </>
   );
 }
