@@ -29,7 +29,7 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative isolate -mt-[4.75rem] h-[100vh] w-[100vw] max-w-[100vw] overflow-hidden bg-[#5B8BC4] lg:bg-[#EAF2FB]">
+    <section className="relative isolate -mt-[4.75rem] h-dvh w-full overflow-hidden bg-[#5B8BC4] lg:bg-[#EAF2FB]">
       {/* Mobile & tablet */}
       <div className="pointer-events-none absolute inset-0 lg:hidden" aria-hidden>
         <Image
