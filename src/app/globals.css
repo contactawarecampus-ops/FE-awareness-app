@@ -157,6 +157,9 @@
     @apply font-sans;
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
+    /* iOS Safari: % height uses the large viewport and creates phantom
+       scroll below short pages (login, etc.). Prefer dvh + no overscroll. */
+    overscroll-behavior-y: none;
   }
 
   body {
@@ -165,6 +168,9 @@
     font-size: 16px;
     font-weight: 400;
     line-height: 1.65;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
   }
 
   p,

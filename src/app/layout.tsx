@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Inter, Montserrat, Geist_Mono, Noto_Sans_Kannada } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
@@ -6,6 +6,12 @@ import { Toaster } from "@/components/ui/sonner";
 import { getCollegeSessionToken } from "@/lib/server/college-session";
 import { getSessionToken } from "@/lib/server/session";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 const inter = Inter({
   variable: "--font-inter",
@@ -59,9 +65,9 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${montserrat.variable} ${geistMono.variable} ${notoKannada.variable} h-full antialiased`}
+      className={`${inter.variable} ${montserrat.variable} ${geistMono.variable} ${notoKannada.variable} antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-canvas text-ink">
+      <body className="flex min-h-dvh flex-col bg-canvas text-ink">
         <AuthProvider
           hasStudentCookie={Boolean(studentToken)}
           hasCollegeCookie={Boolean(collegeToken)}
