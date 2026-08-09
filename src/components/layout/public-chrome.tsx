@@ -237,6 +237,9 @@ export function PublicFooter() {
             public-health professionals before public launch.
           </p>
         </div>
+        <p className="text-[11.5px] text-subtle">
+          © {new Date().getFullYear()} AwareCampus. All rights reserved.
+        </p>
       </div>
     </footer>
   );
