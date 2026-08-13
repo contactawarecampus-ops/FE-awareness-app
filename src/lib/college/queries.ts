@@ -105,19 +105,23 @@ export function useCollegeProgrammes() {
   });
 }
 
-export function useSetCollegeProgrammeEnabled() {
+export function useUpdateCollegeProgramme() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       slug,
-      enabled,
+      visible,
+      locked,
+      confirmBlockEnrolled,
     }: {
       slug: string;
-      enabled: boolean;
+      visible?: boolean;
+      locked?: boolean;
+      confirmBlockEnrolled?: boolean;
     }) =>
       api.patch<CollegeProgrammeSetting>(
         `/api/college/programmes/${encodeURIComponent(slug)}`,
-        { enabled },
+        { visible, locked, confirmBlockEnrolled },
       ),
     onSuccess: async (updated) => {
       queryClient.setQueryData<CollegeProgrammesSettingsResponse>(

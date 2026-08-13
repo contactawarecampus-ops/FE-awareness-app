@@ -26,11 +26,34 @@ function messageFromBody(body: Json, fallback: string): string {
   if (body && typeof body === "object" && !Array.isArray(body)) {
     const message = (body as { message?: unknown }).message;
     if (typeof message === "string") return message;
+    if (
+      message &&
+      typeof message === "object" &&
+      !Array.isArray(message) &&
+      typeof (message as { message?: unknown }).message === "string"
+    ) {
+      return (message as { message: string }).message;
+    }
     if (Array.isArray(message) && typeof message[0] === "string") {
       return message[0];
     }
   }
   return fallback;
+}
+
+function codeFromBody(body: Json): string | undefined {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return undefined;
+  const record = body as { code?: unknown; message?: unknown };
+  if (typeof record.code === "string") return record.code;
+  if (
+    record.message &&
+    typeof record.message === "object" &&
+    !Array.isArray(record.message) &&
+    typeof (record.message as { code?: unknown }).code === "string"
+  ) {
+    return (record.message as { code: string }).code;
+  }
+  return undefined;
 }
 
 /**
@@ -65,6 +88,7 @@ export async function apiRequest<T>(
     throw new ApiError(
       messageFromBody(body, "Request failed"),
       res.status,
+      codeFromBody(body),
     );
   }
 

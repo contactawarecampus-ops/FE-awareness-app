@@ -101,6 +101,23 @@ function extractSafeMessage(payload: unknown, status: number): string {
     payload &&
     typeof payload === "object" &&
     "message" in payload &&
+    (payload as { message: unknown }).message &&
+    typeof (payload as { message: unknown }).message === "object" &&
+    !Array.isArray((payload as { message: unknown }).message) &&
+    typeof (
+      (payload as { message: { message?: unknown } }).message as {
+        message?: unknown;
+      }
+    ).message === "string"
+  ) {
+    return (
+      (payload as { message: { message: string } }).message.message
+    );
+  }
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "message" in payload &&
     Array.isArray((payload as { message: unknown }).message)
   ) {
     const parts = (payload as { message: unknown[] }).message.filter(
