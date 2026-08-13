@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  BookOpen,
   FileText,
   Lock,
   LogOut,
@@ -31,6 +32,7 @@ const links = [
   { href: "/college", label: "Overview", icon: LayoutDashboard },
   { href: "/college/students", label: "Students", icon: Users },
   { href: "/college/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/college/programmes", label: "Programmes", icon: BookOpen },
   { href: "/college/reports", label: "Reports", icon: FileText },
   { href: "/college/invitations", label: "Invitations", icon: Mail },
 ];
