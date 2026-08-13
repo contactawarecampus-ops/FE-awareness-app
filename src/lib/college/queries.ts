@@ -7,6 +7,8 @@ import type {
   CollegeDashboardResponse,
   CollegeInvitationsResponse,
   CollegeProgrammeReportResponse,
+  CollegeProgrammeSetting,
+  CollegeProgrammesSettingsResponse,
   CollegeReportsIndexResponse,
   CollegeStudentsResponse,
   InviteUploadJob,
@@ -21,6 +23,7 @@ export const collegeKeys = {
     ["college", "students", queryString] as const,
   reportsIndex: () => ["college", "reports"] as const,
   report: (slug: string) => ["college", "reports", slug] as const,
+  programmes: () => ["college", "programmes"] as const,
   invitations: (queryString: string) =>
     ["college", "invitations", queryString] as const,
   inviteJob: (jobId: string) => ["college", "invite-job", jobId] as const,
@@ -39,6 +42,7 @@ async function invalidateCollegeConsole(queryClient: ReturnType<typeof useQueryC
     queryClient.invalidateQueries({ queryKey: ["college", "students"] }),
     queryClient.invalidateQueries({ queryKey: ["college", "analytics"] }),
     queryClient.invalidateQueries({ queryKey: ["college", "reports"] }),
+    queryClient.invalidateQueries({ queryKey: ["college", "programmes"] }),
     queryClient.invalidateQueries({ queryKey: ["college", "invitations"] }),
   ]);
 }
@@ -86,6 +90,49 @@ export function useCollegeReportsIndex() {
     queryFn: ({ signal }) =>
       api.get<CollegeReportsIndexResponse>("/api/college/reports", signal),
     staleTime: 45_000,
+  });
+}
+
+export function useCollegeProgrammes() {
+  return useQuery({
+    queryKey: collegeKeys.programmes(),
+    queryFn: ({ signal }) =>
+      api.get<CollegeProgrammesSettingsResponse>(
+        "/api/college/programmes",
+        signal,
+      ),
+    staleTime: 20_000,
+  });
+}
+
+export function useSetCollegeProgrammeEnabled() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      slug,
+      enabled,
+    }: {
+      slug: string;
+      enabled: boolean;
+    }) =>
+      api.patch<CollegeProgrammeSetting>(
+        `/api/college/programmes/${encodeURIComponent(slug)}`,
+        { enabled },
+      ),
+    onSuccess: async (updated) => {
+      queryClient.setQueryData<CollegeProgrammesSettingsResponse>(
+        collegeKeys.programmes(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            programmes: prev.programmes.map((p) =>
+              p.slug === updated.slug ? { ...p, ...updated } : p,
+            ),
+          };
+        },
+      );
+    },
   });
 }
 

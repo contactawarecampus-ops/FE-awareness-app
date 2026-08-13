@@ -227,6 +227,21 @@ export type CollegeReportsIndexResponse = {
   }>;
 };
 
+export type CollegeProgrammesSettingsResponse = {
+  college: { id: string; name: string };
+  programmes: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    status: CollegeProgrammeStatus;
+    enabled: boolean;
+    estimatedMinutes: number | null;
+    lessonCount: number | null;
+  }>;
+};
+
+export type CollegeProgrammeSetting = CollegeProgrammesSettingsResponse["programmes"][number];
+
 export type CollegeProgrammeReportResponse = {
   college: {
     id: string;
