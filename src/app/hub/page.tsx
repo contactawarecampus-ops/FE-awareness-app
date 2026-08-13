@@ -62,6 +62,7 @@ export default async function AwarenessHubPage() {
       <ul className="flex flex-col gap-3">
         {courses.map((course) => {
           const available = course.action === "start_program";
+          const collegeLocked = course.action === "locked";
           const href = available ? "/learn" : undefined;
           const meta = courseMeta(course);
 
@@ -92,6 +93,7 @@ export default async function AwarenessHubPage() {
                     </h2>
                     <StatusPill
                       status={course.status}
+                      action={course.action}
                       enrolled={course.enrolled}
                     />
                   </div>
@@ -104,6 +106,12 @@ export default async function AwarenessHubPage() {
                       <Clock className="size-3.5" />~{meta.minutes} min
                     </span>
                   </div>
+                  {collegeLocked ? (
+                    <p className="text-[12.5px] text-subtle">
+                      Locked by your college — you can’t start or continue right
+                      now.
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
@@ -114,7 +122,7 @@ export default async function AwarenessHubPage() {
                 </span>
               ) : (
                 <span className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-border bg-muted px-5 text-[13.5px] font-medium text-subtle">
-                  Coming soon
+                  {collegeLocked ? "Locked" : "Coming soon"}
                 </span>
               )}
             </div>
@@ -142,11 +150,20 @@ export default async function AwarenessHubPage() {
 
 function StatusPill({
   status,
+  action,
   enrolled,
 }: {
   status: CoursesCatalogueResponse["courses"][number]["status"];
+  action: CoursesCatalogueResponse["courses"][number]["action"];
   enrolled: boolean;
 }) {
+  if (action === "locked") {
+    return (
+      <span className="rounded-full bg-apricot-soft px-2.5 py-1 text-[11px] font-semibold text-apricot-fg">
+        Locked by college
+      </span>
+    );
+  }
   if (status === "available") {
     return (
       <span className="rounded-full bg-mint px-2.5 py-1 text-[11px] font-semibold text-deep">

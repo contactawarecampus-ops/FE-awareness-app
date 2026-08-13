@@ -32,8 +32,20 @@ export async function PATCH(request: Request, context: RouteContext) {
     },
   );
   if (!result.ok) {
+    const details =
+      result.details &&
+      typeof result.details === "object" &&
+      !Array.isArray(result.details)
+        ? (result.details as Record<string, unknown>)
+        : null;
     return NextResponse.json(
-      { message: result.message },
+      {
+        message: result.message,
+        ...(typeof details?.code === "string" ? { code: details.code } : {}),
+        ...(typeof details?.enrolledStudentCount === "number"
+          ? { enrolledStudentCount: details.enrolledStudentCount }
+          : {}),
+      },
       { status: result.status },
     );
   }

@@ -234,7 +234,9 @@ export type CollegeProgrammesSettingsResponse = {
     slug: string;
     title: string;
     status: CollegeProgrammeStatus;
-    enabled: boolean;
+    visible: boolean;
+    locked: boolean;
+    enrolledStudentCount: number;
     estimatedMinutes: number | null;
     lessonCount: number | null;
   }>;
@@ -286,7 +288,7 @@ export type CoursesCatalogueResponse = {
     status: "available" | "coming_soon" | "locked";
     lessonCount: number | null;
     estimatedMinutes: number | null;
-    action: "start_program" | "coming_soon";
+    action: "start_program" | "coming_soon" | "locked";
     enrolled: boolean;
     isDefault: boolean;
   }>;
