@@ -1,30 +1,29 @@
 "use client";
 
-import { useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
 import { usePublicSessionCta } from "@/components/auth/use-public-session-cta";
 import { BrandLockup } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { scrollToHash } from "@/components/layout/hash-scroll";
 import { LanguageMenu } from "@/components/layout/language-menu";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 const nav = [
-  { href: "/#students", label: "For students" },
+  { href: "/about", label: "About" },
+  { href: "/#how-it-works", label: "How it works" },
   { href: "/#colleges", label: "For colleges" },
-  { href: "/about", label: "Our content" },
   { href: "/privacy", label: "Privacy" },
 ];
 
+const footerLinks = [
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "For Colleges" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/contact", label: "Contact" },
+];
 
 function SmoothNavLink({
   href,
@@ -38,8 +37,7 @@ function SmoothNavLink({
   const hashIndex = hrefStr.indexOf("#");
   const hash = hashIndex >= 0 ? hrefStr.slice(hashIndex + 1) : null;
   const isHomeHash =
-    hash != null &&
-    (hrefStr === `/#${hash}` || hrefStr === `#${hash}`);
+    hash != null && (hrefStr === `/#${hash}` || hrefStr === `#${hash}`);
 
   return (
     <Link
@@ -51,7 +49,6 @@ function SmoothNavLink({
           return;
         }
 
-        // Already on home — smooth-scroll without a full navigation glitch
         if (pathname === "/") {
           e.preventDefault();
           window.history.pushState(null, "", `/#${hash}`);
@@ -60,7 +57,6 @@ function SmoothNavLink({
           return;
         }
 
-        // Coming from another page — let Next route, HashScrollOnLoad finishes the scroll
         onNavigate?.();
       }}
       {...props}
@@ -72,22 +68,37 @@ function SmoothNavLink({
 
 export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const session = usePublicSessionCta();
   const signedIn =
     !session.loading &&
     (session.kind === "student" || session.kind === "college");
 
-  return (
-    <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <BrandLockup size="md" />
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-        <nav className="hidden items-center gap-7 md:flex">
+  return (
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b transition-colors",
+        scrolled
+          ? "border-border bg-canvas/90 backdrop-blur-md"
+          : "border-transparent bg-transparent",
+      )}
+    >
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
+        <BrandLockup size="sm" />
+
+        <nav className="hidden items-center gap-7 text-sm font-medium text-body md:flex">
           {nav.map((item) => (
             <SmoothNavLink
               key={item.href}
               href={item.href}
-              className="text-[13.5px] font-medium text-body transition-colors hover:text-ink"
+              className="transition-colors hover:text-ink"
             >
               {item.label}
             </SmoothNavLink>
@@ -95,12 +106,12 @@ export function PublicHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageMenu />
+          <LanguageMenu className="hidden md:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-body transition-colors hover:bg-mint/60 hover:text-ink" />
           {session.loading ? (
-            <div className="hidden h-9 w-28 animate-pulse rounded-lg bg-muted/60 sm:block" />
+            <div className="hidden h-9 w-28 animate-pulse rounded-lg bg-muted/60 md:block" />
           ) : signedIn ? (
             <Button
-              className="hidden sm:inline-flex"
+              className="hidden md:inline-flex"
               render={<Link href={session.href} />}
               nativeButton={false}
             >
@@ -110,14 +121,14 @@ export function PublicHeader() {
             <>
               <Button
                 variant="ghost"
-                className="hidden sm:inline-flex"
+                className="hidden md:inline-flex"
                 render={<Link href="/login" />}
                 nativeButton={false}
               >
                 Log in
               </Button>
               <Button
-                className="hidden sm:inline-flex"
+                className="hidden md:inline-flex"
                 render={<Link href="/register" />}
                 nativeButton={false}
               >
@@ -126,115 +137,124 @@ export function PublicHeader() {
             </>
           )}
 
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger className="inline-flex size-11 items-center justify-center rounded-xl border border-border md:hidden">
-              <Menu className="size-5" />
-              <span className="sr-only">Open menu</span>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[300px]">
-              <SheetHeader>
-                <SheetTitle>
-                  <BrandLockup size="sm" />
-                </SheetTitle>
-              </SheetHeader>
-              <div className="mt-6 flex flex-col gap-1 px-2">
-                {nav.map((item) => (
-                  <SmoothNavLink
-                    key={item.href}
-                    href={item.href}
-                    className="rounded-xl px-3 py-3 text-[15px] font-medium text-ink hover:bg-mint"
-                    onNavigate={() => setMenuOpen(false)}
-                  >
-                    {item.label}
-                  </SmoothNavLink>
-                ))}
-                {session.loading ? (
-                  <div className="mt-3 h-11 animate-pulse rounded-xl bg-muted/60" />
-                ) : signedIn ? (
-                  <Button
-                    className="mt-3"
-                    render={<Link href={session.href} />}
-                    nativeButton={false}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {session.label}
-                  </Button>
-                ) : (
-                  <>
-                    <SheetClose
-                      render={
-                        <Link
-                          href="/login"
-                          className="rounded-xl px-3 py-3 text-[15px] font-medium text-ink hover:bg-mint"
-                        />
-                      }
-                    >
-                      Log in
-                    </SheetClose>
-                    <Button
-                      className="mt-3"
-                      render={<Link href="/register" />}
-                      nativeButton={false}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      Start learning
-                    </Button>
-                  </>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink md:hidden"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span className="sr-only">Menu</span>
+            <div className="relative flex h-3.5 w-5 flex-col justify-between">
+              <span
+                className={cn(
+                  "block h-0.5 w-full origin-center bg-ink transition",
+                  menuOpen && "translate-y-[6px] rotate-45",
                 )}
-              </div>
-            </SheetContent>
-          </Sheet>
+              />
+              <span
+                className={cn(
+                  "block h-0.5 w-full bg-ink transition",
+                  menuOpen && "opacity-0",
+                )}
+              />
+              <span
+                className={cn(
+                  "block h-0.5 w-full origin-center bg-ink transition",
+                  menuOpen && "-translate-y-[6px] -rotate-45",
+                )}
+              />
+            </div>
+          </button>
         </div>
       </div>
+
+      {menuOpen ? (
+        <nav className="border-t border-border bg-canvas px-5 py-4 md:hidden">
+          <ul className="flex flex-col gap-1 text-sm font-medium">
+            {nav.map((item) => (
+              <li key={item.href}>
+                <SmoothNavLink
+                  href={item.href}
+                  className="block py-2 text-ink"
+                  onNavigate={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </SmoothNavLink>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+            <LanguageMenu className="inline-flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-body transition-colors hover:bg-mint/60 hover:text-ink" />
+            {session.loading ? (
+              <div className="h-11 animate-pulse rounded-xl bg-muted/60" />
+            ) : signedIn ? (
+              <Button
+                render={<Link href={session.href} />}
+                nativeButton={false}
+                onClick={() => setMenuOpen(false)}
+              >
+                {session.label}
+              </Button>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="py-2 text-sm font-medium text-ink"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Log in
+                </Link>
+                <Button
+                  render={<Link href="/register" />}
+                  nativeButton={false}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Start learning
+                </Button>
+              </>
+            )}
+          </div>
+        </nav>
+      ) : null}
     </header>
   );
 }
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border bg-card">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-10 md:flex-row">
-          <div className="max-w-xs">
-            <BrandLockup size="sm" />
-            <p className="mt-3 text-[12.5px] leading-relaxed text-subtle">
-              Breaking the taboo. Building awareness.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-14">
-            <FooterCol
-              title="Product"
-              links={[
-                ["For students", "/#students"],
-                ["For colleges", "/#colleges"],
-                ["Verify a certificate", "/verify"],
-              ]}
-            />
-            <FooterCol
-              title="Trust"
-              links={[
-                ["Privacy", "/privacy"],
-                ["Terms", "/terms"],
-                ["Medical disclaimer", "/about"],
-              ]}
-            />
-            <FooterCol
-              title="Company"
-              links={[
-                ["About", "/about"],
-                ["Contact", "/contact"],
-                ["Content review board", "/about"],
-              ]}
-            />
-          </div>
+    <footer className="border-t border-border bg-canvas">
+      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
+        <div>
+          <BrandLockup size="sm" />
+          <p className="mt-3 font-display text-sm font-bold text-ink">
+            Beyond the Classroom.
+          </p>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-subtle">
+            Student wellbeing · Awareness · Safety · Education
+          </p>
         </div>
-        <div className="flex gap-3 rounded-[11px] border border-destructive/30 bg-destructive/10 p-4">
-          <span className="mt-0.5 text-destructive">ⓘ</span>
-          <p className="text-[11.5px] leading-relaxed text-destructive">
+
+        <div className="flex flex-col gap-3 text-sm font-medium">
+          {footerLinks.map((item) => (
+            <SmoothNavLink
+              key={`${item.href}-${item.label}`}
+              href={item.href}
+              className="text-body transition-colors hover:text-ink"
+            >
+              {item.label}
+            </SmoothNavLink>
+          ))}
+        </div>
+      </div>
+      <div className="border-t border-border">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-5 sm:px-8">
+          <p className="text-xs text-subtle">
+            © {new Date().getFullYear()} AwareCampus. All rights reserved.
+          </p>
+          <p className="max-w-2xl text-[11px] leading-relaxed text-subtle">
             AwareCampus is educational. It does not diagnose conditions, provide
-            treatment, or replace a qualified clinician. HIV-related statistics
-            and all educational content are pending review by qualified
-            public-health professionals before public launch.
+            treatment, or replace a qualified clinician.
           </p>
         </div>
         <p className="text-[11.5px] text-subtle">
@@ -242,28 +262,5 @@ export function PublicFooter() {
         </p>
       </div>
     </footer>
-  );
-}
-
-function FooterCol({
-  title,
-  links,
-}: {
-  title: string;
-  links: [string, string][];
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span className="text-[11.5px] font-semibold text-ink">{title}</span>
-      {links.map(([label, href]) => (
-        <SmoothNavLink
-          key={href + label}
-          href={href}
-          className="text-[12.5px] text-subtle hover:text-verdant"
-        >
-          {label}
-        </SmoothNavLink>
-      ))}
-    </div>
   );
 }

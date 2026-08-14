@@ -77,7 +77,9 @@ export default function ContactPage() {
         <div className="grid size-14 place-items-center rounded-full bg-mint text-verdant">
           <Check className="size-7" />
         </div>
-        <h1 className="font-display text-[32px] text-ink">College registered.</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
+          College registered.
+        </h1>
         <p className="text-[15px] leading-relaxed text-body">
           We&apos;ll review your request and get in touch within two working
           days to activate your pilot. Once activated, you&apos;ll receive an
@@ -112,15 +114,15 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12 sm:px-6 lg:py-16">
-      <div className="flex flex-col gap-4">
-        <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-subtle">
+    <div className="mx-auto max-w-lg px-5 py-14 sm:px-8 sm:py-20">
+      <div className="flex flex-col">
+        <span className="text-sm font-bold uppercase tracking-[0.08em] text-verdant">
           For colleges
         </span>
-        <h1 className="font-display text-[36px] leading-tight text-ink sm:text-[40px]">
-          Start building a healthier campus.
+        <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+          Bring AwareCampus to your college.
         </h1>
-        <p className="text-[15px] leading-relaxed text-body">
+        <p className="mt-4 text-[15px] leading-relaxed text-body">
           Register your institution for a free AwareCampus pilot. We&apos;ll
           review and activate your college admin access — no procurement maze
           required.
