@@ -236,6 +236,7 @@ export type CollegeProgrammesSettingsResponse = {
     status: CollegeProgrammeStatus;
     visible: boolean;
     locked: boolean;
+    configurable: boolean;
     enrolledStudentCount: number;
     estimatedMinutes: number | null;
     lessonCount: number | null;
