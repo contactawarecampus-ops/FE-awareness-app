@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { COLLEGE_NAME, COURSE_TITLE } from "@/lib/data";
+import { COURSE_TITLE } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "How AwareCampus content is written, reviewed, and kept medically accurate for Indian campuses.",
+    "How AwareCampus programmes are written, governed, and kept educational for Indian campuses.",
 };
 
 const governance = [
@@ -19,12 +19,12 @@ const governance = [
   {
     title: "Reviewed before it ships",
     detail:
-      "Each module carries a review state and a named reviewer of record. Nothing goes live without sign-off.",
+      "Each module is reviewed before publication. Nothing goes live without sign-off. Named reviewers of record will be listed here as reviews are completed.",
   },
   {
     title: "Never diagnoses or treats",
     detail:
-      "AwareCampus educates. It does not replace a doctor, counsellor, or testing centre.",
+      "AwareCampus educates. It does not replace a doctor, counsellor, or testing centre. For urgent help, contact a qualified provider or call 1097.",
   },
   {
     title: "Updated when guidance changes",
@@ -41,25 +41,31 @@ export default function AboutPage() {
           About AwareCampus
         </span>
         <h1 className="font-display text-[36px] leading-tight text-ink sm:text-[44px]">
-          Health education that earns trust on campus.
+          A platform for structured student awareness programmes.
         </h1>
         <p className="max-w-2xl text-[16px] leading-relaxed text-body">
-          AwareCampus is a privacy-first course on HIV, sexual health, consent and
-          stigma — built for Indian colleges starting in Karnataka. Students
-          learn privately; colleges see aggregate outcomes, not personal
-          details.
+          AwareCampus helps colleges run private, measurable awareness
+          programmes — starting in Karnataka. Students learn privately; colleges
+          see aggregate outcomes, not personal details. First programme:{" "}
+          <span className="font-semibold text-ink">HIV &amp; Sexual Health.</span>
         </p>
       </div>
 
       <section className="mt-10 flex flex-col gap-4 rounded-[20px] border border-border bg-card p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink">The course</h2>
+        <h2 className="text-lg font-semibold text-ink">First programme</h2>
         <p className="text-[15px] leading-relaxed text-body">
-          <strong className="font-semibold text-ink">{COURSE_TITLE}</strong> is
-          a four-module programme (~45 minutes) offered through partner
-          institutions like {COLLEGE_NAME}. Students who complete it receive a
-          verifiable certificate.
+          <strong className="font-semibold text-ink">{COURSE_TITLE}</strong> is a
+          four-module programme (~45 minutes) offered through partner colleges.
+          Students who complete it receive a verifiable certificate.
         </p>
-        <Button variant="outline" className="mt-1 w-fit rounded-xl" render={<Link href="/register" />} nativeButton={false}>Start learning</Button>
+        <Button
+          variant="outline"
+          className="mt-1 w-fit rounded-xl"
+          render={<Link href="/register" />}
+          nativeButton={false}
+        >
+          Start learning
+        </Button>
       </section>
 
       <section className="mt-8 flex flex-col gap-5">
@@ -91,16 +97,22 @@ export default function AboutPage() {
       <section className="mt-10 flex flex-col gap-5 rounded-[20px] bg-mint p-6 sm:p-8">
         <h2 className="text-lg font-semibold text-ink">Get in touch</h2>
         <p className="text-[15px] leading-relaxed text-body">
-          Questions about bringing AwareCampus to your campus, or about the content
-          itself? Write to us directly.
+          Questions about bringing AwareCampus to your campus, or about the
+          content itself? Write to us directly.
         </p>
         <div className="flex flex-col gap-3">
           <ContactRow
-            email="contact.awarecampus@gmail.com"
+            email="hello@awarecampus.com"
             label="Campus partnerships, content & general questions"
           />
         </div>
-        <Button className="mt-1 h-12 min-h-12 w-fit rounded-xl px-6 text-[15px]" render={<Link href="/contact" />} nativeButton={false}>Contact form</Button>
+        <Button
+          className="mt-1 h-12 min-h-12 w-fit rounded-xl px-6 text-[15px]"
+          render={<Link href="/contact" />}
+          nativeButton={false}
+        >
+          Request a free pilot
+        </Button>
       </section>
     </div>
   );

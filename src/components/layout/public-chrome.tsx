@@ -19,12 +19,11 @@ import {
 } from "@/components/ui/sheet";
 
 const nav = [
-  { href: "/#students", label: "For students" },
-  { href: "/#colleges", label: "For colleges" },
-  { href: "/about", label: "Our content" },
-  { href: "/privacy", label: "Privacy" },
+  { href: "/students", label: "For students" },
+  { href: "/colleges", label: "For colleges" },
+  { href: "/verify", label: "Verify a certificate" },
+  { href: "/contact", label: "Contact" },
 ];
-
 
 function SmoothNavLink({
   href,
@@ -51,7 +50,6 @@ function SmoothNavLink({
           return;
         }
 
-        // Already on home — smooth-scroll without a full navigation glitch
         if (pathname === "/") {
           e.preventDefault();
           window.history.pushState(null, "", `/#${hash}`);
@@ -60,7 +58,6 @@ function SmoothNavLink({
           return;
         }
 
-        // Coming from another page — let Next route, HashScrollOnLoad finishes the scroll
         onNavigate?.();
       }}
       {...props}
@@ -198,15 +195,16 @@ export function PublicFooter() {
           <div className="max-w-xs">
             <BrandLockup size="sm" />
             <p className="mt-3 text-[12.5px] leading-relaxed text-subtle">
-              Breaking the taboo. Building awareness.
+              Structured student awareness programmes for Indian campuses.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-14">
             <FooterCol
               title="Product"
               links={[
-                ["For students", "/#students"],
-                ["For colleges", "/#colleges"],
+                ["For students", "/students"],
+                ["For colleges", "/colleges"],
+                ["Sample report", "/sample-report"],
                 ["Verify a certificate", "/verify"],
               ]}
             />
@@ -215,29 +213,29 @@ export function PublicFooter() {
               links={[
                 ["Privacy", "/privacy"],
                 ["Terms", "/terms"],
-                ["Medical disclaimer", "/about"],
+                ["About", "/about"],
               ]}
             />
             <FooterCol
               title="Company"
               links={[
-                ["About", "/about"],
                 ["Contact", "/contact"],
-                ["Content review board", "/about"],
+                ["Request a free pilot", "/contact"],
+                ["Content & governance", "/about"],
               ]}
             />
           </div>
         </div>
-        <div className="flex gap-3 rounded-[11px] border border-destructive/30 bg-destructive/10 p-4">
-          <span className="mt-0.5 text-destructive">ⓘ</span>
-          <p className="text-[11.5px] leading-relaxed text-destructive">
+        <div className="flex gap-3 rounded-[11px] border border-border bg-canvas p-4">
+          <span className="mt-0.5 text-subtle">ⓘ</span>
+          <p className="text-[11.5px] leading-relaxed text-subtle">
             AwareCampus is educational. It does not diagnose conditions, provide
-            treatment, or replace a qualified clinician. HIV-related statistics
-            and all educational content are pending review by qualified
-            public-health professionals before public launch.
+            treatment, or replace a qualified clinician. If you need urgent help,
+            contact a qualified health provider or call India&apos;s national AIDS
+            helpline 1097.
           </p>
         </div>
-        <p className="text-[11.5px] text-subtle">
+        <p className="text-[11.5px] text-subtle" suppressHydrationWarning>
           © {new Date().getFullYear()} AwareCampus. All rights reserved.
         </p>
       </div>

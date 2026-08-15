@@ -83,10 +83,10 @@ export default function ContactPage() {
           days to activate your pilot. Once activated, you&apos;ll receive an
           email to set your password. For urgent questions, email{" "}
           <a
-            href="mailto:contact.awarecampus@gmail.com"
+            href="mailto:hello@awarecampus.com"
             className="font-medium text-verdant hover:underline"
           >
-            contact.awarecampus@gmail.com
+            hello@awarecampus.com
           </a>
           .
         </p>
@@ -118,7 +118,7 @@ export default function ContactPage() {
           For colleges
         </span>
         <h1 className="font-display text-[36px] leading-tight text-ink sm:text-[40px]">
-          Start building a healthier campus.
+          Request a free pilot.
         </h1>
         <p className="text-[15px] leading-relaxed text-body">
           Register your institution for a free AwareCampus pilot. We&apos;ll
@@ -150,7 +150,7 @@ export default function ContactPage() {
             id="college"
             name="college"
             required
-            placeholder="Demo College of Karnataka"
+            placeholder="Your college name"
             className={fieldClass}
             disabled={pending}
           />
@@ -240,10 +240,10 @@ export default function ContactPage() {
         {" · "}
         Need help? Email us on{" "}
         <a
-          href="mailto:contact.awarecampus@gmail.com"
+          href="mailto:hello@awarecampus.com"
           className="font-medium text-verdant hover:underline"
         >
-          contact.awarecampus@gmail.com
+          hello@awarecampus.com
         </a>
       </p>
     </div>

@@ -122,7 +122,7 @@ const SECTIONS: {
     title: "Contact",
     icon: "file",
     body: [
-      "Questions about these Terms: contact.awarecampus@gmail.com",
+      "Questions about these Terms: hello@awarecampus.com",
     ],
   },
 ];
@@ -197,10 +197,10 @@ export default function TermsPage() {
                     >
                       Questions about these Terms:{" "}
                       <a
-                        href="mailto:contact.awarecampus@gmail.com"
+                        href="mailto:hello@awarecampus.com"
                         className="font-medium text-verdant hover:underline"
                       >
-                        contact.awarecampus@gmail.com
+                        hello@awarecampus.com
                       </a>
                     </p>
                   );

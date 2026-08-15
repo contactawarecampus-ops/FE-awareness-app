@@ -5,13 +5,13 @@ const RECENT_CERTS = [
   {
     id: "AC-2026-000001",
     student: "Ananya Rao",
-    college: "Demo College of Karnataka",
+    college: "Sample College",
     issued: "11 Mar 2026",
   },
   {
     id: "AC-2026-000014",
     student: "Meera Iyer",
-    college: "Demo College of Karnataka",
+    college: "Sample College",
     issued: "10 Mar 2026",
   },
   {
@@ -23,7 +23,7 @@ const RECENT_CERTS = [
   {
     id: "AC-2026-000112",
     student: "Sneha Patil",
-    college: "Demo College of Karnataka",
+    college: "Sample College",
     issued: "8 Mar 2026",
   },
   {
