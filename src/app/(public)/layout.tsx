@@ -18,7 +18,7 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="landing-shell flex min-h-dvh flex-col bg-white">
       <HashScrollOnLoad />
       <PublicHeader />
       <main className="flex-1">{children}</main>

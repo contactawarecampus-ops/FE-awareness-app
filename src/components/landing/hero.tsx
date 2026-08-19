@@ -1,39 +1,202 @@
-import { BrandLockup } from "@/components/brand/logo";
-import { HeroAuthCtas } from "@/components/layout/hero-auth-ctas";
+"use client";
+
+import Link from "next/link";
+import {
+  ArrowRight,
+  Building2,
+  GraduationCap,
+  Lock,
+  Shield,
+} from "lucide-react";
+import { usePublicSessionCta } from "@/components/auth/use-public-session-cta";
+import { cn } from "@/lib/utils";
 
 export function Hero() {
-  return (
-    <section className="relative overflow-hidden">
-      <div className="relative mx-auto grid max-w-5xl gap-12 px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:grid-cols-2 lg:items-center lg:gap-16">
-        <div>
-          <p className="animate-fade-up text-sm font-bold uppercase tracking-[0.08em] text-verdant">
-            Aware Campus
-          </p>
-          <h1 className="animate-fade-up delay-1 mt-4 font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ink sm:text-5xl md:text-[3.5rem]">
-            Beyond the Classroom.
-          </h1>
-          <p className="animate-fade-up delay-1 mt-3 font-display text-xl font-semibold leading-snug text-ink sm:text-2xl">
-            Building healthier, safer, more aware campuses.
-          </p>
-          <p className="animate-fade-up delay-2 mt-5 max-w-md text-base leading-[1.6] text-body sm:text-[16px]">
-            A student wellbeing platform helping colleges educate, protect, and
-            empower students beyond academics.
-          </p>
-          <div className="animate-fade-up delay-3 mt-8">
-            <HeroAuthCtas />
-          </div>
-        </div>
+  const session = usePublicSessionCta();
+  const signedIn =
+    !session.loading &&
+    (session.kind === "student" || session.kind === "college");
 
-        <div className="animate-fade-in delay-2 flex flex-col items-center justify-center rounded-3xl border border-border bg-mint px-6 py-14 sm:py-16">
-          <BrandLockup size="lg" href={false} />
-          <p className="mt-8 font-display text-lg font-bold text-ink sm:text-xl">
-            Beyond the Classroom.
+  return (
+    <section className="relative -mt-16 overflow-hidden bg-deep pt-16 text-white">
+      <div className="mx-auto max-w-4xl px-5 pb-14 pt-14 text-center sm:px-8 sm:pb-16 sm:pt-16">
+        <p className="animate-fade-up inline-flex rounded-full border border-white/35 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white">
+          Beyond the classroom
+        </p>
+
+        {session.loading ? (
+          <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-4">
+            <div className="h-12 w-full max-w-lg animate-pulse rounded-xl bg-white/10" />
+            <div className="h-12 w-full max-w-md animate-pulse rounded-xl bg-white/10" />
+            <div className="h-16 w-full max-w-xl animate-pulse rounded-xl bg-white/10" />
+          </div>
+        ) : signedIn ? (
+          <SignedInCopy kind={session.kind} />
+        ) : (
+          <GuestCopy />
+        )}
+
+        <div className="animate-fade-in delay-2 mx-auto mt-10 max-w-3xl">
+          {session.loading ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="h-36 animate-pulse rounded-2xl bg-white/10" />
+              <div className="h-36 animate-pulse rounded-2xl bg-white/10" />
+            </div>
+          ) : signedIn ? (
+            <WelcomeCard
+              href={session.href}
+              label={
+                session.kind === "college"
+                  ? "Go to College Dashboard"
+                  : "Go to Student Dashboard"
+              }
+            />
+          ) : (
+            <RoleCards />
+          )}
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-5 py-4 sm:flex-row sm:justify-between sm:px-8">
+          <p className="flex items-center gap-2 text-[12.5px] text-white/80">
+            <Lock className="size-3.5 shrink-0" aria-hidden />
+            Privacy Comes First.
           </p>
-          <p className="mt-1 text-[13px] text-subtle">
-            The layer of education beyond the degree
+          <p className="flex items-center gap-2 text-[12.5px] text-white/80">
+            <Shield className="size-3.5 shrink-0" aria-hidden />
+            Designed to protect every student&apos;s privacy.
           </p>
+          <span className="inline-flex rounded-full bg-black/25 px-3 py-1 text-[11px] font-semibold text-white">
+            100% Private &amp; Anonymous.
+          </span>
         </div>
       </div>
     </section>
+  );
+}
+
+function GuestCopy() {
+  return (
+    <>
+      <h1 className="animate-fade-up delay-1 mx-auto mt-7 max-w-3xl font-display text-[2.15rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-[3.4rem]">
+        Building healthier, safer, and more{" "}
+        <span className="text-mint">aware campuses.</span>
+      </h1>
+      <p className="animate-fade-up delay-2 mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base">
+        AwareCampus helps colleges run meaningful awareness programs while
+        giving students a private, simple way to learn and grow.
+      </p>
+    </>
+  );
+}
+
+function SignedInCopy({ kind }: { kind: "student" | "college" }) {
+  return (
+    <>
+      <h1 className="animate-fade-up delay-1 mx-auto mt-7 max-w-3xl font-display text-[2.15rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl">
+        Welcome back 👋
+      </h1>
+      <p className="animate-fade-up delay-2 mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base">
+        {kind === "college"
+          ? "Build a healthier, more aware campus."
+          : "Continue your journey beyond the classroom."}
+      </p>
+    </>
+  );
+}
+
+function RoleCards() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <RoleCard
+        href="/login"
+        title="I’m a Student"
+        body="Join programs, learn at your own pace, and grow beyond your degree."
+        icon={GraduationCap}
+        tone="student"
+      />
+      <RoleCard
+        href="/college/login"
+        title="I’m College Staff"
+        body="Create programs, engage students, and track campus impact with insights."
+        icon={Building2}
+        tone="college"
+      />
+    </div>
+  );
+}
+
+function RoleCard({
+  href,
+  title,
+  body,
+  icon: Icon,
+  tone,
+}: {
+  href: string;
+  title: string;
+  body: string;
+  icon: typeof GraduationCap;
+  tone: "student" | "college";
+}) {
+  const student = tone === "student";
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-4 rounded-2xl bg-white p-5 text-left shadow-[0_18px_40px_rgba(0,0,0,0.18)] transition-transform hover:scale-[1.01]"
+    >
+      <span
+        className={cn(
+          "grid size-12 shrink-0 place-items-center rounded-full",
+          student ? "bg-mint text-verdant" : "bg-privacy-soft text-privacy",
+        )}
+      >
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span
+          className={cn(
+            "block font-display text-[16px] font-bold",
+            student ? "text-verdant" : "text-privacy",
+          )}
+        >
+          {title}
+        </span>
+        <span className="mt-1 block text-[13px] leading-snug text-body">
+          {body}
+        </span>
+      </span>
+      <span
+        className={cn(
+          "grid size-10 shrink-0 place-items-center rounded-full text-white transition-transform group-hover:translate-x-0.5",
+          student ? "bg-deep" : "bg-privacy",
+        )}
+        aria-hidden
+      >
+        <ArrowRight className="size-4" />
+      </span>
+    </Link>
+  );
+}
+
+function WelcomeCard({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="group mx-auto flex max-w-lg items-center gap-4 rounded-2xl bg-white p-5 text-left shadow-[0_18px_40px_rgba(0,0,0,0.18)] transition-transform hover:scale-[1.01]"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-[16px] font-bold text-verdant">
+          Continue where you left off.
+        </span>
+        <span className="mt-1 block text-[13px] leading-snug text-body">
+          {label}
+        </span>
+      </span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-deep text-white transition-transform group-hover:translate-x-0.5">
+        <ArrowRight className="size-4" aria-hidden />
+      </span>
+    </Link>
   );
 }

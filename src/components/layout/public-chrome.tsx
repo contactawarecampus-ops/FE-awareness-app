@@ -10,12 +10,29 @@ import { scrollToHash } from "@/components/layout/hash-scroll";
 import { LanguageMenu } from "@/components/layout/language-menu";
 import { cn } from "@/lib/utils";
 
-const nav = [
-  { href: "/about", label: "About" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#colleges", label: "For colleges" },
-  { href: "/privacy", label: "Privacy" },
-];
+type NavKind = "guest" | "student" | "college";
+
+function publicNav(kind: NavKind) {
+  const start = [
+    { href: "/about", label: "About" },
+    { href: "/#how-it-works", label: "How it works" },
+  ];
+  if (kind === "guest") {
+    return [
+      { href: "/#how-it-works", label: "Programs" },
+      { href: "/#colleges", label: "For colleges" },
+      { href: "/privacy", label: "Privacy" },
+    ];
+  }
+  return [
+    ...start,
+    {
+      href: kind === "college" ? "/college/programmes" : "/hub",
+      label: "Programmes",
+    },
+    { href: "/privacy", label: "Privacy" },
+  ];
+}
 
 const footerLinks = [
   { href: "/about", label: "About" },
@@ -69,10 +86,16 @@ function SmoothNavLink({
 export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
   const session = usePublicSessionCta();
   const signedIn =
     !session.loading &&
     (session.kind === "student" || session.kind === "college");
+  const nav = publicNav(
+    session.loading || session.kind === "guest" ? "guest" : session.kind,
+  );
+  const onHome = pathname === "/";
+  const light = onHome && !scrolled && !menuOpen;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -85,20 +108,28 @@ export function PublicHeader() {
     <header
       className={cn(
         "sticky top-0 z-50 border-b transition-colors",
-        scrolled
-          ? "border-border bg-canvas/90 backdrop-blur-md"
-          : "border-transparent bg-transparent",
+        light
+          ? "border-transparent bg-transparent"
+          : "border-border bg-white/90 backdrop-blur-md",
       )}
     >
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-        <BrandLockup size="sm" />
+        <BrandLockup size="sm" theme={light ? "college" : "default"} />
 
-        <nav className="hidden items-center gap-7 text-sm font-medium text-body md:flex">
+        <nav
+          className={cn(
+            "hidden items-center gap-7 text-sm font-medium md:flex",
+            light ? "text-white/90" : "text-body",
+          )}
+        >
           {nav.map((item) => (
             <SmoothNavLink
               key={item.href}
               href={item.href}
-              className="transition-colors hover:text-ink"
+              className={cn(
+                "transition-colors",
+                light ? "hover:text-white" : "hover:text-ink",
+              )}
             >
               {item.label}
             </SmoothNavLink>
@@ -106,40 +137,54 @@ export function PublicHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageMenu className="hidden md:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-body transition-colors hover:bg-mint/60 hover:text-ink" />
+          <LanguageMenu
+            className={cn(
+              "hidden md:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium transition-colors",
+              light
+                ? "text-white/90 hover:bg-white/10 hover:text-white"
+                : "text-body hover:bg-mint/60 hover:text-ink",
+            )}
+          />
           {session.loading ? (
-            <div className="hidden h-9 w-28 animate-pulse rounded-lg bg-muted/60 md:block" />
+            <div
+              className={cn(
+                "hidden h-9 w-20 animate-pulse rounded-full md:block",
+                light ? "bg-white/20" : "bg-muted/60",
+              )}
+            />
           ) : signedIn ? (
             <Button
-              className="hidden md:inline-flex"
+              className={cn(
+                "hidden rounded-full md:inline-flex",
+                light &&
+                  "border-transparent bg-white text-deep hover:bg-white/90",
+              )}
               render={<Link href={session.href} />}
               nativeButton={false}
             >
               {session.label}
             </Button>
           ) : (
-            <>
-              <Button
-                variant="ghost"
-                className="hidden md:inline-flex"
-                render={<Link href="/login" />}
-                nativeButton={false}
-              >
-                Log in
-              </Button>
-              <Button
-                className="hidden md:inline-flex"
-                render={<Link href="/register" />}
-                nativeButton={false}
-              >
-                Start learning
-              </Button>
-            </>
+            <Button
+              className={cn(
+                "hidden rounded-full md:inline-flex",
+                light
+                  ? "border-transparent bg-white text-deep hover:bg-white/90"
+                  : undefined,
+              )}
+              render={<Link href="/login" />}
+              nativeButton={false}
+            >
+              Sign in
+            </Button>
           )}
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink md:hidden"
+            className={cn(
+              "inline-flex h-10 w-10 items-center justify-center rounded-lg md:hidden",
+              light ? "text-white" : "text-ink",
+            )}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
@@ -148,19 +193,22 @@ export function PublicHeader() {
             <div className="relative flex h-3.5 w-5 flex-col justify-between">
               <span
                 className={cn(
-                  "block h-0.5 w-full origin-center bg-ink transition",
+                  "block h-0.5 w-full origin-center transition",
+                  light ? "bg-white" : "bg-ink",
                   menuOpen && "translate-y-[6px] rotate-45",
                 )}
               />
               <span
                 className={cn(
-                  "block h-0.5 w-full bg-ink transition",
+                  "block h-0.5 w-full transition",
+                  light ? "bg-white" : "bg-ink",
                   menuOpen && "opacity-0",
                 )}
               />
               <span
                 className={cn(
-                  "block h-0.5 w-full origin-center bg-ink transition",
+                  "block h-0.5 w-full origin-center transition",
+                  light ? "bg-white" : "bg-ink",
                   menuOpen && "-translate-y-[6px] -rotate-45",
                 )}
               />
@@ -197,22 +245,14 @@ export function PublicHeader() {
                 {session.label}
               </Button>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="py-2 text-sm font-medium text-ink"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Log in
-                </Link>
-                <Button
-                  render={<Link href="/register" />}
-                  nativeButton={false}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Start learning
-                </Button>
-              </>
+              <Button
+                className="rounded-full"
+                render={<Link href="/login" />}
+                nativeButton={false}
+                onClick={() => setMenuOpen(false)}
+              >
+                Sign in
+              </Button>
             )}
           </div>
         </nav>

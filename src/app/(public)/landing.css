@@ -44,3 +44,12 @@
     animation: none;
   }
 }
+
+/* Landing-only: cream canvas → pure white. Student/college apps keep #F7F5F1. */
+.landing-shell {
+  --canvas: #ffffff;
+  --color-canvas: #ffffff;
+  --background: #ffffff;
+  --muted: #f4f4f5;
+  background-color: #ffffff;
+}
