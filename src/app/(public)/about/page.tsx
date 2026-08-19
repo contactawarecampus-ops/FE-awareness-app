@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/landing/page-intro";
 import { Button } from "@/components/ui/button";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "About",
@@ -72,10 +73,10 @@ export default function AboutPage() {
           content itself?
         </p>
         <a
-          href="mailto:contact.awarecampus@gmail.com"
+          href={CONTACT_MAILTO}
           className="mt-3 inline-block text-[15px] font-medium text-verdant underline-offset-4 hover:underline"
         >
-          contact.awarecampus@gmail.com
+          {CONTACT_EMAIL}
         </a>
         <div className="mt-6">
           <Button

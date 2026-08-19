@@ -80,8 +80,10 @@ function GuestCopy() {
   return (
     <>
       <h1 className="animate-fade-up delay-1 mx-auto mt-7 max-w-3xl font-display text-[2.15rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-[3.4rem]">
-        Building healthier, safer, and more{" "}
-        <span className="text-mint">aware campuses.</span>
+        Building{" "}
+        <span className="text-[#8FCDB8]">healthier</span>,{" "}
+        <span className="text-[#7EB8F7]">safer</span>, and more{" "}
+        <span className="text-[#C4B5FD]">aware</span> campuses.
       </h1>
       <p className="animate-fade-up delay-2 mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base">
         AwareCampus helps colleges run meaningful awareness programs while

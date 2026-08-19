@@ -4,46 +4,36 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { toast } from "sonner";
-import { CountryCodePicker } from "@/components/forms/country-code-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api/client";
-import {
-  DEFAULT_DIAL_COUNTRY,
-  type DialCountry,
-} from "@/lib/countries/dial-codes";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 import {
+  contactMessageSchema,
   firstZodError,
-  registerCollegeSchema,
 } from "@/lib/security/validation";
 
 const fieldClass =
-  "h-12 min-h-12 rounded-xl border-border bg-card px-4 text-[15px]";
+  "h-12 min-h-12 rounded-xl border-border bg-white px-4 text-[15px] text-black";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [country, setCountry] = useState<DialCountry>(DEFAULT_DIAL_COUNTRY);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
 
     const form = new FormData(e.currentTarget);
-    const national = String(form.get("phoneNumber") ?? "")
-      .trim()
-      .replace(/[^\d]/g, "");
-    const contactPhone = `${country.dial} ${national}`.trim();
-
-    const parsed = registerCollegeSchema.safeParse({
-      contactName: form.get("name"),
-      collegeName: form.get("college"),
-      workEmail: form.get("email"),
-      contactPhone,
+    const college = String(form.get("college") ?? "").trim();
+    const parsed = contactMessageSchema.safeParse({
+      name: form.get("name"),
+      email: form.get("email"),
+      college: college || undefined,
       message: form.get("message"),
     });
 
@@ -54,8 +44,8 @@ export default function ContactPage() {
 
     setPending(true);
     try {
-      await api.post<{ message: string; registered: boolean }>(
-        "/api/college/register",
+      await api.post<{ message: string; sent: boolean }>(
+        "/api/contact",
         parsed.data,
       );
       setSubmitted(true);
@@ -63,7 +53,7 @@ export default function ContactPage() {
       const message =
         err instanceof ApiError
           ? err.message
-          : "Unable to register. Please try again.";
+          : "Unable to send your message. Please try again.";
       setError(message);
       toast.error(message);
     } finally {
@@ -73,141 +63,104 @@ export default function ContactPage() {
 
   if (submitted) {
     return (
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-6 px-4 py-16 text-center sm:px-6">
+      <div className="mx-auto flex max-w-lg flex-col items-center gap-6 bg-white px-4 py-16 text-center text-black sm:px-6">
         <div className="grid size-14 place-items-center rounded-full bg-mint text-verdant">
           <Check className="size-7" />
         </div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
-          College registered.
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-black">
+          Message sent.
         </h1>
-        <p className="text-[15px] leading-relaxed text-body">
-          We&apos;ll review your request and get in touch within two working
-          days to activate your pilot. Once activated, you&apos;ll receive an
-          email to set your password. For urgent questions, email{" "}
+        <p className="text-[15px] leading-relaxed text-black/70">
+          Thanks for writing in. We will reply to your email. You can also reach
+          us directly at{" "}
           <a
-            href="mailto:contact.awarecampus@gmail.com"
+            href={CONTACT_MAILTO}
             className="font-medium text-verdant hover:underline"
           >
-            contact.awarecampus@gmail.com
+            {CONTACT_EMAIL}
           </a>
           .
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button
-            variant="outline"
-            className="h-12 min-h-12 rounded-xl"
-            render={<Link href="/" />}
-            nativeButton={false}
-          >
-            Back to home
-          </Button>
-          <Button
-            className="h-12 min-h-12 rounded-xl"
-            render={<Link href="/college/login" />}
-            nativeButton={false}
-          >
-            Staff login
-          </Button>
-        </div>
+        <Button
+          variant="outline"
+          className="h-12 min-h-12 rounded-xl"
+          render={<Link href="/" />}
+          nativeButton={false}
+        >
+          Back to home
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-lg px-5 py-14 sm:px-8 sm:py-20">
-      <div className="flex flex-col">
-        <span className="text-sm font-bold uppercase tracking-[0.08em] text-verdant">
-          For colleges
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
-          Bring AwareCampus to your college.
-        </h1>
-        <p className="mt-4 text-[15px] leading-relaxed text-body">
-          Register your institution for a free AwareCampus pilot. We&apos;ll
-          review and activate your college admin access — no procurement maze
-          required.
-        </p>
-      </div>
+    <div className="mx-auto max-w-lg bg-white px-5 py-14 text-black sm:px-8 sm:py-20">
+      <p className="text-sm font-bold uppercase tracking-[0.08em] text-verdant">
+        Contact
+      </p>
+      <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+        Get in touch.
+      </h1>
+      <p className="mt-4 text-[15px] leading-relaxed text-black/70">
+        Questions about AwareCampus, privacy, or bringing the programme to your
+        campus? Send a message and we will get back to you.
+      </p>
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="name" className="text-[14px] text-ink">
+          <Label htmlFor="name" className="text-[14px] text-black">
             Your name
           </Label>
           <Input
             id="name"
             name="name"
             required
-            placeholder="Dr. Priya Sharma"
+            placeholder="Your name"
             className={fieldClass}
             disabled={pending}
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="college" className="text-[14px] text-ink">
-            College / institution
-          </Label>
-          <Input
-            id="college"
-            name="college"
-            required
-            placeholder="Demo College of Karnataka"
-            className={fieldClass}
-            disabled={pending}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email" className="text-[14px] text-ink">
-            Work email
+          <Label htmlFor="email" className="text-[14px] text-black">
+            Email
           </Label>
           <Input
             id="email"
             name="email"
             type="email"
             required
-            placeholder="dean@college.edu"
+            placeholder="you@college.edu"
             className={fieldClass}
             disabled={pending}
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="phoneNumber" className="text-[14px] text-ink">
-            College contact number
+          <Label htmlFor="college" className="text-[14px] text-black">
+            College / institution{" "}
+            <span className="font-normal text-black/45">(optional)</span>
           </Label>
-          <div className="flex gap-2">
-            <CountryCodePicker
-              valueIso={country.iso}
-              onChange={setCountry}
-              disabled={pending}
-            />
-            <Input
-              id="phoneNumber"
-              name="phoneNumber"
-              type="tel"
-              required
-              inputMode="numeric"
-              autoComplete="tel-national"
-              placeholder="98765 43210"
-              className={cn(fieldClass, "min-w-0 flex-1")}
-              disabled={pending}
-            />
-          </div>
+          <Input
+            id="college"
+            name="college"
+            placeholder="If you are writing from a college"
+            className={fieldClass}
+            disabled={pending}
+          />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="message" className="text-[14px] text-ink">
+          <Label htmlFor="message" className="text-[14px] text-black">
             Message
           </Label>
           <Textarea
             id="message"
             name="message"
             required
-            rows={4}
-            placeholder="We'd like to pilot AwareCampus with our nursing cohort this semester…"
-            className={cn(fieldClass, "min-h-[120px] py-3")}
+            rows={5}
+            placeholder="How can we help?"
+            className={cn(fieldClass, "min-h-[140px] py-3")}
             disabled={pending}
           />
         </div>
@@ -224,29 +177,25 @@ export default function ContactPage() {
         <Button
           type="submit"
           disabled={pending}
-          className="mt-1 h-12 min-h-12 rounded-xl text-[15px] shadow-[0_4px_16px_rgba(27,107,87,0.26)]"
+          className="mt-1 h-12 min-h-12 rounded-xl text-[15px]"
         >
-          {pending ? "Registering…" : "Register your college"}
+          {pending ? "Sending…" : "Send message"}
           <ArrowRight data-icon="inline-end" />
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[13px] text-subtle">
-        Already activated?{" "}
-        <Link
-          href="/college/login"
-          className="font-medium text-verdant hover:underline"
-        >
-          Staff login
-        </Link>
-        {" · "}
-        Need help? Email us on{" "}
+      <p className="mt-6 text-center text-[13px] text-black/55">
+        Or email us at{" "}
         <a
-          href="mailto:contact.awarecampus@gmail.com"
+          href={CONTACT_MAILTO}
           className="font-medium text-verdant hover:underline"
         >
-          contact.awarecampus@gmail.com
+          {CONTACT_EMAIL}
         </a>
+        {" · "}
+        <Link href="/for-colleges" className="font-medium text-verdant hover:underline">
+          Register your college
+        </Link>
       </p>
     </div>
   );

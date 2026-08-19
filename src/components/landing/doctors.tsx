@@ -2,14 +2,14 @@ import { ImageIcon } from "lucide-react";
 import Image from "next/image";
 
 const reviewers = [
-  { name: "Dr.Sudhayyy", specialty: "Public Health" },
+  { name: "Dr.Sudhay", specialty: "Public Health" },
   {
     name: "Dr.Nivin",
     specialty: "General Medicine",
     photo: "/images/doctors/drNivin-profile-image.png",
   },
-  { name: "Dr.Sudhayyy", specialty: "Adolescent Medicine" },
-  { name: "Dr.Sudhayyy", specialty: "Mental Wellbeing" },
+  { name: "Dr.Rohit Richard", specialty: "Adolescent Medicine" },
+  { name: "Dr.Karthik Shetty", specialty: "Mental Wellbeing" },
 ] as const;
 
 export function Doctors() {

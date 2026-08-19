@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Instagram, Linkedin, Mail, ShieldCheck } from "lucide-react";
 import { usePublicSessionCta } from "@/components/auth/use-public-session-cta";
 import { BrandLockup } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { scrollToHash } from "@/components/layout/hash-scroll";
 import { LanguageMenu } from "@/components/layout/language-menu";
+import {
+  CONTACT_MAILTO,
+  INSTAGRAM_URL,
+  LINKEDIN_URL,
+} from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
 type NavKind = "guest" | "student" | "college";
@@ -19,8 +25,8 @@ function publicNav(kind: NavKind) {
   ];
   if (kind === "guest") {
     return [
-      { href: "/#how-it-works", label: "Programs" },
-      { href: "/#colleges", label: "For colleges" },
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/#colleges", label: "Built for Colleges" },
       { href: "/privacy", label: "Privacy" },
     ];
   }
@@ -36,7 +42,7 @@ function publicNav(kind: NavKind) {
 
 const footerLinks = [
   { href: "/about", label: "About" },
-  { href: "/contact", label: "For Colleges" },
+  { href: "/for-colleges", label: "For Colleges" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/contact", label: "Contact" },
@@ -263,8 +269,45 @@ export function PublicHeader() {
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border bg-canvas">
-      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
+    <footer className="border-t border-border bg-white">
+      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          Stay Connected
+          <span className="mt-2 block h-1 w-16 rounded-full bg-verdant" aria-hidden />
+        </h2>
+        <p className="mt-4 text-[15px] leading-relaxed text-body">
+          Together, let&apos;s build awareness for a safer tomorrow.
+        </p>
+
+        <div className="mt-6 flex items-center gap-3">
+          <SocialLink href={LINKEDIN_URL} label="AwareCampus on LinkedIn">
+            <Linkedin className="size-4" />
+          </SocialLink>
+          <SocialLink href={INSTAGRAM_URL} label="AwareCampus on Instagram">
+            <Instagram className="size-4" />
+          </SocialLink>
+          <SocialLink href={CONTACT_MAILTO} label="Email AwareCampus">
+            <Mail className="size-4" />
+          </SocialLink>
+        </div>
+
+        <div className="mt-8 flex items-start gap-4 rounded-2xl border border-border bg-white px-4 py-4 sm:px-5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint text-verdant">
+            <ShieldCheck className="size-5" aria-hidden />
+          </span>
+          <div>
+            <p className="font-display text-[15px] font-bold text-ink">
+              Our Commitment
+            </p>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-body">
+              We are committed to creating safe, aware, and supportive
+              environments for every student.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto flex max-w-5xl flex-col gap-8 border-t border-border px-5 py-10 sm:px-8 md:flex-row md:items-start md:justify-between">
         <div>
           <BrandLockup size="sm" />
           <p className="mt-3 font-display text-sm font-bold text-ink">
@@ -297,10 +340,31 @@ export function PublicFooter() {
             treatment, or replace a qualified clinician.
           </p>
         </div>
-        <p className="text-[11.5px] text-subtle">
-          © {new Date().getFullYear()} AwareCampus. All rights reserved.
-        </p>
       </div>
     </footer>
+  );
+}
+
+function SocialLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label: string;
+  children: ReactNode;
+}) {
+  const external = href.startsWith("http");
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      {...(external
+        ? { target: "_blank", rel: "noopener noreferrer" }
+        : {})}
+      className="grid size-11 place-items-center rounded-full border border-border bg-white text-verdant transition-colors hover:border-verdant/40 hover:bg-mint"
+    >
+      {children}
+    </a>
   );
 }
