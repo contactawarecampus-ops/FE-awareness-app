@@ -63,6 +63,13 @@ export const registerCollegeSchema = z.object({
   message: z.string().trim().min(10).max(2000),
 });
 
+export const contactMessageSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(254),
+  college: z.string().trim().max(160).optional(),
+  message: z.string().trim().min(10).max(2000),
+});
+
 export const preferencesSchema = z.object({
   language: z.enum(["en", "kn"]).optional(),
   department: z.string().trim().max(80).nullable().optional(),

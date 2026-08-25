@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   acceptInviteSchema,
   askSchema,
+  contactMessageSchema,
   loginSchema,
   profileSchema,
+  registerCollegeSchema,
   registerSchema,
   uploadInvitesSchema,
 } from "@/lib/security/validation";
@@ -148,5 +150,39 @@ describe("profileSchema", () => {
     if (result.success) {
       expect(result.data).not.toHaveProperty("email");
     }
+  });
+});
+
+describe("contactMessageSchema", () => {
+  it("accepts a support message without college", () => {
+    const result = contactMessageSchema.safeParse({
+      name: "Priya Sharma",
+      email: "priya@college.edu",
+      message: "Can we start a pilot this term?",
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a short message", () => {
+    expect(
+      contactMessageSchema.safeParse({
+        name: "Priya Sharma",
+        email: "priya@college.edu",
+        message: "Hi",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("registerCollegeSchema", () => {
+  it("accepts a complete college registration", () => {
+    const result = registerCollegeSchema.safeParse({
+      contactName: "Dr Priya Sharma",
+      collegeName: "Demo College of Karnataka",
+      workEmail: "dean@college.edu",
+      contactPhone: "+91 98765 43210",
+      message: "We would like to pilot with nursing students this term.",
+    });
+    expect(result.success).toBe(true);
   });
 });

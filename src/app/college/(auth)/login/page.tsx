@@ -32,7 +32,7 @@ export default function CollegeLoginPage() {
       <p className="text-center text-[15px] text-body">
         Need a pilot?{" "}
         <Link
-          href="/contact"
+          href="/for-colleges"
           className="font-medium text-verdant hover:underline"
         >
           Register your college
