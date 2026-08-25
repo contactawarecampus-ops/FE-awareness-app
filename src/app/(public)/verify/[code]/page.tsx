@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, XCircle } from "lucide-react";
 import { VerifyCertificateForm } from "@/components/certificate/verify-certificate-form";
 import { Button } from "@/components/ui/button";
 import { CERT_CODE_PATTERN } from "@/lib/security/constants";
@@ -53,15 +52,12 @@ export default async function VerifyPage({ params }: PageProps) {
   const cert = result.data;
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12 sm:px-6 lg:py-16">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <div className="grid size-14 place-items-center rounded-full bg-mint text-verdant">
-          <BadgeCheck className="size-7" />
-        </div>
-        <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-verdant">
+    <div className="mx-auto max-w-lg px-5 py-14 sm:px-8 sm:py-20">
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-bold uppercase tracking-[0.08em] text-verdant">
           Verified certificate
-        </span>
-        <h1 className="font-display text-[36px] leading-tight text-ink sm:text-[40px]">
+        </p>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
           This certificate is genuine.
         </h1>
       </div>
@@ -81,13 +77,13 @@ export default async function VerifyPage({ params }: PageProps) {
         </dl>
       </div>
 
-      <p className="mt-6 text-center text-[13px] leading-relaxed text-subtle">
+      <p className="mt-6 text-[13px] leading-relaxed text-subtle">
         AwareCampus certificates are issued only upon full course completion.
         They do not indicate HIV status, test results, or any health
         information.
       </p>
 
-      <div className="mt-6 flex justify-center">
+      <div className="mt-6">
         <Button
           variant="outline"
           className="h-12 min-h-12 rounded-xl"
@@ -103,11 +99,13 @@ export default async function VerifyPage({ params }: PageProps) {
 
 function NotFound({ code }: { code: string }) {
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center gap-6 px-4 py-16 text-center sm:px-6">
-      <div className="grid size-14 place-items-center rounded-full bg-apricot-soft text-apricot-fg">
-        <XCircle className="size-7" />
-      </div>
-      <h1 className="font-display text-[32px] text-ink">Certificate not found</h1>
+    <div className="mx-auto flex max-w-lg flex-col gap-6 px-5 py-14 sm:px-8 sm:py-20">
+      <p className="text-sm font-bold uppercase tracking-[0.08em] text-subtle">
+        Certificate verification
+      </p>
+      <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
+        Certificate not found
+      </h1>
       <p className="text-[15px] leading-relaxed text-body">
         We couldn&apos;t verify code{" "}
         <span className="font-mono font-medium text-ink">{code}</span>. Check

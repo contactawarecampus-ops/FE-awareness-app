@@ -73,7 +73,7 @@ export function usePublicSessionCta(): PublicSessionCta {
       loading: false,
       kind: "student",
       href: postAuthDestination(student),
-      label: "Continue Learning",
+      label: "Dashboard",
     };
   }
 
@@ -82,7 +82,7 @@ export function usePublicSessionCta(): PublicSessionCta {
       loading: false,
       kind: "college",
       href: "/college",
-      label: "Open Portal",
+      label: "Dashboard",
     };
   }
 

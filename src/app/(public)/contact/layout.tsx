@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Request a free pilot",
+  title: "Contact",
   description:
-    "Register your college for a free AwareCampus pilot — private student programmes with NAAC/IQAC-ready outcome reports. No procurement maze.",
+    "Get in touch with AwareCampus. Questions about the platform, privacy, or bringing a programme to your college.",
 };
 
 export default function ContactLayout({

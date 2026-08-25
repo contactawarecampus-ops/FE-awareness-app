@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Mail } from "lucide-react";
+import { PageIntro } from "@/components/landing/page-intro";
 import { Button } from "@/components/ui/button";
-import { COURSE_TITLE } from "@/lib/data";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "How AwareCampus programmes are written, governed, and kept educational for Indian campuses.",
+    "AwareCampus is the layer of education that helps students navigate life beyond their degree — doctor-reviewed, privacy-first, built for campuses.",
 };
 
 const governance = [
@@ -19,12 +19,12 @@ const governance = [
   {
     title: "Reviewed before it ships",
     detail:
-      "Each module is reviewed before publication. Nothing goes live without sign-off. Named reviewers of record will be listed here as reviews are completed.",
+      "Each module carries a review state and a named reviewer of record. Nothing goes live without sign-off.",
   },
   {
     title: "Never diagnoses or treats",
     detail:
-      "AwareCampus educates. It does not replace a doctor, counsellor, or testing centre. For urgent help, contact a qualified provider or call 1097.",
+      "AwareCampus educates. It does not replace a doctor, counsellor, or testing centre.",
   },
   {
     title: "Updated when guidance changes",
@@ -35,100 +35,59 @@ const governance = [
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <div className="flex flex-col gap-5">
-        <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-subtle">
-          About AwareCampus
-        </span>
-        <h1 className="font-display text-[36px] leading-tight text-ink sm:text-[44px]">
-          A platform for structured student awareness programmes.
-        </h1>
-        <p className="max-w-2xl text-[16px] leading-relaxed text-body">
-          AwareCampus helps colleges run private, measurable awareness
-          programmes — starting in Karnataka. Students learn privately; colleges
-          see aggregate outcomes, not personal details. First programme:{" "}
-          <span className="font-semibold text-ink">HIV &amp; Sexual Health.</span>
+    <article className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
+      <PageIntro kicker="About" title="Beyond the Classroom.">
+        <p>
+          AwareCampus isn&apos;t another academic platform. It&apos;s the layer
+          of education that helps students navigate life beyond their degree —
+          health, safety, wellbeing, relationships, and awareness.
         </p>
-      </div>
-
-      <section className="mt-10 flex flex-col gap-4 rounded-[20px] border border-border bg-card p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink">First programme</h2>
-        <p className="text-[15px] leading-relaxed text-body">
-          <strong className="font-semibold text-ink">{COURSE_TITLE}</strong> is a
-          four-module programme (~45 minutes) offered through partner colleges.
-          Students who complete it receive a verifiable certificate.
+        <p>
+          Students learn privately. Colleges see campus-level outcomes, not
+          personal details.
         </p>
-        <Button
-          variant="outline"
-          className="mt-1 w-fit rounded-xl"
-          render={<Link href="/register" />}
-          nativeButton={false}
-        >
-          Start learning
-        </Button>
-      </section>
+      </PageIntro>
 
-      <section className="mt-8 flex flex-col gap-5">
-        <h2 className="font-display text-[28px] text-ink sm:text-[32px]">
+      <section className="mt-14 border-t border-border pt-10">
+        <h2 className="font-display text-xl font-bold text-ink">
           Content governance
         </h2>
-        <div className="flex flex-col gap-4">
+        <dl className="mt-8 divide-y divide-border">
           {governance.map((item) => (
-            <div
-              key={item.title}
-              className="flex gap-4 rounded-[18px] border border-border bg-card p-5"
-            >
-              <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[9px] bg-mint text-verdant">
-                <Check className="size-4" />
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-[15px] font-semibold text-ink">
-                  {item.title}
-                </span>
-                <span className="text-[14px] leading-relaxed text-subtle">
-                  {item.detail}
-                </span>
-              </div>
+            <div key={item.title} className="grid gap-2 py-6 first:pt-0 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-10">
+              <dt className="font-display text-[16px] font-bold text-ink">
+                {item.title}
+              </dt>
+              <dd className="text-[15px] leading-relaxed text-body">
+                {item.detail}
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      <section className="mt-10 flex flex-col gap-5 rounded-[20px] bg-mint p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink">Get in touch</h2>
-        <p className="text-[15px] leading-relaxed text-body">
+      <section className="mt-6 border-t border-border pt-10">
+        <h2 className="font-display text-xl font-bold text-ink">Get in touch</h2>
+        <p className="mt-4 text-[15px] leading-relaxed text-body">
           Questions about bringing AwareCampus to your campus, or about the
-          content itself? Write to us directly.
+          content itself?
         </p>
-        <div className="flex flex-col gap-3">
-          <ContactRow
-            email="hello@awarecampus.com"
-            label="Campus partnerships, content & general questions"
-          />
-        </div>
-        <Button
-          className="mt-1 h-12 min-h-12 w-fit rounded-xl px-6 text-[15px]"
-          render={<Link href="/contact" />}
-          nativeButton={false}
+        <a
+          href={CONTACT_MAILTO}
+          className="mt-3 inline-block text-[15px] font-medium text-verdant underline-offset-4 hover:underline"
         >
-          Request a free pilot
-        </Button>
+          {CONTACT_EMAIL}
+        </a>
+        <div className="mt-6">
+          <Button
+            className="h-11 rounded-xl px-5"
+            render={<Link href="/contact" />}
+            nativeButton={false}
+          >
+            Contact form
+          </Button>
+        </div>
       </section>
-    </div>
-  );
-}
-
-function ContactRow({ email, label }: { email: string; label: string }) {
-  return (
-    <a
-      href={`mailto:${email}`}
-      className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-card px-4 transition-colors hover:border-verdant/30"
-    >
-      <Mail className="size-4 shrink-0 text-verdant" />
-      <div className="flex flex-col gap-0.5">
-        <span className="text-[15px] font-medium text-ink">{email}</span>
-        <span className="text-[13px] text-subtle">{label}</span>
-      </div>
-    </a>
+    </article>
   );
 }
