@@ -68,7 +68,58 @@ export function HowItWorks() {
           </h2>
         </div>
 
-        <ol className="mt-14 grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        {/* Mobile / tablet: vertical timeline */}
+        <ol className="relative mt-12 space-y-0 lg:hidden">
+          {steps.map((item, index) => {
+            const Visual = item.visual;
+            const isLast = index === steps.length - 1;
+            return (
+              <li key={item.step} className="relative flex gap-4 pb-10 last:pb-0">
+                {!isLast ? (
+                  <span
+                    className="pointer-events-none absolute top-12 bottom-0 left-5 w-px border-l-2 border-dashed border-verdant/30"
+                    aria-hidden
+                  />
+                ) : null}
+
+                <div className="relative z-10 flex shrink-0 flex-col items-center">
+                  <div className="grid size-10 place-items-center rounded-full bg-deep font-display text-[12px] font-bold text-white shadow-[0_4px_12px_rgba(18,72,59,0.25)]">
+                    {item.step}
+                  </div>
+                </div>
+
+                <div className="min-w-0 flex-1 pt-0.5">
+                  <div className="flex items-start gap-3">
+                    <div className="relative mt-0.5 grid size-11 shrink-0 place-items-center rounded-full bg-[#dceee4]">
+                      <Visual
+                        className="size-5 text-verdant"
+                        strokeWidth={1.7}
+                        aria-hidden
+                      />
+                      {item.step === "02" ? (
+                        <GraduationCap
+                          className="absolute right-1.5 top-1.5 size-3 text-verdant"
+                          aria-hidden
+                        />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display text-[16px] font-bold leading-snug text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">
+                        {item.text}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* Desktop: 4-column cards */}
+        <ol className="mt-14 hidden gap-6 lg:grid lg:grid-cols-4">
           {steps.map((item, index) => {
             const Visual = item.visual;
             const Footer = item.footer;
@@ -77,7 +128,7 @@ export function HowItWorks() {
                 <div className="relative mb-6 flex w-full justify-center">
                   {index < steps.length - 1 ? (
                     <span
-                      className="pointer-events-none absolute top-1/2 left-[calc(50%+3.25rem)] hidden h-px w-[calc(100%-1.5rem)] border-t-2 border-dashed border-verdant/35 lg:block"
+                      className="pointer-events-none absolute top-1/2 left-[calc(50%+3.25rem)] h-px w-[calc(100%-1.5rem)] border-t-2 border-dashed border-verdant/35"
                       aria-hidden
                     />
                   ) : null}
