@@ -1,15 +1,25 @@
-import { ImageIcon } from "lucide-react";
 import Image from "next/image";
 
 const reviewers = [
-  { name: "Dr.Sudhay", specialty: "Public Health" },
   {
-    name: "Dr.Nivin",
+    name: "Dr. Sudhay",
+    specialty: "Public Health",
+    photo: "/images/doctors/drSudhay-profile-image.jpg",
+  },
+  {
+    name: "Dr. Nivin",
     specialty: "General Medicine",
     photo: "/images/doctors/drNivin-profile-image.png",
   },
-  { name: "Dr.Rohit Richard", specialty: "Adolescent Medicine" },
-  { name: "Dr.Karthik Shetty", specialty: "Mental Wellbeing" },
+  {
+    name: "Dr. Nivaan",
+    specialty: "Adolescent Medicine",
+    photo: "/images/doctors/drNivaan-profile-image.jpg",
+  },
+  {
+    name: "Dr. Anvika",
+    specialty: "Mental Wellbeing",
+  },
 ] as const;
 
 export function Doctors() {
@@ -34,23 +44,22 @@ export function Doctors() {
               key={person.specialty}
               className="overflow-hidden rounded-[26px] border border-border bg-white shadow-[0_12px_28px_rgba(16,24,40,0.06)]"
             >
-              <div className="relative aspect-[1.08/1] overflow-hidden border-b border-dashed border-[#d7dfd7] bg-[#edf4ef]">
+              <div className="relative aspect-[3/4] overflow-hidden border-b border-dashed border-[#d7dfd7] bg-[#edf4ef]">
                 {"photo" in person && person.photo ? (
                   <Image
                     src={person.photo}
                     alt={person.name}
                     fill
-                    className="object-cover object-center"
+                    className="object-cover object-top"
                     sizes="(min-width: 1024px) 230px, (min-width: 640px) 45vw, 90vw"
                   />
                 ) : (
-                  <div className="flex h-full flex-col items-center justify-center px-4 text-center text-[#6e7f73]">
-                    <ImageIcon className="size-6" strokeWidth={1.75} aria-hidden />
-                    <p className="mt-3 text-[13px] font-medium leading-none">
-                      Doctor photo
+                  <div className="flex h-full flex-col items-center justify-center px-4 text-center">
+                    <p className="font-display text-sm font-bold uppercase tracking-[0.12em] text-verdant/70">
+                      Coming soon
                     </p>
-                    <p className="mt-1 text-[11px] leading-none text-[#809084]">
-                      or browse files
+                    <p className="mt-2 text-[12px] leading-snug text-[#809084]">
+                      Photo will be added shortly
                     </p>
                   </div>
                 )}
