@@ -26,7 +26,16 @@ type LockConfirm = {
   enrolledStudentCount: number;
 };
 
+function platformStatusLabel(status: CollegeProgrammeSetting["status"]) {
+  if (status === "available") return "Live";
+  if (status === "coming_soon") return "Coming soon";
+  return "Not released yet";
+}
+
 function statusLine(prog: CollegeProgrammeSetting) {
+  if (!prog.configurable) {
+    return `${platformStatusLabel(prog.status)} — students see this as coming soon until AwareCampus releases it`;
+  }
   if (prog.visible && !prog.locked) {
     return "Visible · Unlocked — students can find and start this";
   }
@@ -85,10 +94,12 @@ export default function CollegeProgrammesPage() {
   }
 
   function onToggleVisible(prog: CollegeProgrammeSetting) {
+    if (prog.status !== "available") return;
     void applyUpdate(prog.slug, { visible: !prog.visible });
   }
 
   function onToggleLocked(prog: CollegeProgrammeSetting) {
+    if (prog.status !== "available") return;
     if (prog.locked) {
       void applyUpdate(prog.slug, { locked: false });
       return;
@@ -121,9 +132,9 @@ export default function CollegeProgrammesPage() {
           Student programme access
         </h1>
         <p className="mt-1 text-[14px] text-body">
-          Control what students see in the Awareness Hub, and whether they can
-          start or continue learning. Reports always list every live programme
-          so you can review past outcomes.
+          Control Hub access for live programmes. Every catalogue course is
+          listed here; coming-soon and unreleased programmes stay visible to
+          you, but students cannot start them until AwareCampus goes live.
         </p>
       </header>
 
@@ -144,12 +155,13 @@ export default function CollegeProgrammesPage() {
           </div>
         ) : programmes.length === 0 ? (
           <p className="px-4 py-10 text-center text-[13.5px] text-subtle">
-            No live programmes are available to configure yet.
+            No programmes are listed yet.
           </p>
         ) : (
           <ul className="divide-y divide-border">
             {programmes.map((prog) => {
               const busy = pendingSlug === prog.slug;
+              const canConfigure = prog.configurable !== false && prog.status === "available";
               return (
                 <li
                   key={prog.id}
@@ -179,23 +191,29 @@ export default function CollegeProgrammesPage() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 flex-col gap-2.5 sm:items-end">
-                    <ToggleRow
-                      label="Visible"
-                      checked={prog.visible}
-                      disabled={busy}
-                      ariaLabel={`${prog.visible ? "Hide" : "Show"} ${prog.title} in Hub`}
-                      onToggle={() => onToggleVisible(prog)}
-                    />
-                    <ToggleRow
-                      label="Locked"
-                      checked={prog.locked}
-                      disabled={busy}
-                      ariaLabel={`${prog.locked ? "Unlock" : "Lock"} ${prog.title}`}
-                      onToggle={() => onToggleLocked(prog)}
-                      emphasize={prog.locked}
-                    />
-                  </div>
+                  {canConfigure ? (
+                    <div className="flex shrink-0 flex-col gap-2.5 sm:items-end">
+                      <ToggleRow
+                        label="Visible"
+                        checked={prog.visible}
+                        disabled={busy}
+                        ariaLabel={`${prog.visible ? "Hide" : "Show"} ${prog.title} in Hub`}
+                        onToggle={() => onToggleVisible(prog)}
+                      />
+                      <ToggleRow
+                        label="Locked"
+                        checked={prog.locked}
+                        disabled={busy}
+                        ariaLabel={`${prog.locked ? "Unlock" : "Lock"} ${prog.title}`}
+                        onToggle={() => onToggleLocked(prog)}
+                        emphasize={prog.locked}
+                      />
+                    </div>
+                  ) : (
+                    <p className="shrink-0 text-[12.5px] font-medium text-subtle sm:text-right">
+                      {platformStatusLabel(prog.status)}
+                    </p>
+                  )}
                 </li>
               );
             })}
@@ -206,9 +224,10 @@ export default function CollegeProgrammesPage() {
       <p className="text-[12.5px] leading-relaxed text-subtle">
         Defaults for new colleges: HIV &amp; Sexual Health is Visible and
         Unlocked; other live programmes stay Hidden until you show them.
-        Visible + Locked is allowed — students see the card but cannot start.
-        Hiding a programme does not remove enrolled students; locking with
-        confirmation does block them until you unlock again.
+        Coming soon programmes appear here for planning, but students cannot
+        start them until AwareCampus releases them. Visible + Locked is
+        allowed. Hiding does not remove enrolled students; locking with
+        confirmation blocks them until you unlock again.
       </p>
 
       <Dialog

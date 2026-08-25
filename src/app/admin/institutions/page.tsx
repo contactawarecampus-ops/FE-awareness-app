@@ -3,7 +3,7 @@ import { ProgressBar } from "@/components/brand/badges";
 
 const INSTITUTIONS = [
   {
-    name: "Demo College of Karnataka",
+    name: "Sample College",
     city: "Bengaluru",
     students: 1240,
     completion: 61,

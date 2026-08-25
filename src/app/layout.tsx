@@ -38,11 +38,18 @@ const notoKannada = Noto_Sans_Kannada({
 
 export const metadata: Metadata = {
   title: {
-    default: "AwareCampus — Breaking the taboo. Building awareness.",
+    default:
+      "AwareCampus — Structured student awareness programmes for Indian campuses",
     template: "%s · AwareCampus",
   },
   description:
-    "Privacy-first student health education for Indian campuses. A 45-minute course on HIV, sexual health, consent and stigma.",
+    "Private, measurable programmes with accreditation-ready outcome reports. First programme: HIV & Sexual Health. Free pilot for Karnataka colleges.",
+  openGraph: {
+    title:
+      "AwareCampus — Structured student awareness programmes for Indian campuses",
+    description:
+      "Private, measurable programmes with accreditation-ready outcome reports. First programme: HIV & Sexual Health. Free pilot for Karnataka colleges.",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },

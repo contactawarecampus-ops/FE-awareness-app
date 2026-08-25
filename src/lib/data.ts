@@ -25,7 +25,7 @@ export interface CourseModule {
 }
 
 export const COURSE_TITLE = "Student Sexual Health & HIV Awareness";
-export const COLLEGE_NAME = "Demo College of Karnataka";
+export const COLLEGE_NAME = "Sample College";
 export const STUDENT = {
   firstName: "Ananya",
   lastName: "Rao",
@@ -42,7 +42,7 @@ export const modules: CourseModule[] = [
     title: "Understanding HIV",
     description:
       "How it is and isn't transmitted, prevention, testing, treatment, and why stigma persists.",
-    minutes: 12,
+    minutes: 11,
     reviewState: "reviewed",
     status: "complete",
     lessonsDone: 4,
@@ -85,7 +85,7 @@ export const modules: CourseModule[] = [
     title: "Sexual health & STIs",
     description:
       "Symptoms, why many infections are silent, prevention, and how to tell reliable sources apart.",
-    minutes: 13,
+    minutes: 12,
     reviewState: "reviewed",
     status: "in_progress",
     lessonsDone: 2,
@@ -127,7 +127,7 @@ export const modules: CourseModule[] = [
     title: "Consent & relationships",
     description:
       "Consent as voluntary, informed and ongoing — plus boundaries and respectful communication.",
-    minutes: 12,
+    minutes: 11,
     reviewState: "reviewed",
     status: "locked",
     lessonsDone: 0,
