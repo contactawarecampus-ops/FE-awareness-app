@@ -25,7 +25,10 @@ export function LoginSuccessOverlay({
   const reduceMotion = useReducedMotion();
   const doneRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
-  onCompleteRef.current = onComplete;
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   useEffect(() => {
     if (!open) {

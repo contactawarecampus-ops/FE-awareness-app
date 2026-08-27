@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "secrets:check": "sh scripts/check-secrets.sh",
+    "quality:prepush": "sh scripts/quality-prepush.sh",
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
     "test": "vitest run --config vitest.config.mts",
     "test:watch": "vitest --config vitest.config.mts",
     "test:e2e": "playwright test",
@@ -16,7 +21,8 @@
     "test:e2e:qa:security": "PLAYWRIGHT_BASE_URL=https://www.awarecampus.com playwright test e2e/qa/prod-security-audit.spec.ts --project=chromium",
     "test:e2e:qa:college": "PLAYWRIGHT_BASE_URL=https://www.awarecampus.com playwright test e2e/qa/prod-college-journey.spec.ts --project=chromium",
     "test:e2e:qa:student": "PLAYWRIGHT_BASE_URL=https://www.awarecampus.com playwright test e2e/qa/prod-student-journey.spec.ts --project=chromium",
-    "test:ci": "vitest run --config vitest.config.mts && playwright test e2e/security e2e/smoke"
+    "test:ci": "vitest run --config vitest.config.mts && playwright test e2e/security e2e/smoke",
+    "prepare": "husky"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -41,6 +47,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
+    "@secretlint/secretlint-rule-preset-recommend": "^12.0.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.6",
@@ -48,9 +55,17 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.12",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "secretlint": "^12.0.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.10"
   },
-  "description": "AwareCampus — privacy-first campus HIV & sexual health education"
+  "description": "AwareCampus — privacy-first campus HIV & sexual health education",
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix --max-warnings=0"
+    ]
+  }
 }

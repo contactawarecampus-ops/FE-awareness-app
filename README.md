@@ -45,4 +45,30 @@ npm install
 npm run dev
 ```
 
-Backend clone (empty for now): `/Users/richard/Desktop/8/BE-Hiv-awareness-app`
+## Quality gates (production)
+
+AwareCampus is live — local hooks + required PR CI protect `main`.
+
+| When | What |
+| --- | --- |
+| **Pre-commit** (Husky) | Secret scan + lint-staged (ESLint on staged TS/TSX) |
+| **Pre-push** (Husky) | `lint:check` + `typecheck` + unit tests (Vitest) |
+| **PR CI** (GitHub Actions) | Secretlint + lint + typecheck + unit + Next build; prod `npm audit` reported (Next/sharp pin tracked as follow-up) |
+
+```bash
+npm run lint:check
+npm run typecheck
+npm run quality:prepush   # same suite as pre-push
+npm run secrets:check
+```
+
+After `npm install`, Husky installs via `prepare`. Do not skip hooks with `--no-verify` for production changes.
+
+### Onboarding (Nilanchal & new FE engineers)
+
+1. `npm install` → `npm run dev` (API on `:3001`, FE on `:3000`)
+2. Before push, Husky runs lint/types/unit; CI re-runs on the PR including `next build`
+3. Feature branch → PR → green checks → merge. Never push directly to `main`
+4. E2E locally when needed: `npm run test:e2e:smoke` / `test:e2e:security` (Playwright); full e2e moves into CI in P1
+
+Backend: [BE-Hiv-awareness-app](https://github.com/infini8tystudios/BE-Hiv-awareness-app)
