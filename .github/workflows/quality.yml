@@ -1,0 +1,57 @@
+name: Quality gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [chore/quality-gates, 'feat/**', 'fix/**', 'chore/**']
+
+concurrency:
+  group: fe-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck-test:
+    name: Lint · typecheck · unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Secretlint (tracked sources)
+        run: npx secretlint "src/**/*" "e2e/**/*" "*.md" ".env.example"
+      - run: npm run lint:check
+      - run: npm run typecheck
+      - run: npm test
+      - name: Production build
+        run: npm run build
+        env:
+          # Build must not require live secrets; use placeholders if needed.
+          NEXT_TELEMETRY_DISABLED: '1'
+
+  audit-prod:
+    name: npm audit (prod high+)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Known Next/sharp advisories on current pin — report until Next bump (P1).
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run audit:prod
+
+  # P1: Playwright smoke+security when browsers + FE/BE services are available in CI.
+  # e2e:
+  #   needs: lint-typecheck-test
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - run: npx playwright install --with-deps chromium
+  #     - run: npm run test:e2e:smoke && npm run test:e2e:security
