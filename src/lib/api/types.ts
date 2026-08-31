@@ -69,10 +69,7 @@ export type InviteUploadResponse = {
 };
 
 export type InviteUploadJobStatus =
-  | "queued"
-  | "running"
-  | "completed"
-  | "failed";
+  "queued" | "running" | "completed" | "failed";
 
 export type InviteUploadJob = {
   id: string;
@@ -92,11 +89,7 @@ export type InviteUploadJobResponse = {
   job: InviteUploadJob | null;
 };
 
-export type CollegeInviteStatus =
-  | "pending"
-  | "expired"
-  | "accepted"
-  | "linked";
+export type CollegeInviteStatus = "pending" | "expired" | "accepted" | "linked";
 
 export type CollegeInvitationsResponse = {
   invitations: Array<{
@@ -122,10 +115,7 @@ export type CollegeInvitationsResponse = {
 };
 
 export type CollegeStudentStatus =
-  | "not_started"
-  | "in_progress"
-  | "completed"
-  | "certified";
+  "not_started" | "in_progress" | "completed" | "certified";
 
 export type CollegeStudentsResponse = {
   students: Array<{
@@ -243,7 +233,8 @@ export type CollegeProgrammesSettingsResponse = {
   }>;
 };
 
-export type CollegeProgrammeSetting = CollegeProgrammesSettingsResponse["programmes"][number];
+export type CollegeProgrammeSetting =
+  CollegeProgrammesSettingsResponse["programmes"][number];
 
 export type CollegeProgrammeReportResponse = {
   college: {

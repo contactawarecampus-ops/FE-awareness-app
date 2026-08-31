@@ -4,17 +4,17 @@ const reviewers = [
   {
     name: "Dr. Sudhay",
     specialty: "Public Health",
-    photo: "/images/doctors/drSudhay-profile-image.jpg",
+    photo: "/images/doctors/dr-sudhay.png",
   },
   {
     name: "Dr. Nivin",
     specialty: "General Medicine",
-    photo: "/images/doctors/drNivin-profile-image.png",
+    photo: "/images/doctors/dr-nivin.png",
   },
   {
     name: "Dr. Nivaan",
     specialty: "Adolescent Medicine",
-    photo: "/images/doctors/drNivaan-profile-image.jpg",
+    photo: "/images/doctors/dr-nivaan.png",
   },
   {
     name: "Dr. Anvika",
@@ -24,7 +24,10 @@ const reviewers = [
 
 export function Doctors() {
   return (
-    <section id="doctors" className="scroll-mt-20 border-t border-border bg-white">
+    <section
+      id="doctors"
+      className="scroll-mt-20 border-t border-border bg-white"
+    >
       <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-24">
         <p className="text-sm font-bold uppercase tracking-[0.08em] text-verdant">
           Doctor-backed education

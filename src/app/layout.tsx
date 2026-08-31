@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Inter, Montserrat, Geist_Mono, Noto_Sans_Kannada } from "next/font/google";
+import {
+  Inter,
+  Montserrat,
+  Geist_Mono,
+  Noto_Sans_Kannada,
+} from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { getCollegeSessionToken } from "@/lib/server/college-session";
@@ -55,7 +60,9 @@ export const metadata: Metadata = {
       { url: "/favicon.ico" },
       { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
