@@ -52,7 +52,11 @@ export function LogoMark({
       alt="AwareCampus"
       width={w}
       height={h}
-      className={cn("w-auto object-contain object-left", sizes[size], className)}
+      className={cn(
+        "w-auto object-contain object-left",
+        sizes[size],
+        className,
+      )}
       priority
     />
   );
@@ -66,7 +70,9 @@ export function BrandWordmark({
   light?: boolean;
 }) {
   return (
-    <span className={cn("sr-only", light ? "text-white" : "text-ink", className)}>
+    <span
+      className={cn("sr-only", light ? "text-white" : "text-ink", className)}
+    >
       AwareCampus
     </span>
   );
@@ -111,7 +117,7 @@ export function BrandLockup({
     <Link
       href={href}
       className={cn(
-        "inline-flex max-w-full items-center rounded-sm outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-verdant",
+        "inline-flex max-w-full items-center rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-verdant",
         className,
       )}
       aria-label="AwareCampus home"
