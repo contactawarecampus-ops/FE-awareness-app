@@ -4,7 +4,7 @@ const reviewers = [
   {
     name: "Dr. Sudhay",
     specialty: "Public Health",
-    photo: "/images/doctors/dr-sudhay.png",
+    photo: "/images/doctors/drSudhay-profile-image.jpg",
   },
   {
     name: "Dr. Nivin",

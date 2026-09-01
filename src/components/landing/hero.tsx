@@ -18,8 +18,26 @@ export function Hero() {
     (session.kind === "student" || session.kind === "college");
 
   return (
-    <section className="relative -mt-16 overflow-hidden bg-deep pt-16 text-white">
-      <div className="mx-auto max-w-4xl px-5 pb-14 pt-14 text-center sm:px-8 sm:pb-16 sm:pt-16">
+    <section className="relative -mt-18 flex min-h-[950px] flex-col overflow-hidden bg-deep pt-16 text-white sm:min-h-dvh">
+      {/* Responsive background images */}
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat sm:hidden"
+        style={{
+          backgroundImage: "url('/assets/bg-hero-mobile.png')",
+        }}
+      />
+      <div
+        className="absolute inset-0 hidden bg-cover bg-center bg-no-repeat sm:block"
+        style={{
+          backgroundImage: "url('/assets/bg-hero-desktop.jpeg')",
+        }}
+      />
+
+      {/* Background overlay */}
+      <div className="absolute inset-0 bg-deep/35" />
+
+      {/* Hero content */}
+      <div className="relative mx-auto w-full max-w-4xl px-5 pb-14 pt-14 text-center sm:px-8 sm:pt-16">
         <p className="animate-fade-up inline-flex rounded-full border border-white/35 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white">
           Beyond the classroom
         </p>
@@ -57,17 +75,20 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-5 py-4 sm:flex-row sm:justify-between sm:px-8">
-          <p className="flex items-center gap-2 text-[12.5px] text-white/80">
+      {/* Privacy bar pinned to bottom */}
+      <div className="relative mt-auto border-t border-white/10">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-5 py-5 sm:flex-row sm:justify-between sm:px-8">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/25 px-3 py-1 text-[11px] font-semibold text-ink backdrop-blur-sm">
             <Lock className="size-3.5 shrink-0" aria-hidden />
             Privacy Comes First.
           </p>
-          <p className="flex items-center gap-2 text-[12.5px] text-white/80">
+
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/25 px-3 py-1 text-[11px] font-semibold text-ink backdrop-blur-sm">
             <Shield className="size-3.5 shrink-0" aria-hidden />
             Designed to protect every student&apos;s privacy.
           </p>
-          <span className="inline-flex rounded-full bg-black/25 px-3 py-1 text-[11px] font-semibold text-white">
+
+          <span className="inline-flex rounded-full bg-white/25 px-3 py-1 text-[11px] font-semibold text-ink backdrop-blur-sm">
             100% Private &amp; Anonymous.
           </span>
         </div>
@@ -80,8 +101,7 @@ function GuestCopy() {
   return (
     <>
       <h1 className="animate-fade-up delay-1 mx-auto mt-7 max-w-3xl font-display text-[2.15rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-[3.4rem]">
-        Building{" "}
-        <span className="text-[#8FCDB8]">healthier</span>,{" "}
+        Building <span className="text-[#8FCDB8]">healthier</span>,{" "}
         <span className="text-[#7EB8F7]">safer</span>, and more{" "}
         <span className="text-[#C4B5FD]">aware</span> campuses.
       </h1>
