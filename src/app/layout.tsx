@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import {
-  Inter,
-  Montserrat,
-  Geist_Mono,
-  Noto_Sans_Kannada,
-} from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
+import {
+  geistMono,
+  inter,
+  montserrat,
+  notoKannada,
+} from "@/lib/fonts";
 import { getCollegeSessionToken } from "@/lib/server/college-session";
 import { getSessionToken } from "@/lib/server/session";
 import "./globals.css";
@@ -17,29 +17,6 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
 };
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const notoKannada = Noto_Sans_Kannada({
-  variable: "--font-noto-kannada",
-  subsets: ["kannada"],
-  weight: ["400", "600"],
-});
 
 export const metadata: Metadata = {
   title: {

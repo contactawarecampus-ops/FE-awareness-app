@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Libre_Baskerville } from "next/font/google";
+import { certificateSerif } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { certificateCanvasDomId } from "./dom-id";
 import { generateCertificateQrDataUrl } from "./qr";
@@ -12,14 +12,6 @@ import {
   CERTIFICATE_TAGLINE,
   type CertificateData,
 } from "./types";
-
-const certificateSerif = Libre_Baskerville({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-certificate-serif",
-  display: "swap",
-});
 
 type CertificateCanvasProps = {
   data: CertificateData;
