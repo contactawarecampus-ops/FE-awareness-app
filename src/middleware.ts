@@ -61,6 +61,15 @@ export function middleware(request: NextRequest) {
   const studentOk = looksLikeJwt(studentRaw);
   const collegeOk = looksLikeJwt(collegeRaw);
 
+  if (pathname === "/admin" || pathname === "/admin/") {
+    const response = NextResponse.redirect(
+      new URL("/college/platform", request.url),
+    );
+    return studentRaw && !studentOk
+      ? clearCookie(response, SESSION_COOKIE)
+      : response;
+  }
+
   if (studentRaw && !studentOk) {
     if (
       isAdminPath(pathname) ||
@@ -88,7 +97,7 @@ export function middleware(request: NextRequest) {
     return clearCookie(NextResponse.next(), COLLEGE_SESSION_COOKIE);
   }
 
-  // Platform admin — still deny everyone
+  // Keep legacy admin prototypes inaccessible
   if (isAdminPath(pathname)) {
     if (!studentOk) {
       return NextResponse.redirect(new URL("/login", request.url));
