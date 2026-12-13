@@ -62,7 +62,13 @@ export async function backendFetch<T = unknown>(
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
       cache: "no-store",
     });
-  } catch {
+  } catch (error) {
+    console.error("AwareCampus service request failed:", {
+      url,
+      method: init.method ?? (init.body !== undefined ? "POST" : "GET"),
+      error,
+    });
+
     return {
       ok: false,
       status: 502,
@@ -110,9 +116,7 @@ function extractSafeMessage(payload: unknown, status: number): string {
       }
     ).message === "string"
   ) {
-    return (
-      (payload as { message: { message: string } }).message.message
-    );
+    return (payload as { message: { message: string } }).message.message;
   }
   if (
     payload &&
